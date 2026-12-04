@@ -4065,6 +4065,10 @@ border-radius:12px;
 margin-top:6px;
 cursor:pointer;
 }
+.chat-bubble.gc-media-only img{
+border-radius:0;
+margin:0 !important;
+}
 
 /* Restored chat input area — permanent layout guard */
 #chat-screen #chat-input-area.chat-input-bar,
@@ -12343,16 +12347,44 @@ body.light-mode .gc-email-privacy-opt.gc-email-priv-active{
 /* Profile card: cover + sheet like real profile */
 
 
-.gc-img-grid{display:grid;gap:3px;border-radius:14px;overflow:hidden;max-width:260px;width:min(78vw,260px);}
+.gc-img-grid{display:grid;gap:3px;border-radius:12px;overflow:hidden;max-width:100%;width:100%;}
 .gc-img-grid.n1{grid-template-columns:1fr;}.gc-img-grid.n2{grid-template-columns:1fr 1fr;}
 .gc-img-grid.n3{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;}
 .gc-img-grid.n3 .gc-img-cell:first-child{grid-row:1/span 2;}
 .gc-img-grid.n4,.gc-img-grid.n5{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
-.gc-img-cell{position:relative;overflow:hidden;background:var(--surface-2);min-height:90px;max-height:160px;}
-.gc-img-grid.n1 .gc-img-cell{max-height:280px;min-height:120px;}
+.gc-img-cell{position:relative;overflow:hidden;background:rgba(0,0,0,.04);min-height:90px;max-height:160px;}
+.gc-img-grid.n1 .gc-img-cell{max-height:320px;min-height:160px;aspect-ratio:3/4;}
 .gc-img-cell img{width:100%;height:100%;object-fit:cover;display:block;margin:0!important;border-radius:0!important;cursor:pointer;}
 .gc-img-more{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-.chat-bubble.gc-media-only{box-shadow:none!important;color:#fff!important;max-width:min(78%,260px);}
+.chat-bubble.gc-media-only{
+  box-shadow:none!important;
+  color:#fff!important;
+  max-width:min(78%,280px);
+  /* uniform colored frame on all sides */
+  padding:4px 4px 0 4px !important;
+  overflow:hidden;
+  border-radius:18px;
+}
+.chat-bubble.gc-media-only.mine{
+  background:#00BFFF !important;
+  background-color:#00BFFF !important;
+  background-image:none !important;
+}
+.chat-bubble.gc-media-only.theirs{
+  /* keep theirs bubble color as frame */
+}
+.chat-bubble.gc-media-only .gc-img-grid,
+.chat-bubble.gc-media-only .gc-img-stack{
+  border-radius:14px;
+  overflow:hidden;
+  max-width:100%;
+  width:100%;
+}
+.chat-bubble.gc-media-only .gc-msg-time-row,
+.chat-bubble.gc-media-only .gc-msg-status-capsule{
+  margin:4px 6px 6px 6px !important;
+  padding:0 !important;
+}
 
 /* GoChat chat image sending — optimistic processing bubble */
 .gc-chat-upload-bubble{display:flex;justify-content:flex-end;width:100%;margin:4px 0;}
@@ -24881,7 +24913,7 @@ safeText = safeText.replace(urlRegex, function(url) {
             var _inner = (typeof gcAvatarInnerHtml === 'function')
               ? gcAvatarInnerHtml(_sidForAv, sAv, sNm)
               : ((sAv && sAv !== 'undefined') ? '<img src="'+escapeHTML(sAv)+'">' : '');
-            msgAvatarHtml = '<div class="avatar sm" style="align-self:flex-start;margin-right:8px;flex-shrink:0;margin-top:2px;">' + _inner + '</div>';
+            msgAvatarHtml = ''; /* avatar beside bubble removed */
         }
 
         if (m.deletedFor && m.deletedFor.includes(currentUser.uid)) { return ''; }
@@ -24909,7 +24941,6 @@ safeText = safeText.replace(urlRegex, function(url) {
 
         return dateSepHtml + `<div class="chat-bubble-wrapper ${isMine?'mine':'theirs'}" data-msgid="${d.id}" ontouchstart="handleMsgTouchStart('${d.id}', event)" ontouchmove="handleMsgTouchMove(event)" ontouchend="handleMsgTouchEnd('${d.id}', event)" ontouchcancel="handleMsgTouchEnd('${d.id}', event)" onmousedown="handleMsgTouchStart('${d.id}', event)" onmouseup="handleMsgTouchEnd('${d.id}', event)" onmouseleave="handleMsgTouchEnd('${d.id}', event)" oncontextmenu="event.preventDefault(); return false;" onclick="handleMsgClick('${d.id}')">
             <div style="display:flex; flex-direction:row; align-items:flex-start; width:100%; ${isMine?'justify-content:flex-end;':''}">
-                ${!isMine ? msgAvatarHtml : ''}
                 <div class="chat-bubble ${isMine?'mine':'theirs'}${(((m.images&&m.images.length)||m.imageUrl||m.videoUrl)&&!m.text)||m.sharedPostId?' gc-media-only':''}${m.audioUrl?' gc-voice-bubble':''}" ${(isMine && !((((m.images&&m.images.length)||m.imageUrl||m.videoUrl)&&!m.text)||m.sharedPostId))?'style="background:#00BFFF !important;background-color:#00BFFF !important;background-image:none !important;"':''} >
                     ${m.forwarded ? '<div class="gc-fwd-label"><i class="ph-light ph-arrow-bend-double-up-right"></i> Forwarded</div>' : ''}
                     ${senderNameHtml}
@@ -45658,13 +45689,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
 
   var GC_REACT_TYPES = ['like']; /* multi-reaction removed — Like only */
   var GC_REACT_SVG = {
-    like: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#1877F2"/><g transform="translate(12,12)" fill="#fff"><path d="M2.96777 9.48511C3.369 9.46785 3.71247 9.76957 3.74707 10.1697L4.71875 21.406C4.78116 22.1278 4.21231 22.7498 3.48633 22.7498C2.80269 22.7496 2.25 22.1948 2.25 21.5125V10.2341C2.25001 9.8325 2.56651 9.50243 2.96777 9.48511Z"/><path d="M11.6748 2.13257C11.9834 1.98389 12.3406 1.95905 12.668 2.06421L12.8125 2.11109C13.3541 2.28508 13.7667 2.7131 13.9053 3.24683C14.0725 3.89131 14.1028 4.56437 13.9951 5.22144L13.332 9.26539C13.2489 9.77269 13.6408 10.2341 14.1543 10.2341H19.335C20.3679 10.2341 21.1518 11.1663 20.9756 12.1853L20.2695 16.2644C19.6972 19.5738 16.7264 21.9998 13.2451 21.9998H8.59668C7.73307 21.9998 7.01321 21.3386 6.93848 20.4773L6.12598 11.0837C6.07997 10.5501 6.29282 10.027 6.69824 9.67749L8.13672 8.43726C8.80421 7.86207 9.44695 7.24013 9.8623 6.46265C10.1465 5.93059 10.3672 5.36731 10.5186 4.78394L10.9941 2.94996C11.0863 2.5948 11.3351 2.29629 11.6748 2.13257Z"/></g></svg>',
-    dislike: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#E41E3F"/><path d="M14 26H20.9L19.7 31.7C19.6 32.9 20.5 34 21.7 34H24L30 28V14H15.8C14.7 14 13.8 14.7 13.6 15.8L12 23.8C11.8 25 12.8 26 14 26Z" fill="white"/><path d="M32 28H36V14H32V28Z" fill="white"/></svg>',
-    love: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#F33E58"/><path d="M24 37.5C24 37.5 11 26.5 11 18.5C11 14 14.5 10.5 19 10.5C21.5 10.5 23 12 24 13.5C25 12 26.5 10.5 29 10.5C33.5 10.5 37 14 37 18.5C37 26.5 24 37.5 24 37.5Z" fill="white"/></svg>',
-    haha: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#F7B125"/><path d="M13 18C15 16 17 18 17 18" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M35 18C33 16 31 18 31 18" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M16 26C16 26 20 32 24 32C28 32 32 26 32 26" stroke="#333" stroke-width="3" stroke-linecap="round" fill="#333"/></svg>',
-    wow: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#F7B125"/><circle cx="16" cy="18" r="3" fill="#333"/><circle cx="32" cy="18" r="3" fill="#333"/><ellipse cx="24" cy="28" rx="4" ry="6" stroke="#333" stroke-width="3" fill="#333"/></svg>',
-    sad: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#F7B125"/><path d="M14 18C15 16 17 16 18 18" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M34 18C33 16 31 16 30 18" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M18 30C18 30 21 26 24 26C27 26 30 30 30 30" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M16 22V26" stroke="#4A90E2" stroke-width="3" stroke-linecap="round"/></svg>',
-    angry: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#E41E3F"/><path d="M13 16L19 20" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="M35 16L29 20" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="23" r="2" fill="white"/><circle cx="31" cy="23" r="2" fill="white"/><path d="M18 32C18 32 21 28 24 28C27 28 30 32 30 32" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>'
+    like: '<svg class="gc-react-mini" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="24" fill="#1877F2"/><g transform="translate(12,12)" fill="#fff"><path d="M2.96777 9.48511C3.369 9.46785 3.71247 9.76957 3.74707 10.1697L4.71875 21.406C4.78116 22.1278 4.21231 22.7498 3.48633 22.7498C2.80269 22.7496 2.25 22.1948 2.25 21.5125V10.2341C2.25001 9.8325 2.56651 9.50243 2.96777 9.48511Z"/><path d="M11.6748 2.13257C11.9834 1.98389 12.3406 1.95905 12.668 2.06421L12.8125 2.11109C13.3541 2.28508 13.7667 2.7131 13.9053 3.24683C14.0725 3.89131 14.1028 4.56437 13.9951 5.22144L13.332 9.26539C13.2489 9.77269 13.6408 10.2341 14.1543 10.2341H19.335C20.3679 10.2341 21.1518 11.1663 20.9756 12.1853L20.2695 16.2644C19.6972 19.5738 16.7264 21.9998 13.2451 21.9998H8.59668C7.73307 21.9998 7.01321 21.3386 6.93848 20.4773L6.12598 11.0837C6.07997 10.5501 6.29282 10.027 6.69824 9.67749L8.13672 8.43726C8.80421 7.86207 9.44695 7.24013 9.8623 6.46265C10.1465 5.93059 10.3672 5.36731 10.5186 4.78394L10.9941 2.94996C11.0863 2.5948 11.3351 2.29629 11.6748 2.13257Z"/></g></svg>'
   };
   var GC_REACT_SVG_POP = {};
   Object.keys(GC_REACT_SVG).forEach(function(k){
@@ -46089,15 +46114,9 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   window.__gcReactBreakdownV1 = true;
 
   var LABELS = {
-    like: 'Like',
-    love: 'Love',
-    haha: 'Haha',
-    wow: 'Wow',
-    sad: 'Sad',
-    angry: 'Angry',
-    dislike: 'Dislike'
+    like: 'Like'
   };
-  var ORDER = ['like','love','haha','wow','sad','angry','dislike'];
+  var ORDER = ['like'];
   var activeFilter = 'all';
   var cachedTallies = {};
   var cachedTotal = 0;
