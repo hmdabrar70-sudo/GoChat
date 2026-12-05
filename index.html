@@ -1555,6 +1555,12 @@ i.ph-bold.ph-caret-right,
 #main-menu-screen .settings-list-item i.ph-sign-out, .ph-bold.ph-sign-out{
   color: var(--danger) !important;
 }
+/* Logout menu SVG uses currentColor — keep previous danger red */
+#main-menu-screen .settings-list-item[onclick*="doLogout"] .gc-menu-ico,
+#main-menu-screen .settings-list-item[onclick*="doLogout"] svg{
+  color: var(--danger) !important;
+  fill: currentColor;
+}
 
 
 /* ═══ Home feed left drawer (Trending / Liked) ═══ */
@@ -2274,8 +2280,14 @@ body.light-mode .post-action-btn.liked { background: transparent; }
 
 .post-action-btn[data-action="repost"].reposted,
 .post-action-btn.reposted{ color:#16a34a; }
+/* Outline circle-check only — never fill the circle */
 .post-action-btn[data-action="repost"].reposted .gc-act-ico,
-.post-action-btn.reposted .gc-act-ico{ color:#16a34a; fill:#16a34a; }
+.post-action-btn.reposted .gc-act-ico{
+  color:#16a34a;
+  fill:none !important;
+  stroke:currentColor;
+  stroke-width:1.5;
+}
 
 
 /* =========================================
@@ -11291,43 +11303,58 @@ span[data-raw-count].like-count {
 Threads স্টাইল Posted স্ন্যাকবার + View বাটন
 খুঁজতে: Ctrl+F → "posted-snackbar"
 ========================================= */
+/* Posted / Reposted success snackbar — theme-aware */
 .gc-posted-bar{
 position:fixed;
-left:12px;right:12px;
+left:14px;right:14px;
 bottom:calc(96px + env(safe-area-inset-bottom));
 z-index:100600;
 display:flex;align-items:center;gap:12px;
-padding:14px 16px;
-border-radius:16px;
-background:linear-gradient(135deg, rgba(26,26,46,.96), rgba(26,26,46,.88));
-backdrop-filter:blur(10px);
--webkit-backdrop-filter:blur(10px);
-box-shadow:0 12px 40px rgba(0,0,0,.35), inset 0 0 0 1px var(--accent-glow);
-color:#fff;
+padding:12px 14px;
+border-radius:18px;
+background:var(--surface);
+color:var(--text);
+border:1px solid var(--border);
+box-shadow:0 10px 32px rgba(0,0,0,.14);
 transform:translateY(20px);
 opacity:0;
 pointer-events:none;
-transition:all .3s cubic-bezier(.22,1,.36,1);
+transition:transform .28s cubic-bezier(.22,1,.36,1), opacity .28s ease;
+}
+body:not(.light-mode) .gc-posted-bar{
+background:#22222c;
+border-color:#2e2e3a;
+box-shadow:0 12px 36px rgba(0,0,0,.4);
 }
 .gc-posted-bar.show{transform:translateY(0);opacity:1;pointer-events:auto;}
 .gc-posted-check{
-width:26px;height:26px;border-radius:50%;
-background:var(--accent);
+width:28px;height:28px;border-radius:50%;
+background:#185DF1;
 display:flex;align-items:center;justify-content:center;
 flex-shrink:0;
+color:#fff;
 }
+.gc-posted-check svg{width:16px;height:16px;display:block;stroke:#fff;}
 .gc-posted-check i{font-size:14px;color:#fff;}
-.gc-posted-text{flex:1;font-size:15px;font-weight:700;}
+.gc-posted-text{flex:1;font-size:14.5px;font-weight:700;color:var(--text);letter-spacing:-0.01em;}
 .gc-posted-view{
-padding:8px 18px;border-radius:12px;
-background:var(--accent-glow);
-border:1px solid var(--accent-glow);
-color:var(--accent-light);
-font-size:14px;font-weight:800;
+padding:8px 16px;border-radius:999px;
+background:#185DF1;
+border:none;
+color:#fff;
+font-size:13.5px;font-weight:800;
 cursor:pointer;
-transition:background .2s;
+transition:opacity .15s, transform .15s;
+flex-shrink:0;
 }
-.gc-posted-view:active{background:var(--accent-glow);}
+.gc-posted-view:active{opacity:.88;transform:scale(.97);}
+/* Highlight target post after View navigation */
+.post-card.gc-post-highlight{
+  outline:2px solid #185DF1;
+  outline-offset:2px;
+  box-shadow:0 0 0 4px rgba(24,93,241,.18);
+  transition:outline .2s, box-shadow .2s;
+}
 
 /* =========================================
 🚀 Update #65 · video-system-rebuild · 2026-08-12
@@ -13403,16 +13430,24 @@ body:not(.light-mode) .chat-bubble.gc-media-only .gc-msg-time-row i{
 
 /* Create Post + Story · enabled CTA (palette mix) */
 .compose-btn:not(:disabled),
+/* Create Post — active Post button uses shared primary #185DF1 */
 #modal-post-btn:not(:disabled){
-  background: linear-gradient(135deg, #c1f600 0%, #8fd400 40%, #00545f 100%) !important;
-  color: #0a1a12 !important;
+  background: #185DF1 !important;
+  color: #fff !important;
   border: none !important;
-  box-shadow: 0 4px 14px rgba(193, 246, 0, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(24, 93, 241, 0.28) !important;
 }
-body:not(.light-mode) .compose-btn:not(:disabled),
 body:not(.light-mode) #modal-post-btn:not(:disabled){
-  background: linear-gradient(135deg, #ecffb6 0%, #c1f600 45%, #00545f 100%) !important;
-  color: #0a1a12 !important;
+  background: #185DF1 !important;
+  color: #fff !important;
+}
+body:not(.light-mode) .compose-btn:not(:disabled){
+  background: #185DF1 !important;
+  color: #fff !important;
+}
+body:not(.light-mode) #modal-post-btn:not(:disabled){
+  background: #185DF1 !important;
+  color: #fff !important;
 }
 .compose-btn:disabled,
 #modal-post-btn:disabled{
@@ -13494,12 +13529,25 @@ button.gc-pay-cta{
   box-shadow: none !important;
 }
 .compose-btn:not(:disabled),
-#modal-post-btn:not(:disabled),
 .gc-sp-btn-post{
   background: var(--gc-palette) !important;
   color: var(--gc-palette-text) !important;
   border: none !important;
   box-shadow: 0 4px 16px rgba(193, 246, 0, 0.3) !important;
+}
+/* Create Post "Post" button — verified badge blue, not green palette */
+#modal-post-btn:not(:disabled){
+  background: #185DF1 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(24, 93, 241, 0.28) !important;
+}
+body.light-mode #modal-post-btn:not(:disabled),
+body:not(.light-mode) #modal-post-btn:not(:disabled){
+  background: #185DF1 !important;
+  background-image: none !important;
+  color: #fff !important;
 }
 
 
@@ -18479,7 +18527,7 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
         <!-- 🚀 Log out  -->
         <div class="settings-list-item" onclick="doLogout()" style="border-bottom: none; margin-top: 12px;">
             <div style="display:flex; align-items:center; gap:16px;">
-                <svg class="gc-menu-ico" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="none" aria-hidden="true"><defs><linearGradient id="gMenuLo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40A8,8,0,0,0,176,88v32H112a8,8,0,0,0,0,16h64v32a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,229.66,122.34Z" fill="url(#gMenuLo)"/></svg>
+                <svg class="gc-menu-ico" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M16.1251 11.9999C16.1251 11.5857 15.7893 11.2499 15.3751 11.2499L4.40256 11.2499L6.36321 9.56932C6.67771 9.29975 6.71413 8.82628 6.44456 8.51178C6.175 8.19729 5.70152 8.16087 5.38703 8.43044L1.88703 11.4304C1.72079 11.5729 1.62512 11.7809 1.62512 11.9999C1.62512 12.2188 1.72079 12.4268 1.88703 12.5693L5.38703 15.5693C5.70152 15.8389 6.175 15.8025 6.44456 15.488C6.71413 15.1735 6.67771 14.7 6.36322 14.4304L4.40256 12.7499L15.3751 12.7499C15.7893 12.7499 16.1251 12.4141 16.1251 11.9999Z" clip-rule="evenodd"/><path fill="currentColor" d="M9.37512 7.99988C9.37512 8.70207 9.37512 9.05317 9.54363 9.30538C9.6166 9.41459 9.71037 9.50836 9.81958 9.58132C10.0718 9.74984 10.4229 9.74984 11.1251 9.74984L15.3751 9.74984C16.6178 9.74984 17.6251 10.7572 17.6251 11.9998C17.6251 13.2425 16.6178 14.2498 15.3751 14.2498L11.1252 14.2498C10.4229 14.2498 10.0718 14.2498 9.81952 14.4184C9.71036 14.4913 9.61662 14.5851 9.54367 14.6942C9.37512 14.9465 9.37512 15.2976 9.37512 15.9999C9.37512 18.8283 9.37512 20.2425 10.2538 21.1212C11.1325 21.9999 12.5465 21.9999 15.3749 21.9999L16.3749 21.9999C19.2033 21.9999 20.6175 21.9999 21.4962 21.1212C22.3749 20.2425 22.3749 18.8283 22.3749 15.9999L22.3749 7.9999C22.3749 5.17146 22.3749 3.75723 21.4962 2.87856C20.6175 1.99988 19.2031 1.99988 16.3749 1.99988L15.3749 1.99988C12.5465 1.99988 11.1325 1.99988 10.2538 2.87856C9.37512 3.75724 9.37512 5.17145 9.37512 7.99988Z"/></svg>
                 <span style="font-weight:600; font-size:15px; color: var(--danger);">Log out</span>
             </div>
         </div>
@@ -19063,7 +19111,10 @@ window.gcActionSvg = function(name, size, extraStyle){
       + '</svg>';
   }
   if(name === 'check'){
-    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"'+st+'><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg>';
+    /* Repost success — outline circle-check (user SVG; no fill) */
+    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"'+st+'>'
+      + '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />'
+      + '</svg>';
   }
   var d = {
     comment: "M12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 13.4811 3.09753 14.8788 3.7148 16.1181C3.96254 16.6155 4.05794 17.2103 3.90163 17.7945L3.30602 20.0205C3.19663 20.4293 3.57066 20.8034 3.97949 20.694L6.20553 20.0984C6.78973 19.9421 7.38451 20.0375 7.88191 20.2852C9.12121 20.9025 10.5189 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C10.2817 22.75 8.65552 22.3463 7.21315 21.6279C6.99791 21.5207 6.77814 21.4979 6.59324 21.5474L4.3672 22.143C2.84337 22.5507 1.44927 21.1566 1.857 19.6328L2.4526 17.4068C2.50208 17.2219 2.47933 17.0021 2.37213 16.7869C1.65371 15.3445 1.25 13.7183 1.25 12ZM7.25 10.5C7.25 10.0858 7.58579 9.75 8 9.75H16C16.4142 9.75 16.75 10.0858 16.75 10.5C16.75 10.9142 16.4142 11.25 16 11.25H8C7.58579 11.25 7.25 10.9142 7.25 10.5ZM7.25 14C7.25 13.5858 7.58579 13.25 8 13.25H13.5C13.9142 13.25 14.25 13.5858 14.25 14C14.25 14.4142 13.9142 14.75 13.5 14.75H8C7.58579 14.75 7.25 14.4142 7.25 14Z",
@@ -29058,7 +29109,11 @@ if(__hasMedia){
         } else {
           showToast('Posted!');
         }
-        try{ if(typeof gcShowPostedBar === 'function') gcShowPostedBar(); }catch(e){}
+        try{
+          if(typeof gcShowPostedBar === 'function'){
+            gcShowPostedBar({ mode:'post', postId: (typeof newPostRef !== 'undefined' && newPostRef && newPostRef.id) ? newPostRef.id : '' });
+          }
+        }catch(e){}
         awardPoints(currentUser.uid, 20);
     }catch(e){
       if(typeof __hasMedia !== 'undefined' && __hasMedia){
@@ -33824,8 +33879,8 @@ function gcOpenProfileSelect(type){
         var active = o.value === current;
         var valAttr = String(o.value).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
         var label = (typeof escapeHTML === 'function') ? escapeHTML(o.label) : o.label;
-        // Gender: no option icons (title unchanged). Relationship keeps icons.
-        var ico = (type === 'gender') ? '' : ('<i class="ph '+o.icon+'" aria-hidden="true"></i>');
+        // Gender & Relationship: text-only options (no icons)
+        var ico = '';
         return '<div class="gc-profile-select-option'+(active?' gc-profile-select-active':'')+'" data-gc-select-value="'+valAttr+'" role="button" tabindex="0">'
           + ico
           + '<div style="flex:1;pointer-events:none;"><div style="font-weight:700;font-size:14.5px;">'+label+'</div></div>'
@@ -39373,36 +39428,95 @@ gcSyncFilterBtn();
 // ═══════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════
 // 🚀 NEW FEATURE · posted-snackbar · 2026-08-07 (Update #24)
-// Threads স্টাইল Posted স্ন্যাকবার + View বাটন
+// Posted / Reposted snackbar + View Post (theme-aware; repost → profile highlight)
 // খুঁজতে: Ctrl+F → "posted-snackbar"
 
 
 // ═══════════════════════════════════════════════════════
 let gcPostedTimer = null;
-function gcShowPostedBar(){
+function gcShowPostedBar(opts){
+/* opts: { mode: 'post'|'repost', postId: string } */
+opts = opts || {};
+window.__gcLastPosted = {
+  mode: opts.mode === 'repost' ? 'repost' : 'post',
+  postId: opts.postId ? String(opts.postId) : ''
+};
 let bar = document.getElementById('gc-posted-bar');
 if(!bar){
 bar = document.createElement('div');
 bar.id = 'gc-posted-bar';
 bar.className = 'gc-posted-bar';
-bar.innerHTML = '<div class="gc-posted-check"><i class="ph-light ph-check"></i></div>' +
-'<div class="gc-posted-text">Posted</div>' +
-'<div class="gc-posted-view" onclick="gcViewPosted()">View</div>';
+bar.innerHTML = '<div class="gc-posted-check" aria-hidden="true">'
+  + '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>'
+  + '</div>'
+  + '<div class="gc-posted-text">Posted</div>'
+  + '<div class="gc-posted-view" onclick="gcViewPosted()">View Post</div>';
 document.body.appendChild(bar);
 }
+var textEl = bar.querySelector('.gc-posted-text');
+if(textEl) textEl.textContent = (window.__gcLastPosted.mode === 'repost') ? 'Reposted' : 'Posted';
 bar.classList.add('show');
 if(gcPostedTimer) clearTimeout(gcPostedTimer);
-gcPostedTimer = setTimeout(function(){ bar.classList.remove('show'); }, 4000);
+gcPostedTimer = setTimeout(function(){ bar.classList.remove('show'); }, 4200);
+}
+function gcHighlightPostCard(el){
+  if(!el) return;
+  try{
+    document.querySelectorAll('.post-card.gc-post-highlight').forEach(function(n){ n.classList.remove('gc-post-highlight'); });
+    el.classList.add('gc-post-highlight');
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(function(){ try{ el.classList.remove('gc-post-highlight'); }catch(e){} }, 2800);
+  }catch(e){}
 }
 function gcViewPosted(){
 const bar = document.getElementById('gc-posted-bar');
 if(bar) bar.classList.remove('show');
 if(gcPostedTimer) clearTimeout(gcPostedTimer);
+var info = window.__gcLastPosted || { mode:'post', postId:'' };
+var pid = info.postId || '';
+
+// Repost → own profile, find & highlight the reposted post
+if(info.mode === 'repost'){
+  try{
+    if(typeof showPage === 'function') showPage('profile');
+  }catch(e){}
+  setTimeout(function(){
+    try{
+      var tab = document.getElementById('my-tab-repost');
+      if(tab && typeof applyProfileFilter === 'function'){
+        applyProfileFilter('repost','my', tab);
+      }
+    }catch(e){}
+    setTimeout(function(){
+      var card = null;
+      if(pid){
+        card = document.querySelector('.post-card[data-post-id="'+pid+'"]')
+          || document.querySelector('[data-post-id="'+pid+'"]');
+      }
+      if(!card){
+        card = document.querySelector('#profile-posts .post-card, #my-posts .post-card, .profile-posts .post-card');
+      }
+      if(card) gcHighlightPostCard(card);
+      else if(typeof showToast === 'function') showToast('Open your Reposts to see it');
+    }, 450);
+  }, 280);
+  return;
+}
+
+// Own new post → open that post if possible, else feed top
+if(pid && typeof openSinglePost === 'function'){
+  try{ openSinglePost(pid); return; }catch(e){}
+}
 if(typeof showPage === 'function') showPage('feed');
 setTimeout(function(){
-window.scrollTo({top:0, behavior:'smooth'});
-const first = document.querySelector('#feed-actual-container .post-card');
-if(first) first.click();
+  window.scrollTo({top:0, behavior:'smooth'});
+  var first = null;
+  if(pid) first = document.querySelector('#feed-actual-container .post-card[data-post-id="'+pid+'"]');
+  if(!first) first = document.querySelector('#feed-actual-container .post-card');
+  if(first){
+    gcHighlightPostCard(first);
+    try{ first.click(); }catch(e){}
+  }
 }, 250);
 }
 // পুরনো "Posted!" টোস্টকে নতুন স্ন্যাকবারে রূপান্তর (বাকি টোস্ট অক্ষত)
@@ -39635,9 +39749,9 @@ requestAnimationFrame(function(){ gcVidRaf = false; if(typeof gcVideoize === 'fu
 window.__gcMyReposts = window.__gcMyReposts || new Set();
 
 function gcRepostIconHtml(on){
-  if(typeof gcActionSvg==='function') return gcActionSvg(on ? 'check' : 'repost', 20);
+  if(typeof gcActionSvg==='function') return gcActionSvg(on ? 'check' : 'repost', 24);
   return on
-    ? '<i class="ph-bold ph-check" style="font-size:24px;color:#16a34a;"></i>'
+    ? '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>'
     : '<i class="ph-light ph-arrows-clockwise" style="font-size:24px;"></i>';
 }
 
@@ -39688,7 +39802,10 @@ async function toggleRepost(pid){
       window.__gcMyReposts.add(String(pid));
       if(currentUserData) currentUserData.reposts = list;
       gcSyncRepostButtons(pid, true);
-      if(typeof showToast==='function') showToast('Reposted');
+      try{
+        if(typeof gcShowPostedBar === 'function') gcShowPostedBar({ mode:'repost', postId: String(pid) });
+        else if(typeof showToast==='function') showToast('Reposted');
+      }catch(e){ if(typeof showToast==='function') showToast('Reposted'); }
     }
     // Refresh profile repost tab if active
     try{
