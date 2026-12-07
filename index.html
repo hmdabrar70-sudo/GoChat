@@ -744,42 +744,59 @@ body:not(.light-mode) .topbar-fr-badge{
 .topbar-actions-capsule .topbar-btn svg { display:block; width:20px !important; height:20px !important; stroke-width:1.5px !important; }
 /* Bottom nav: hide separate profile, center capsule */
 body.home-sky-mode #main-bottom-nav{
-  justify-content:space-around !important;
+  justify-content:space-between !important;
   width:100% !important;
   max-width:520px !important;
   padding:0 !important;
 }
 
-/* Bottom nav · capsule + external profile avatar */
+/* Bottom nav · 5 equal columns (Shorts centered) */
 #main-bottom-nav{
   display:flex !important;
   flex-direction:row;
   flex-wrap:nowrap;
   align-items:center;
-  justify-content:space-around;
+  justify-content:space-between;
   gap:0;
   width:100% !important;
-  max-width:min(96vw, 420px) !important;
+  max-width:520px !important;
   left:50%;
   transform:translateX(-50%);
   padding:2px 0 !important;
   box-sizing:border-box;
   overflow:visible !important;
 }
+/* Flatten capsule so Home/Notif/Shorts/Messages + Profile share one flex row */
 #main-bottom-nav .nav-capsule{
-  flex:1 1 auto !important;
-  min-width:0;
-  max-width:none;
+  display:contents !important;
+  flex:unset !important;
   width:auto !important;
+  max-width:none !important;
+  min-width:0 !important;
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+#main-bottom-nav .nav-item{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  max-width:none !important;
+  width:auto !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
 }
 .nav-profile-btn{
-  flex:0 0 46px;
-  width:30px;
-  height:46px;
-  min-width:46px;
+  flex:1 1 0 !important;
+  width:auto !important;
+  height:44px !important;
+  min-width:0 !important;
+  max-width:none !important;
   border-radius:50%;
-  border:2px solid var(--border);
-  background:var(--surface-2);
+  border:1px solid var(--border);
+  background:#ffffff;
   box-shadow:none;
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
@@ -829,9 +846,7 @@ body.gc-suggestions-open .nav-profile-btn{ display:none !important; }
   line-height:1;
 }
 .nav-profile-btn:active{ transform:scale(0.94); }
-body.profile-mode .nav-profile-btn{
-  box-shadow:0 0 0 2px var(--accent-glow), var(--gc-capsule-shadow, 0 4px 16px rgba(0,0,0,0.08));
-}
+body.profile-mode .nav-profile-btn{ box-shadow:none; }
 
 body.home-sky-mode #main-bottom-nav .nav-capsule{
   flex:1 1 auto !important;
@@ -1197,8 +1212,40 @@ transition:color .25s ease, transform .2s ease;
 position:relative;
 padding:8px 0;
 min-width:0;
-max-width:64px;
+max-width:none;
 }
+
+/* Create menu under topbar create button */
+.gc-create-menu-backdrop{
+  position:fixed; inset:0; z-index:100500;
+  background:transparent;
+}
+.gc-create-menu{
+  position:fixed; z-index:100510;
+  min-width:160px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow-lg);
+  padding:6px;
+  overflow:hidden;
+}
+.gc-create-menu button{
+  display:block; width:100%;
+  border:none; background:transparent;
+  color:var(--text);
+  font-family:inherit; font-size:15px; font-weight:700;
+  text-align:left;
+  padding:12px 14px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.gc-create-menu button:active{ background:var(--surface-2); }
+#topbar-create-btn.gc-create-active{
+  color:#185DF1;
+  opacity:1;
+}
+
 /* Dynamic outline / filled icons — theme-aware via currentColor */
 .nav-item .nav-ico-outline,
 .nav-item .nav-ico-filled{
@@ -1210,6 +1257,35 @@ width:26px;height:26px;line-height:0;
 width:26px;height:26px;display:block;color:inherit;
 }
 .nav-item .nav-ico-filled{display:none;}
+
+/* Profile nav cell: center 28px avatar; active ring */
+#main-bottom-nav .nav-profile-btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:none !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  padding:0 !important;
+}
+#main-bottom-nav .nav-profile-btn .gc-nav-av-img,
+#main-bottom-nav #nav-profile-btn-img{
+  width:28px !important;
+  height:28px !important;
+  border-radius:50% !important;
+  object-fit:cover !important;
+  border:1px solid var(--border);
+  box-sizing:border-box;
+  background:#fff;
+}
+#main-bottom-nav .nav-profile-btn.active .gc-nav-av-img,
+#main-bottom-nav .nav-profile-btn.nav-active .gc-nav-av-img,
+#main-bottom-nav .nav-profile-btn.active #nav-profile-btn-img,
+#main-bottom-nav .nav-profile-btn.nav-active #nav-profile-btn-img{
+  box-shadow:0 0 0 2px #185DF1;
+  border-color:#185DF1;
+}
+
 .nav-item.active .nav-ico-outline{display:none;}
 .nav-item.active .nav-ico-filled{display:flex;}
 .nav-item > i{
@@ -7467,11 +7543,50 @@ Liked Posts পেজ (মেনুর ওভারলে)
 
 /* ═══ Shorts · Classic Standard / Reels-style realistic layout ═══ */
 .gc-shorts-screen{
-  position:fixed; inset:0; z-index:100700;
+  position:fixed; top:0; left:0; right:0;
+  bottom:calc(52px + env(safe-area-inset-bottom, 0px));
+  z-index:110;
   background:#000; display:none; flex-direction:column;
   color:#fff; overflow:hidden;
 }
 .gc-shorts-screen.open{ display:flex; }
+/* Shorts open: hide Home topbar; force dark bottom nav */
+body.gc-shorts-open .topbar,
+body.gc-shorts-open #app-screen > .topbar{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+body.gc-shorts-open #main-bottom-nav,
+body.gc-shorts-open .bottom-nav{
+  z-index:100720 !important;
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  background:#000000 !important;
+  border-top:1px solid rgba(255,255,255,0.12) !important;
+  color:#ffffff !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+body.gc-shorts-open #main-bottom-nav .nav-item,
+body.gc-shorts-open #main-bottom-nav .nav-item svg,
+body.gc-shorts-open #main-bottom-nav .nav-item .nav-ico-outline,
+body.gc-shorts-open #main-bottom-nav .nav-item .nav-ico-filled{
+  color:#ffffff !important;
+}
+body.gc-shorts-open #main-bottom-nav .nav-profile-btn{
+  background:transparent !important;
+}
+body.gc-shorts-open #main-bottom-nav .nav-profile-btn #nav-profile-btn-img,
+body.gc-shorts-open #main-bottom-nav .nav-profile-btn .gc-nav-av-img{
+  border-color:rgba(255,255,255,0.35) !important;
+}
+body.gc-shorts-open .gc-shorts-head{
+  display:flex !important;
+}
 
 .gc-shorts-head{
   position:absolute; top:0; left:0; right:0; z-index:8;
@@ -7610,7 +7725,7 @@ Liked Posts পেজ (মেনুর ওভারলে)
 /* Shorts progress · Messenger video viewer track/fill/thumb styling reused */
 .gc-short-progress{
   position:absolute; left:16px; right:78px;
-  bottom:max(8px, env(safe-area-inset-bottom));
+  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
   z-index:4; height:18px;
   display:flex; align-items:center; pointer-events:none;
 }
@@ -7753,7 +7868,7 @@ Liked Posts পেজ (মেনুর ওভারলে)
 .gc-short-actions{
   position:absolute;
   right:10px;
-  bottom:max(22px, calc(env(safe-area-inset-bottom) + 10px));
+  bottom:max(28px, calc(env(safe-area-inset-bottom) + 16px));
   z-index:6;
   display:flex;
   flex-direction:column;
@@ -16931,7 +17046,7 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
     </button>
     <div id="gc-msg-select-count" style="display:none;font-weight:800;font-size:16px;color:var(--text);margin-right:auto;padding-left:4px;">0 selected</div>
     <div class="topbar-actions-capsule" id="topbar-home-actions-capsule">
-        <button type="button" class="topbar-btn topbar-create-btn" id="topbar-create-btn" onclick="event.stopPropagation(); if(typeof openCreatePost==='function') openCreatePost();" title="Create Post" aria-label="Create Post"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"/><path fill="currentColor" fill-rule="evenodd" d="M12.0574 1.25H11.9426C9.63424 1.24999 7.82519 1.24998 6.41371 1.43975C4.96897 1.63399 3.82895 2.03933 2.93414 2.93414C2.03933 3.82895 1.63399 4.96897 1.43975 6.41371C1.24998 7.82519 1.24999 9.63422 1.25 11.9426V12.0574C1.24999 14.3658 1.24998 16.1748 1.43975 17.5863C1.63399 19.031 2.03933 20.1711 2.93414 21.0659C3.82895 21.9607 4.96897 22.366 6.41371 22.5603C7.82519 22.75 9.63423 22.75 11.9426 22.75H12.0574C14.3658 22.75 16.1748 22.75 17.5863 22.5603C19.031 22.366 20.1711 21.9607 21.0659 21.0659C21.9607 20.1711 22.366 19.031 22.5603 17.5863C22.75 16.1748 22.75 14.3658 22.75 12.0574V11.9426C22.75 9.63423 22.75 7.82519 22.5603 6.41371C22.366 4.96897 21.9607 3.82895 21.0659 2.93414C20.1711 2.03933 19.031 1.63399 17.5863 1.43975C16.1748 1.24998 14.3658 1.24999 12.0574 1.25ZM3.9948 3.9948C4.56445 3.42514 5.33517 3.09825 6.61358 2.92637C7.91356 2.75159 9.62177 2.75 12 2.75C14.3782 2.75 16.0864 2.75159 17.3864 2.92637C18.6648 3.09825 19.4355 3.42514 20.0052 3.9948C20.5749 4.56445 20.9018 5.33517 21.0736 6.61358C21.2484 7.91356 21.25 9.62177 21.25 12C21.25 14.3782 21.2484 16.0864 21.0736 17.3864C20.9018 18.6648 20.5749 19.4355 20.0052 20.0052C19.4355 20.5749 18.6648 20.9018 17.3864 21.0736C16.0864 21.2484 14.3782 21.25 12 21.25C9.62177 21.25 7.91356 21.2484 6.61358 21.0736C5.33517 20.9018 4.56445 20.5749 3.9948 20.0052C3.42514 19.4355 3.09825 18.6648 2.92637 17.3864C2.75159 16.0864 2.75 14.3782 2.75 12C2.75 9.62177 2.75159 7.91356 2.92637 6.61358C3.09825 5.33517 3.42514 4.56445 3.9948 3.9948Z" clip-rule="evenodd"/></svg></button>
+        <button type="button" class="topbar-btn topbar-create-btn" id="topbar-create-btn" onclick="event.stopPropagation(); if(typeof gcToggleCreateMenu==='function') gcToggleCreateMenu(this);" title="Create Post" aria-label="Create Post"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"/><path fill="currentColor" fill-rule="evenodd" d="M12.0574 1.25H11.9426C9.63424 1.24999 7.82519 1.24998 6.41371 1.43975C4.96897 1.63399 3.82895 2.03933 2.93414 2.93414C2.03933 3.82895 1.63399 4.96897 1.43975 6.41371C1.24998 7.82519 1.24999 9.63422 1.25 11.9426V12.0574C1.24999 14.3658 1.24998 16.1748 1.43975 17.5863C1.63399 19.031 2.03933 20.1711 2.93414 21.0659C3.82895 21.9607 4.96897 22.366 6.41371 22.5603C7.82519 22.75 9.63423 22.75 11.9426 22.75H12.0574C14.3658 22.75 16.1748 22.75 17.5863 22.5603C19.031 22.366 20.1711 21.9607 21.0659 21.0659C21.9607 20.1711 22.366 19.031 22.5603 17.5863C22.75 16.1748 22.75 14.3658 22.75 12.0574V11.9426C22.75 9.63423 22.75 7.82519 22.5603 6.41371C22.366 4.96897 21.9607 3.82895 21.0659 2.93414C20.1711 2.03933 19.031 1.63399 17.5863 1.43975C16.1748 1.24998 14.3658 1.24999 12.0574 1.25ZM3.9948 3.9948C4.56445 3.42514 5.33517 3.09825 6.61358 2.92637C7.91356 2.75159 9.62177 2.75 12 2.75C14.3782 2.75 16.0864 2.75159 17.3864 2.92637C18.6648 3.09825 19.4355 3.42514 20.0052 3.9948C20.5749 4.56445 20.9018 5.33517 21.0736 6.61358C21.2484 7.91356 21.25 9.62177 21.25 12C21.25 14.3782 21.2484 16.0864 21.0736 17.3864C20.9018 18.6648 20.5749 19.4355 20.0052 20.0052C19.4355 20.5749 18.6648 20.9018 17.3864 21.0736C16.0864 21.2484 14.3782 21.25 12 21.25C9.62177 21.25 7.91356 21.2484 6.61358 21.0736C5.33517 20.9018 4.56445 20.5749 3.9948 20.0052C3.42514 19.4355 3.09825 18.6648 2.92637 17.3864C2.75159 16.0864 2.75 14.3782 2.75 12C2.75 9.62177 2.75159 7.91356 2.92637 6.61358C3.09825 5.33517 3.42514 4.56445 3.9948 3.9948Z" clip-rule="evenodd"/></svg></button>
         <button type="button" class="topbar-btn topbar-fr-btn" id="topbar-fr-btn" onclick="event.stopPropagation(); if(typeof gcOpenFollowRequests==='function') gcOpenFollowRequests();" title="Request Profile" aria-label="Request Profile">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><g fill="currentColor"><path fill-rule="evenodd" d="M9 1.25C6.37665 1.25 4.25 3.37665 4.25 6C4.25 8.62335 6.37665 10.75 9 10.75C11.6234 10.75 13.75 8.62335 13.75 6C13.75 3.37665 11.6234 1.25 9 1.25ZM5.75 6C5.75 4.20507 7.20507 2.75 9 2.75C10.7949 2.75 12.25 4.20507 12.25 6C12.25 7.79493 10.7949 9.25 9 9.25C7.20507 9.25 5.75 7.79493 5.75 6Z" clip-rule="evenodd"/><path d="M15 2.25C14.5858 2.25 14.25 2.58579 14.25 3C14.25 3.41421 14.5858 3.75 15 3.75C16.2426 3.75 17.25 4.75736 17.25 6C17.25 7.24264 16.2426 8.25 15 8.25C14.5858 8.25 14.25 8.58579 14.25 9C14.25 9.41421 14.5858 9.75 15 9.75C17.0711 9.75 18.75 8.07107 18.75 6C18.75 3.92893 17.0711 2.25 15 2.25Z"/><path fill-rule="evenodd" d="M3.67815 13.5204C5.07752 12.7208 6.96067 12.25 9 12.25C11.0393 12.25 12.9225 12.7208 14.3219 13.5204C15.7 14.3079 16.75 15.5101 16.75 17C16.75 18.4899 15.7 19.6921 14.3219 20.4796C12.9225 21.2792 11.0393 21.75 9 21.75C6.96067 21.75 5.07752 21.2792 3.67815 20.4796C2.3 19.6921 1.25 18.4899 1.25 17C1.25 15.5101 2.3 14.3079 3.67815 13.5204ZM4.42236 14.8228C3.26701 15.483 2.75 16.2807 2.75 17C2.75 17.7193 3.26701 18.517 4.42236 19.1772C5.55649 19.8253 7.17334 20.25 9 20.25C10.8267 20.25 12.4435 19.8253 13.5776 19.1772C14.733 18.517 15.25 17.7193 15.25 17C15.25 16.2807 14.733 15.483 13.5776 14.8228C12.4435 14.1747 10.8267 13.75 9 13.75C7.17334 13.75 5.55649 14.1747 4.42236 14.8228Z" clip-rule="evenodd"/><path d="M18.1607 13.2674C17.7561 13.1787 17.3561 13.4347 17.2674 13.8393C17.1787 14.2439 17.4347 14.6439 17.8393 14.7326C18.6317 14.9064 19.2649 15.2048 19.6829 15.5468C20.1014 15.8892 20.25 16.2237 20.25 16.5C20.25 16.7507 20.1294 17.045 19.7969 17.3539C19.462 17.665 18.9475 17.9524 18.2838 18.1523C17.8871 18.2717 17.6624 18.69 17.7818 19.0867C17.9013 19.4833 18.3196 19.708 18.7162 19.5886C19.5388 19.3409 20.2743 18.9578 20.8178 18.4529C21.3637 17.9457 21.75 17.2786 21.75 16.5C21.75 15.6352 21.2758 14.912 20.6328 14.3859C19.9893 13.8593 19.1225 13.4783 18.1607 13.2674Z"/></g></svg>
         
@@ -17376,8 +17491,8 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
     </div>
 
     <button type="button" class="nav-profile-btn" id="nav-profile-btn" title="Profile" aria-label="Profile">
-      <img id="nav-profile-btn-img" alt="" style="display:none;">
-      <i class="ph-light ph-user-circle" id="nav-profile-btn-fallback" aria-hidden="true"></i>
+      <img id="nav-profile-btn-img" alt="" class="gc-nav-av-img" src="" style="display:block;">
+      <span id="nav-profile-btn-fallback" class="gc-nav-av-fallback" aria-hidden="true"></span>
     </button>
 
 </div>
@@ -21022,6 +21137,14 @@ function closeContentPreferences(){
 function showPage(page) {
   try{ if(typeof gcCloseEmailPrivacy==='function') gcCloseEmailPrivacy(); }catch(e){}
 
+    // Leave Shorts when navigating to any main tab
+    try{
+      var _shorts = document.getElementById('gc-shorts-screen');
+      if(_shorts && _shorts.classList.contains('open') && page !== 'shorts'){
+        if(typeof gcCloseShorts === 'function') gcCloseShorts();
+      }
+    }catch(e){}
+
     // 🚀 Stop post music when leaving current view / switching pages
 
     // Save scroll of the page we are leaving (feed / profile / others)
@@ -21038,12 +21161,22 @@ function showPage(page) {
 
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    try{
+      var _npClr = document.getElementById('nav-profile-btn');
+      if(_npClr){ _npClr.classList.remove('active'); _npClr.classList.remove('nav-active'); }
+    }catch(e){}
     
     const pEl = document.getElementById('page-' + page);
     if(pEl) pEl.classList.add('active');
     
     const nEl = document.getElementById('nav-' + page);
     if(nEl) nEl.classList.add('active');
+    if(page === 'profile'){
+      try{
+        var _npb = document.getElementById('nav-profile-btn');
+        if(_npb){ _npb.classList.add('active'); _npb.classList.add('nav-active'); }
+      }catch(e){}
+    }
 
     // Sync the cover-photo gradient top-bar mode after navigation.
     if (typeof gcSyncCoverTopbarMode === 'function') gcSyncCoverTopbarMode();
@@ -28307,6 +28440,52 @@ function gcSetComposerIdentity(){
 }
 window.gcSetComposerIdentity = gcSetComposerIdentity;
 
+
+function gcCloseCreateMenu(){
+  try{
+    var bd=document.getElementById('gc-create-menu-backdrop');
+    var mn=document.getElementById('gc-create-menu');
+    if(bd) bd.remove();
+    if(mn) mn.remove();
+    var btn=document.getElementById('topbar-create-btn');
+    if(btn) btn.classList.remove('gc-create-active');
+  }catch(e){}
+}
+function gcToggleCreateMenu(anchor){
+  var existing=document.getElementById('gc-create-menu');
+  if(existing){ gcCloseCreateMenu(); return; }
+  var btn=anchor||document.getElementById('topbar-create-btn');
+  if(!btn) return;
+  btn.classList.add('gc-create-active');
+  var bd=document.createElement('div');
+  bd.id='gc-create-menu-backdrop';
+  bd.className='gc-create-menu-backdrop';
+  bd.onclick=function(){ gcCloseCreateMenu(); };
+  var mn=document.createElement('div');
+  mn.id='gc-create-menu';
+  mn.className='gc-create-menu';
+  mn.innerHTML='<button type="button" id="gc-create-menu-post">New Post</button><button type="button" id="gc-create-menu-story">Create Story</button>';
+  document.body.appendChild(bd);
+  document.body.appendChild(mn);
+  var r=btn.getBoundingClientRect();
+  var mw=Math.max(160, mn.offsetWidth||160);
+  var left=Math.min(Math.max(8, r.left + r.width/2 - mw/2), window.innerWidth - mw - 8);
+  var top=r.bottom + 8;
+  mn.style.left=left+'px';
+  mn.style.top=top+'px';
+  document.getElementById('gc-create-menu-post').onclick=function(e){
+    e.stopPropagation();
+    gcCloseCreateMenu();
+    if(typeof openCreatePost==='function') openCreatePost();
+  };
+  document.getElementById('gc-create-menu-story').onclick=function(e){
+    e.stopPropagation();
+    gcCloseCreateMenu();
+    if(typeof openStoryCreatorModal==='function') openStoryCreatorModal();
+    else if(typeof showToast==='function') showToast('Story creator unavailable');
+  };
+}
+
 function openCreatePost(){
 try{ if(typeof window.gcPauseAllAppVideos==='function') window.gcPauseAllAppVideos(false); }catch(e){}
 try{
@@ -30525,14 +30704,18 @@ ${gcDisplayName}
       var npImg = document.getElementById('nav-profile-btn-img');
       var npFb = document.getElementById('nav-profile-btn-fallback');
       if(npImg){
+        var defAv = (typeof GC_DEFAULT_AVATAR_DATA === 'string' && GC_DEFAULT_AVATAR_DATA) ? GC_DEFAULT_AVATAR_DATA : npImg.getAttribute('data-default') || '';
         if(currentUserData.avatar){
+          npImg.onerror = function(){ this.onerror=null; this.src = defAv; this.style.display='block'; };
+          npImg.onload = function(){ this.style.display='block'; if(npFb) npFb.style.display='none'; };
           npImg.src = currentUserData.avatar;
           npImg.style.display = 'block';
           if(npFb) npFb.style.display = 'none';
         } else {
-          npImg.removeAttribute('src');
-          npImg.style.display = 'none';
-          if(npFb) npFb.style.display = '';
+          npImg.onerror = null;
+          npImg.src = defAv;
+          npImg.style.display = 'block';
+          if(npFb) npFb.style.display = 'none';
         }
       }
 }catch(e){}
@@ -42678,6 +42861,7 @@ function gcOpenShorts(){
   try{
     document.querySelectorAll('#main-bottom-nav .nav-item').forEach(function(n){ n.classList.remove('active'); });
     var ns=document.getElementById('nav-shorts'); if(ns) ns.classList.add('active');
+    var np=document.getElementById('nav-profile-btn'); if(np){ np.classList.remove('active'); np.classList.remove('nav-active'); }
   }catch(e){}
   /* Capture scroll BEFORE closing drawer (drawer unlock must not zero it) */
   var _y = 0;
@@ -42699,6 +42883,7 @@ function gcOpenShorts(){
   try{ if(typeof window.gcPauseAllAppVideos==='function') window.gcPauseAllAppVideos(false); }catch(e){}
   var scr = gcEnsureShortsScreen();
   scr.classList.add('open');
+  try{ document.body.classList.add('gc-shorts-open'); }catch(e){}
   try{
     /* Ensure lock uses the saved feed Y, not a possibly-zero live scroll */
     if(typeof window.__gcShortsReturnScroll === 'number'){
@@ -42714,6 +42899,7 @@ function gcCloseShorts(){
   try{ if(typeof gcCloseShortsComments === 'function') gcCloseShortsComments(); }catch(e){}
   var scr = document.getElementById('gc-shorts-screen');
   if(scr) scr.classList.remove('open');
+  try{ document.body.classList.remove('gc-shorts-open'); }catch(e){}
   gcPauseAllShorts(null);
   try{ if(window.__gcShortsIO) window.__gcShortsIO.disconnect(); }catch(e){}
   var y = 0;
@@ -46940,6 +47126,25 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   });
   window.gcPrepareMedia = scan;
 })();
+
+(function gcNavAvatarDefaultInit(){
+  function apply(){
+    try{
+      var npImg=document.getElementById('nav-profile-btn-img');
+      if(!npImg) return;
+      var defAv=(typeof GC_DEFAULT_AVATAR_DATA==='string'&&GC_DEFAULT_AVATAR_DATA)?GC_DEFAULT_AVATAR_DATA:'';
+      if(defAv) npImg.setAttribute('data-default', defAv);
+      if(!npImg.getAttribute('src') || npImg.getAttribute('src')===''){
+        if(defAv){ npImg.src=defAv; npImg.style.display='block'; }
+      }
+      var npFb=document.getElementById('nav-profile-btn-fallback');
+      if(npFb) npFb.style.display='none';
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
+  else apply();
+})();
+
 </script>
 
 <!-- Content Preferences page -->
