@@ -7520,13 +7520,12 @@ Liked Posts পেজ (মেনুর ওভারলে)
 /* ═══ Shorts · Classic Standard / Reels-style realistic layout ═══ */
 .gc-shorts-screen{
   position:fixed; top:0; left:0; right:0;
-  bottom:calc(56px + env(safe-area-inset-bottom, 0px));
+  bottom:calc(52px + env(safe-area-inset-bottom, 0px));
   z-index:110;
   background:#000; display:none; flex-direction:column;
   color:#fff; overflow:hidden;
-  pointer-events:none;
 }
-.gc-shorts-screen.open{ display:flex; pointer-events:auto; }
+.gc-shorts-screen.open{ display:flex; }
 /* Shorts open: hide Home topbar; force dark bottom nav */
 body.gc-shorts-open .topbar,
 body.gc-shorts-open #app-screen > .topbar{
@@ -7564,15 +7563,6 @@ body.gc-shorts-open #main-bottom-nav .nav-profile-btn .gc-nav-av-img{
 body.gc-shorts-open .gc-shorts-head{
   display:flex !important;
 }
-
-body.gc-shorts-open #main-bottom-nav,
-body.gc-shorts-open #main-bottom-nav *{
-  pointer-events:auto !important;
-}
-body.gc-shorts-open #main-bottom-nav{
-  z-index:100720 !important;
-}
-
 
 .gc-shorts-head{
   position:absolute; top:0; left:0; right:0; z-index:8;
@@ -10526,8 +10516,6 @@ transition:transform .2s ease, filter .3s ease;
 
 
 /* Login · Create New Account (Gradient Outline CTA) */
-#login-form{ padding-top: 8px; }
-#login-form .auth-logo{ display:none !important; height:0 !important; margin:0 !important; }
 .auth-create-wrap{
   margin-top: 36px;
   text-align: center;
@@ -10554,23 +10542,19 @@ transition:transform .2s ease, filter .3s ease;
   background: transparent;
   box-shadow: none;
   letter-spacing: 0.02em;
-  transition: transform .15s ease, background .15s ease, color .15s ease;
+  transition: transform .15s ease, filter .15s ease, background .15s ease;
 }
 .btn-auth-create:hover{
-  background: rgba(24,93,241,0.08);
+  filter: brightness(1.05);
   transform: translateY(-1px);
+  background: rgba(24,93,241,0.06);
 }
 .btn-auth-create:active{
   transform: scale(0.97);
-  background: rgba(24,93,241,0.12);
+  filter: brightness(0.98);
 }
 body:not(.light-mode) .btn-auth-create,
 body.dark-mode .btn-auth-create{
-  border-color: #185DF1;
-  color: #185DF1;
-  background: transparent;
-}
-body.light-mode .btn-auth-create{
   border-color: #185DF1;
   color: #185DF1;
   background: transparent;
@@ -16762,7 +16746,6 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
     <div class="auth-box">
         
         <div id="login-form" style="display: block;">
-            
             <div class="auth-input-group">
                 <input type="text" id="auth-email" placeholder="Email or username" autocomplete="username" autocapitalize="none" spellcheck="false">
             </div>
@@ -21129,19 +21112,12 @@ function closeContentPreferences(){
 function showPage(page) {
   try{ if(typeof gcCloseEmailPrivacy==='function') gcCloseEmailPrivacy(); }catch(e){}
 
-    // Leave Shorts when navigating to any main tab (robust)
+    // Leave Shorts when navigating to any main tab (robust: class + body flag)
     try{
       if(page !== 'shorts'){
         var _shorts = document.getElementById('gc-shorts-screen');
         var _shortsOpen = !!(_shorts && _shorts.classList.contains('open')) || document.body.classList.contains('gc-shorts-open');
-        if(_shortsOpen){
-          if(typeof gcCloseShorts === 'function') gcCloseShorts();
-          else {
-            if(_shorts) _shorts.classList.remove('open');
-            document.body.classList.remove('gc-shorts-open');
-            try{ if(typeof gcUnlockScroll==='function') gcUnlockScroll(); }catch(_u){}
-          }
-        }
+        if(_shortsOpen && typeof gcCloseShorts === 'function') gcCloseShorts();
       }
     }catch(e){}
 
@@ -21522,7 +21498,17 @@ window.refreshMessages = refreshMessages;
         }
         last = now;
         if(!active){
+          try{
+            if(document.body.classList.contains('gc-shorts-open') && typeof gcCloseShorts === 'function') gcCloseShorts();
+          }catch(err){}
           try{ showPage('profile'); }catch(err){}
+        } else {
+          try{
+            if(document.body.classList.contains('gc-shorts-open') && typeof gcCloseShorts === 'function'){
+              gcCloseShorts();
+              try{ showPage('profile'); }catch(err2){}
+            }
+          }catch(err){}
         }
       }, true);
     })();
@@ -42882,7 +42868,6 @@ function gcOpenShorts(){
   /* Pause playback only — do NOT force mute / touch sound button state */
   try{ if(typeof window.gcPauseAllAppVideos==='function') window.gcPauseAllAppVideos(false); }catch(e){}
   var scr = gcEnsureShortsScreen();
-  try{ scr.style.pointerEvents = ''; }catch(e){}
   scr.classList.add('open');
   try{ document.body.classList.add('gc-shorts-open'); }catch(e){}
   try{
@@ -42901,10 +42886,6 @@ function gcCloseShorts(){
   var scr = document.getElementById('gc-shorts-screen');
   if(scr) scr.classList.remove('open');
   try{ document.body.classList.remove('gc-shorts-open'); }catch(e){}
-  try{
-    /* Ensure Shorts overlay cannot keep intercepting touches after close */
-    if(scr){ scr.style.pointerEvents = 'none'; }
-  }catch(e){}
   gcPauseAllShorts(null);
   try{ if(window.__gcShortsIO) window.__gcShortsIO.disconnect(); }catch(e){}
   var y = 0;
@@ -47132,39 +47113,6 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   window.gcPrepareMedia = scan;
 })();
 
-
-/* Shorts → tab navigation: ensure every bottom-nav action leaves Shorts first */
-(function gcShortsNavGuard(){
-  if(window.__gcShortsNavGuard) return;
-  window.__gcShortsNavGuard = true;
-  function leaveShorts(){
-    try{
-      var scr = document.getElementById('gc-shorts-screen');
-      var open = !!(scr && scr.classList.contains('open')) || document.body.classList.contains('gc-shorts-open');
-      if(!open) return;
-      if(typeof gcCloseShorts === 'function') gcCloseShorts();
-      else {
-        if(scr){ scr.classList.remove('open'); scr.style.pointerEvents = 'none'; }
-        document.body.classList.remove('gc-shorts-open');
-        try{ if(typeof gcUnlockScroll==='function') gcUnlockScroll(); }catch(e){}
-      }
-    }catch(e){}
-  }
-  function onNavIntent(e){
-    try{
-      var t = e.target;
-      if(!t || !t.closest) return;
-      var nav = document.getElementById('main-bottom-nav');
-      if(!nav || !nav.contains(t)) return;
-      /* Shorts tab itself should stay / reopen Shorts — do not close on its own control */
-      if(t.closest('#nav-shorts')) return;
-      leaveShorts();
-    }catch(err){}
-  }
-  document.addEventListener('click', onNavIntent, true);
-  document.addEventListener('touchend', onNavIntent, true);
-})();
-
 (function gcNavAvatarDefaultInit(){
   function apply(){
     try{
@@ -47181,6 +47129,37 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
   else apply();
+})();
+
+
+/* Shorts → other tab: capture-phase close so nav always works */
+(function gcShortsNavLeaveGuard(){
+  if(window.__gcShortsNavLeaveGuard) return;
+  window.__gcShortsNavLeaveGuard = true;
+  function leaveIfNeeded(e){
+    try{
+      if(!document.body.classList.contains('gc-shorts-open')) return;
+      var t = e.target;
+      if(!t || !t.closest) return;
+      var item = t.closest('#main-bottom-nav .nav-item, #nav-profile-btn');
+      if(!item) return;
+      if(item.id === 'nav-shorts') return;
+      if(typeof gcCloseShorts === 'function') gcCloseShorts();
+    }catch(err){}
+  }
+  function bind(){
+    var nav = document.getElementById('main-bottom-nav');
+    if(!nav || nav.__gcShortsLeaveBound) return;
+    nav.__gcShortsLeaveBound = true;
+    nav.addEventListener('click', leaveIfNeeded, true);
+    var prof = document.getElementById('nav-profile-btn');
+    if(prof && !prof.__gcShortsLeaveBound){
+      prof.__gcShortsLeaveBound = true;
+      prof.addEventListener('click', leaveIfNeeded, true);
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
 })();
 
 </script>
