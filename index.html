@@ -7609,6 +7609,7 @@ body.gc-shorts-open .gc-shorts-head{
   flex-shrink:0;
 }
 .gc-shorts-add-btn,
+.gc-shorts-sound-btn,
 .gc-shorts-filter-btn{
   width:40px; height:40px;
   border:0;
@@ -7622,11 +7623,40 @@ body.gc-shorts-open .gc-shorts-head{
   flex-shrink:0;
 }
 .gc-shorts-add-btn:active,
+.gc-shorts-sound-btn:active,
 .gc-shorts-filter-btn:active{
   background:rgba(255,255,255,.12);
 }
 .gc-shorts-add-btn svg,
+.gc-shorts-sound-btn svg,
 .gc-shorts-filter-btn svg{ width:22px; height:22px; display:block; }
+.gc-shorts-head-spacer{ width:40px; height:40px; flex-shrink:0; visibility:hidden; pointer-events:none; }
+.gc-shorts-head-actions{ margin-left:auto; }
+/* Shorts progress matches feed gc-cvv-bar exactly */
+.gc-short-progress{
+  position:absolute; left:16px; right:78px;
+  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  z-index:4; height:18px;
+  display:flex; align-items:center; pointer-events:none;
+}
+.gc-short-progress .gc-cvv-bar-track{
+  position:relative; width:100%; height:5px; border-radius:999px;
+  background:rgba(255,255,255,0.22); overflow:hidden;
+}
+.gc-short-progress .gc-cvv-bar-fill,
+.gc-short-progress-fill{
+  position:absolute; left:0; top:0; bottom:0; width:0%;
+  border-radius:999px;
+  background:linear-gradient(135deg, #c1f600 0%, #8fd400 42%, #00545f 100%);
+  transition:width 0.05s linear;
+}
+.gc-short-progress .gc-cvv-bar-thumb,
+.gc-short-progress-thumb{
+  position:absolute; top:50%; left:0%; width:14px; height:14px;
+  border-radius:50%; background:#fff;
+  box-shadow:0 1px 4px rgba(0,0,0,0.35);
+  transform:translate(-50%,-50%); pointer-events:none;
+}
 .gc-shorts-filter-pop{
   position:absolute; top:calc(66px + env(safe-area-inset-top)); right:12px;
   z-index:12;
@@ -42054,10 +42084,10 @@ function gcEnsureShortsScreen(){
   scr.className = 'gc-shorts-screen';
   scr.innerHTML = ''
     + '<div class="gc-shorts-head">'
-    +   '<button type="button" class="gc-shorts-back" onclick="gcCloseShorts()" aria-label="Back"><i class="ph-light ph-arrow-left"></i></button>'
+    +   '<div class="gc-shorts-head-spacer" aria-hidden="true"></div>'
     +   '<div class="gc-shorts-head-actions">'
-    +     '<button type="button" class="gc-shorts-add-btn" onclick="event.stopPropagation(); if(typeof gcOpenCreateFromShorts===\'function\') gcOpenCreateFromShorts();" aria-label="Create post">'
-    +       '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"/><path fill-rule="evenodd" d="M12.0574 1.25H11.9426C9.63424 1.24999 7.82519 1.24998 6.41371 1.43975C4.96897 1.63399 3.82895 2.03933 2.93414 2.93414C2.03933 3.82895 1.63399 4.96897 1.43975 6.41371C1.24998 7.82519 1.24999 9.63422 1.25 11.9426V12.0574C1.24999 14.3658 1.24998 16.1748 1.43975 17.5863C1.63399 19.031 2.03933 20.1711 2.93414 21.0659C3.82895 21.9607 4.96897 22.366 6.41371 22.5603C7.82519 22.75 9.63423 22.75 11.9426 22.75H12.0574C14.3658 22.75 16.1748 22.75 17.5863 22.5603C19.031 22.366 20.1711 21.9607 21.0659 21.0659C21.9607 20.1711 22.366 19.031 22.5603 17.5863C22.75 16.1748 22.75 14.3658 22.75 12.0574V11.9426C22.75 9.63423 22.75 7.82519 22.5603 6.41371C22.366 4.96897 21.9607 3.82895 21.0659 2.93414C20.1711 2.03933 19.031 1.63399 17.5863 1.43975C16.1748 1.24998 14.3658 1.24999 12.0574 1.25ZM3.9948 3.9948C4.56445 3.42514 5.33517 3.09825 6.61358 2.92637C7.91356 2.75159 9.62177 2.75 12 2.75C14.3782 2.75 16.0864 2.75159 17.3864 2.92637C18.6648 3.09825 19.4355 3.42514 20.0052 3.9948C20.5749 4.56445 20.9018 5.33517 21.0736 6.61358C21.2484 7.91356 21.25 9.62177 21.25 12C21.25 14.3782 21.2484 16.0864 21.0736 17.3864C20.9018 18.6648 20.5749 19.4355 20.0052 20.0052C19.4355 20.5749 18.6648 20.9018 17.3864 21.0736C16.0864 21.2484 14.3782 21.25 12 21.25C9.62177 21.25 7.91356 21.2484 6.61358 21.0736C5.33517 20.9018 4.56445 20.5749 3.9948 20.0052C3.42514 19.4355 3.09825 18.6648 2.92637 17.3864C2.75159 16.0864 2.75 14.3782 2.75 12C2.75 9.62177 2.75159 7.91356 2.92637 6.61358C3.09825 5.33517 3.42514 4.56445 3.9948 3.9948Z" clip-rule="evenodd"/></svg>'
+    +     '<button type="button" class="gc-shorts-sound-btn" id="gc-shorts-sound-btn" onclick="event.stopPropagation(); if(typeof gcToggleShortsSound===\'function\') gcToggleShortsSound();" aria-label="Sound on" aria-pressed="false">'
+    +       '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>'
     +     '</button>'
     +     '<button type="button" class="gc-shorts-filter-btn" onclick="event.stopPropagation(); gcToggleShortsFilter(event)" aria-label="Filter">'
     +       '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 16.25C16.4142 16.25 16.75 16.5858 16.75 17C16.75 17.4142 16.4142 17.75 16 17.75H8C7.58579 17.75 7.25 17.4142 7.25 17C7.25 16.5858 7.58579 16.25 8 16.25H16Z"/><path d="M19 11.25C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H5C4.58579 12.75 4.25 12.4142 4.25 12C4.25 11.5858 4.58579 11.25 5 11.25H19Z"/><path d="M22 6.25C22.4142 6.25 22.75 6.58579 22.75 7C22.75 7.41421 22.4142 7.75 22 7.75H2C1.58579 7.75 1.25 7.41421 1.25 7C1.25 6.58579 1.58579 6.25 2 6.25H22Z"/></svg>'
@@ -42125,7 +42155,7 @@ function gcBindShortsObserver(){
         gcUpdateShortsHeader(en.target);
         gcPauseAllShorts(video);
         try{
-          video.muted = !!window.gcGlobalMuted;
+          video.muted = !!window.gcShortsMuted;
           var p = video.play();
           if(p && p.catch) p.catch(function(){});
         }catch(e){}
@@ -42213,9 +42243,9 @@ function gcRenderShortsList(posts){
     }
     html += '<div class="gc-short-item" data-post-id="'+escapeHTML(pid)+'" data-short-author-uid="'+escapeHTML(p.uid||'')+'" data-hide-counts="'+(p.hideLikeCommentCount ? '1' : '0')+'">'
       + '<video src="'+escapeHTML(vurl)+'" playsinline webkit-playsinline loop preload="metadata" '
-      + (window.gcGlobalMuted !== false ? 'muted' : '') + '></video>'
+      + (window.gcShortsMuted ? 'muted' : '') + '></video>'
       + '<div class="gc-short-overlay"></div>'
-      + '<div class="gc-short-progress" aria-hidden="true"><div class="gc-cvv-bar-track"><div class="gc-short-progress-fill"></div></div><div class="gc-short-progress-thumb"></div></div>'
+      + '<div class="gc-short-progress" aria-hidden="true"><div class="gc-cvv-bar-track"><div class="gc-cvv-bar-fill gc-short-progress-fill"></div></div><div class="gc-cvv-bar-thumb gc-short-progress-thumb"></div></div>'
       + '<div class="gc-short-meta-block">'
       +   '<div class="gc-short-name-row">'
       +     '<div class="gc-short-name-text" data-s-profile="1">'
@@ -42783,7 +42813,7 @@ function gcCloseShortsComments(){
   try{
     var shorts=document.getElementById('gc-shorts-screen');
     if(resume && shorts && shorts.classList.contains('open') && resume.isConnected){
-      resume.muted=!!window.gcGlobalMuted;
+      resume.muted=!!window.gcShortsMuted;
       var play=resume.play();
       if(play && play.catch) play.catch(function(){});
     }
@@ -42869,6 +42899,7 @@ function gcOpenShorts(){
   try{ if(typeof window.gcPauseAllAppVideos==='function') window.gcPauseAllAppVideos(false); }catch(e){}
   var scr = gcEnsureShortsScreen();
   scr.classList.add('open');
+  try{ if(typeof gcSyncShortsSoundBtn==='function') gcSyncShortsSoundBtn(); if(typeof gcApplyShortsMuteToAll==='function') gcApplyShortsMuteToAll(); }catch(e){}
   try{ document.body.classList.add('gc-shorts-open'); }catch(e){}
   try{
     /* Ensure lock uses the saved feed Y, not a possibly-zero live scroll */
@@ -42880,6 +42911,39 @@ function gcOpenShorts(){
   }catch(e){}
   gcLoadShorts();
 }
+
+/* Shorts independent sound — does NOT touch window.gcGlobalMuted / feed players */
+if(typeof window.gcShortsMuted === 'undefined') window.gcShortsMuted = false; /* default SOUND ON */
+window.gcShortsSoundOnSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>';
+window.gcShortsSoundOffSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>';
+function gcSyncShortsSoundBtn(){
+  try{
+    var btn = document.getElementById('gc-shorts-sound-btn');
+    if(!btn) return;
+    var muted = !!window.gcShortsMuted;
+    btn.innerHTML = muted ? window.gcShortsSoundOffSvg : window.gcShortsSoundOnSvg;
+    btn.setAttribute('aria-label', muted ? 'Sound off' : 'Sound on');
+    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  }catch(e){}
+}
+function gcApplyShortsMuteToAll(){
+  try{
+    var muted = !!window.gcShortsMuted;
+    document.querySelectorAll('#gc-shorts-screen video, .gc-short-item video').forEach(function(v){
+      try{
+        v.muted = muted;
+        if(muted) v.setAttribute('muted',''); else v.removeAttribute('muted');
+      }catch(err){}
+    });
+  }catch(e){}
+}
+function gcToggleShortsSound(e){
+  if(e){ try{ e.preventDefault(); e.stopPropagation(); }catch(err){} }
+  window.gcShortsMuted = !window.gcShortsMuted;
+  gcApplyShortsMuteToAll();
+  gcSyncShortsSoundBtn();
+}
+
 function gcCloseShorts(){
   try{ var ns=document.getElementById('nav-shorts'); if(ns) ns.classList.remove('active'); }catch(e){}
   try{ if(typeof gcCloseShortsComments === 'function') gcCloseShortsComments(); }catch(e){}
