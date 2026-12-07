@@ -7524,8 +7524,18 @@ Liked Posts পেজ (মেনুর ওভারলে)
   z-index:110;
   background:#000; display:none; flex-direction:column;
   color:#fff; overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:none;
 }
-.gc-shorts-screen.open{ display:flex; }
+.gc-shorts-screen.open{ display:flex; touch-action:auto; }
+body.gc-shorts-open,
+body.gc-shorts-open html{
+  overscroll-behavior:none;
+}
+body.gc-shorts-open #app-screen{
+  overflow:hidden !important;
+  overscroll-behavior:none;
+}
 /* Shorts open: hide Home topbar; force dark bottom nav */
 body.gc-shorts-open .topbar,
 body.gc-shorts-open #app-screen > .topbar{
@@ -7635,7 +7645,7 @@ body.gc-shorts-open .gc-shorts-head{
 /* Shorts progress matches feed gc-cvv-bar exactly */
 .gc-short-progress{
   position:absolute; left:16px; right:78px;
-  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));
   z-index:4; height:18px;
   display:flex; align-items:center; pointer-events:none;
 }
@@ -7690,8 +7700,15 @@ body.gc-shorts-open .gc-shorts-head{
 
 .gc-shorts-feed{
   flex:1; width:100%;
-  overflow-y:scroll; scroll-snap-type:y mandatory;
-  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  min-height:0;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  overscroll-behavior-y:contain;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  touch-action:pan-y;
 }
 .gc-shorts-feed::-webkit-scrollbar{ display:none; }
 
@@ -17484,7 +17501,7 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
         <div id="friends-badge" style="display:none;">0</div>
         
         <!-- Shorts -->
-        <div class="nav-item" id="nav-shorts" onclick="event.stopPropagation(); if(typeof gcOpenShorts==='function') gcOpenShorts();">
+        <div class="nav-item" id="nav-shorts">
             <span class="nav-ico-outline"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M11.9426 1.25H12.0574C14.3658 1.24999 16.1748 1.24998 17.5863 1.43975C19.031 1.63399 20.1711 2.03933 21.0659 2.93414C21.9607 3.82895 22.366 4.96897 22.5603 6.41371C22.75 7.82519 22.75 9.63423 22.75 11.9426V12.0574C22.75 14.3658 22.75 16.1748 22.5603 17.5863C22.366 19.031 21.9607 20.1711 21.0659 21.0659C20.1711 21.9607 19.031 22.366 17.5863 22.5603C16.1748 22.75 14.3658 22.75 12.0574 22.75H11.9426C9.63423 22.75 7.82519 22.75 6.41371 22.5603C4.96897 22.366 3.82895 21.9607 2.93414 21.0659C2.03933 20.1711 1.63399 19.031 1.43975 17.5863C1.24998 16.1748 1.24999 14.3658 1.25 12.0574V11.9426C1.24999 9.63423 1.24998 7.82519 1.43975 6.41371C1.63399 4.96897 2.03933 3.82895 2.93414 2.93414C3.82895 2.03933 4.96897 1.63399 6.41371 1.43975C7.82519 1.24998 9.63423 1.24999 11.9426 1.25ZM6.61358 2.92637C5.33517 3.09825 4.56445 3.42514 3.9948 3.9948C3.42514 4.56445 3.09825 5.33517 2.92637 6.61358C2.89922 6.81554 2.87624 7.02735 2.85681 7.25H6.58829L9.44439 2.76185C8.31691 2.77915 7.39205 2.82171 6.61358 2.92637ZM11.2072 2.75032C11.1886 2.80268 11.1638 2.85379 11.1327 2.90266L8.36626 7.25H13.0883L15.9189 2.80191C14.8557 2.7507 13.5747 2.75 12 2.75C11.727 2.75 11.4629 2.75002 11.2072 2.75032ZM17.5982 2.95698L14.8663 7.25H21.1432C21.1238 7.02735 21.1008 6.81554 21.0736 6.61358C20.9018 5.33517 20.5749 4.56445 20.0052 3.9948C19.4677 3.45731 18.7512 3.13594 17.5982 2.95698ZM21.2233 8.75H13.5112C13.5033 8.75013 13.4953 8.75013 13.4874 8.75H7.01122C7.00327 8.75013 6.99532 8.75013 6.98737 8.75H2.77672C2.75045 9.67173 2.75 10.7422 2.75 12C2.75 14.3782 2.75159 16.0864 2.92637 17.3864C3.09825 18.6648 3.42514 19.4355 3.9948 20.0052C4.56445 20.5749 5.33517 20.9018 6.61358 21.0736C7.91356 21.2484 9.62177 21.25 12 21.25C14.3782 21.25 16.0864 21.2484 17.3864 21.0736C18.6648 20.9018 19.4355 20.5749 20.0052 20.0052C20.5749 19.4355 20.9018 18.6648 21.0736 17.3864C21.2484 16.0864 21.25 14.3782 21.25 12C21.25 10.7422 21.2496 9.67173 21.2233 8.75ZM13.3682 11.9212L13.4699 11.9868C14.0897 12.3866 14.6263 12.7328 15.0004 13.0636C15.3983 13.4156 15.75 13.8686 15.75 14.5C15.75 15.1314 15.3983 15.5844 15.0004 15.9364C14.6263 16.2671 14.0897 16.6133 13.4699 17.0132L13.3682 17.0788C12.7421 17.4828 12.1979 17.834 11.7459 18.0347C11.2756 18.2435 10.673 18.394 10.0982 18.0289C9.55356 17.6828 9.38842 17.0922 9.31912 16.5722C9.24994 16.053 9.24996 15.3674 9.25 14.5549V14.4451C9.24996 13.6326 9.24994 12.947 9.31912 12.4278C9.38842 11.9078 9.55356 11.3172 10.0982 10.9711C10.673 10.606 11.2756 10.7565 11.7459 10.9653C12.1979 11.166 12.7421 11.5172 13.3682 11.9212ZM10.8579 12.2517C10.8573 12.2509 10.862 12.2496 10.8737 12.2504C10.8644 12.2529 10.8585 12.2525 10.8579 12.2517ZM10.8971 12.2532C10.9373 12.2601 11.0119 12.2806 11.1372 12.3362C11.4688 12.4834 11.9134 12.7677 12.6073 13.2154C13.2907 13.6564 13.7285 13.9413 14.0066 14.1873C14.2627 14.4137 14.251 14.4932 14.25 14.4996C14.251 14.5061 14.2627 14.5863 14.0066 14.8127C13.7285 15.0587 13.2907 15.3436 12.6073 15.7846C11.9134 16.2323 11.4688 16.5166 11.1372 16.6638C11.0119 16.7194 10.9373 16.7399 10.8971 16.7468C10.8749 16.704 10.8362 16.6006 10.806 16.3741C10.7516 15.9662 10.75 15.3821 10.75 14.5C10.75 13.6179 10.7516 13.0338 10.806 12.6259C10.8362 12.3994 10.8749 12.296 10.8971 12.2532ZM10.8579 16.7483C10.8585 16.7475 10.8644 16.7472 10.8737 16.7496C10.862 16.7504 10.8573 16.7491 10.8579 16.7483ZM10.9101 16.7682C10.9135 16.7711 10.915 16.7731 10.9149 16.7733C10.9148 16.7736 10.9131 16.7722 10.9101 16.7682ZM10.9101 12.2318C10.9131 12.2278 10.9148 12.2264 10.9149 12.2267C10.915 12.2269 10.9135 12.2289 10.9101 12.2318Z" clip-rule="evenodd"/></svg></span><span class="nav-ico-filled"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" d="M12 2C13.8452 2 15.3293 2 16.5401 2.08783L13.0986 7.25002H8.40139L11.9014 2H12Z"/><path fill="currentColor" d="M3.46447 3.46447C4.71683 2.2121 6.62194 2.03072 10.0957 2.00445L6.59861 7.25002H2.10418C2.25143 5.48593 2.6068 4.32213 3.46447 3.46447Z"/><path fill="currentColor" fill-rule="evenodd" d="M2 12C2 10.7633 2 9.68875 2.02644 8.75002H21.9736C22 9.68875 22 10.7633 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12ZM13.014 12.5852C14.338 13.4395 15 13.8666 15 14.5C15 15.1334 14.338 15.5605 13.014 16.4148C11.6719 17.2807 11.0008 17.7137 10.5004 17.3958C10 17.0779 10 16.2186 10 14.5C10 12.7814 10 11.9221 10.5004 11.6042C11.0008 11.2863 11.6719 11.7193 13.014 12.5852Z" clip-rule="evenodd"/><path fill="currentColor" d="M21.8958 7.25002C21.7486 5.48593 21.3932 4.32213 20.5355 3.46447C19.9382 2.86714 19.1924 2.51345 18.1987 2.30403L14.9014 7.25002H21.8958Z"/></svg></span>
         </div>
 
@@ -42172,8 +42189,8 @@ function gcBindShortsObserver(){
 }
 function gcUpdateShortProgress(video, item){
   if(!video || !item) return;
-  var fill = item.querySelector('.gc-short-progress-fill');
-  var thumb = item.querySelector('.gc-short-progress-thumb');
+  var fill = item.querySelector('.gc-short-progress-fill') || item.querySelector('.gc-cvv-bar-fill');
+  var thumb = item.querySelector('.gc-short-progress-thumb') || item.querySelector('.gc-cvv-bar-thumb');
   if(!fill || !thumb) return;
   var duration = video.duration;
   var current = video.currentTime || 0;
@@ -42909,7 +42926,44 @@ function gcOpenShorts(){
     if(typeof gcLockScroll==='function') gcLockScroll();
     else document.body.style.overflow = 'hidden';
   }catch(e){}
-  gcLoadShorts();
+  /* Tab return = restore session; only force-refresh or empty feed loads network */
+  try{
+    var feed = document.getElementById('gc-shorts-feed');
+    var hasItems = !!(feed && feed.querySelector('.gc-short-item'));
+    if(window.__gcShortsForceRefresh){
+      window.__gcShortsForceRefresh = false;
+      if(typeof gcLoadShorts === 'function') gcLoadShorts();
+    } else if(hasItems){
+      if(typeof gcRestoreShortsSession === 'function') gcRestoreShortsSession();
+      if(typeof gcBindShortsObserver === 'function') gcBindShortsObserver();
+      if(typeof gcApplyShortsMuteToAll === 'function') gcApplyShortsMuteToAll();
+      try{
+        var feedEl = document.getElementById('gc-shorts-feed');
+        if(feedEl){
+          var items = feedEl.querySelectorAll('.gc-short-item');
+          var mid = feedEl.scrollTop + feedEl.clientHeight * 0.5;
+          var best = null, bestDist = 1e15;
+          items.forEach(function(it){
+            var c = it.offsetTop + it.offsetHeight * 0.5;
+            var d = Math.abs(c - mid);
+            if(d < bestDist){ bestDist = d; best = it; }
+          });
+          if(best){
+            var v = best.querySelector('video');
+            if(v){
+              try{ if(typeof gcPauseAllShorts === 'function') gcPauseAllShorts(v); }catch(e){}
+              v.muted = !!window.gcShortsMuted;
+              var p = v.play(); if(p && p.catch) p.catch(function(){});
+            }
+          }
+        }
+      }catch(e){}
+    } else {
+      if(typeof gcLoadShorts === 'function') gcLoadShorts();
+    }
+  }catch(e){
+    try{ if(typeof gcLoadShorts === 'function') gcLoadShorts(); }catch(err){}
+  }
 }
 
 /* Shorts independent sound — does NOT touch window.gcGlobalMuted / feed players */
@@ -42944,7 +42998,99 @@ function gcToggleShortsSound(e){
   gcSyncShortsSoundBtn();
 }
 
+
+/* Shorts session: preserve feed across tab switches; refresh only on explicit double-tap */
+function gcSaveShortsSession(){
+  try{
+    var feed = document.getElementById('gc-shorts-feed');
+    if(!feed) return;
+    var times = {};
+    feed.querySelectorAll('.gc-short-item').forEach(function(item){
+      var id = item.getAttribute('data-pid') || item.getAttribute('data-id') || '';
+      var v = item.querySelector('video');
+      if(id && v) times[id] = v.currentTime || 0;
+    });
+    window.__gcShortsSession = {
+      scrollTop: feed.scrollTop || 0,
+      times: times,
+      hasContent: !!feed.querySelector('.gc-short-item')
+    };
+  }catch(e){}
+}
+function gcRestoreShortsSession(){
+  try{
+    var feed = document.getElementById('gc-shorts-feed');
+    var s = window.__gcShortsSession;
+    if(!feed || !s || !s.hasContent) return false;
+    if(!feed.querySelector('.gc-short-item')) return false;
+    feed.scrollTop = s.scrollTop || 0;
+    if(s.times){
+      feed.querySelectorAll('.gc-short-item').forEach(function(item){
+        var id = item.getAttribute('data-pid') || item.getAttribute('data-id') || '';
+        var v = item.querySelector('video');
+        if(id && v && typeof s.times[id] === 'number'){
+          try{ v.currentTime = s.times[id]; }catch(err){}
+        }
+      });
+    }
+    return true;
+  }catch(e){ return false; }
+}
+function gcRefreshShortsFeed(){
+  if(window.__gcShortsRefreshing) return;
+  window.__gcShortsRefreshing = true;
+  window.__gcShortsSession = null;
+  try{
+    if(typeof showToast === 'function') showToast('Refreshing Shorts...');
+  }catch(e){}
+  var finish = function(){ window.__gcShortsRefreshing = false; };
+  var doLoad = function(){
+    try{
+      if(typeof gcLoadShorts === 'function'){
+        var p = gcLoadShorts();
+        if(p && typeof p.finally === 'function') p.finally(finish);
+        else setTimeout(finish, 1800);
+      } else finish();
+    }catch(e){ finish(); }
+  };
+  if(!document.body.classList.contains('gc-shorts-open')){
+    window.__gcShortsForceRefresh = true;
+    try{ if(typeof gcOpenShorts === 'function') gcOpenShorts(); }catch(e){}
+    /* open path already loads when force flag set */
+    setTimeout(finish, 2000);
+  } else {
+    doLoad();
+  }
+}
+(function gcBindShortsNavDoubleTap(){
+  function bind(){
+    var el = document.getElementById('nav-shorts');
+    if(!el || el.__gcShortsDblBound) return;
+    el.__gcShortsDblBound = true;
+    try{ el.removeAttribute('onclick'); }catch(e){}
+    var last = 0;
+    var GAP = 320;
+    el.addEventListener('click', function(e){
+      try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
+      var now = Date.now();
+      var open = document.body.classList.contains('gc-shorts-open');
+      if(last && (now - last) < GAP){
+        last = 0;
+        try{ gcRefreshShortsFeed(); }catch(err){}
+        return;
+      }
+      last = now;
+      if(!open){
+        try{ if(typeof gcOpenShorts === 'function') gcOpenShorts(); }catch(err){}
+      }
+    }, true);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
+
 function gcCloseShorts(){
+  try{ if(typeof gcSaveShortsSession === 'function') gcSaveShortsSession(); }catch(e){}
   try{ var ns=document.getElementById('nav-shorts'); if(ns) ns.classList.remove('active'); }catch(e){}
   try{ if(typeof gcCloseShortsComments === 'function') gcCloseShortsComments(); }catch(e){}
   var scr = document.getElementById('gc-shorts-screen');
