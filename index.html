@@ -18841,43 +18841,6 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
 
 <!-- Group chat feature removed -->
 
-<!-- 🚀 Support Page Screen -->
-<div id="support-screen" style="display:none; position:fixed; inset:0; background:var(--bg); z-index:1005; flex-direction:column; overflow-y:auto; animation:slideUp 0.3s ease;">
-    <div class="chat-topbar" style="position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; align-items:center; gap:12px;">
-            <div class="chat-back" onclick="closeSupportPage()"><i class="ph-light ph-arrow-left"></i></div>
-            <div style="font-weight:800; font-size:18px;">Support Center</div>
-        </div>
-    </div>
-    
-    <div style="padding: 40px 20px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:20px;">        
-        
-        <h2 style="font-size:22px; font-weight:800; color:var(--text);">Need Help?</h2>
-        
-        <p style="font-size:15px; color:var(--text-secondary); line-height:1.6; max-width:300px;">
-            Email us about your problem. We are here to help you!
-        </p>
-        
-        <!-- Contact via Email -->
-        <a href="mailto:gochatofficialmail@gmail.com" style="text-decoration:none; width:100%; max-width:300px;">
-            <button class="btn-primary" style="margin:0; padding:16px; font-size:16px; display:flex; align-items:center; justify-content:center; gap:10px; width:100%;">                
-                Contact via email
-            </button>
-        </a>
-
-        
-        <div style="margin-top:30px; padding:16px; background:var(--surface-2); border-radius:var(--radius-md); width:100%; max-width:300px;">
-            <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-bottom:8px;">QUICK TIPS</div>
-            <ul style="text-align:left; font-size:13px; color:var(--text-secondary); padding-left:20px; line-height:1.8;">
-                <li>Check your internet connection</li>
-                <li>Update the app to the latest version</li>
-                <li>Clear app cache from settings</li>
-            </ul>
-        </div>
-    </div>
-</div>
-
-
 <!-- 🚀 Invite Friends Page · 2026-09-18 -->
 <div id="invite-friends-screen" style="display:none; position:fixed; inset:0; background:var(--bg); z-index:1005; flex-direction:column; overflow-y:auto; animation:slideUp 0.3s ease;">
     <div class="chat-topbar" style="position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:12px; border-bottom:none !important;">
@@ -35453,11 +35416,22 @@ document.addEventListener('DOMContentLoaded', () => {
 // 🚀 SUPPORT PAGE LOGIC
 // ==========================================
 function openSupportPage() {
-    document.getElementById('support-screen').style.display = 'flex';
+    try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openNativeSupport === 'function') {
+            window.AndroidBridge.openNativeSupport();
+            return;
+        }
+    } catch (e) {}
+    // Browser / WebView without native bridge — open email client
+    try {
+        window.location.href = 'mailto:gochatofficialmail@gmail.com?subject=' + encodeURIComponent('GoChat Support');
+    } catch (e2) {
+        try { alert('Please email gochatofficialmail@gmail.com for support.'); } catch (e3) {}
+    }
 }
 
 function closeSupportPage() {
-    document.getElementById('support-screen').style.display = 'none';
+    /* Support page removed — native bridge only */
 }
 
 // ==========================================
@@ -37269,7 +37243,7 @@ function closeTopMostView() {
   L('#main-menu-screen', call('closeMainMenu'));
   L('#invite-friends-screen', call('closeInviteFriendsPage'));
   L('#blocked-accounts-screen', call('closeBlockedAccountsPage'));
-  L('#support-screen', call('closeSupportPage'));
+  
   L('#gc-username-screen', call('gcCloseUsernameScreen'));
 
   // Chat & its pop-ups
