@@ -26490,22 +26490,23 @@ const notifSound = new Audio('https://videotourl.com/audio/1788154164140-0d67514
 
 
 /** Native Android chat-head bridge — one bubble per sender */
-function gcShowNativeChatHead(userId, userName, avatarText, unreadCount, chatUrl) {
+function gcShowNativeChatHead(userId, userName, avatarText, avatarUrl, unreadCount, chatUrl) {
   try {
     if (!userId) return;
     if (window.AndroidBridge && typeof window.AndroidBridge.showChatHead === 'function') {
+      var url = (avatarUrl == null) ? '' : String(avatarUrl);
       window.AndroidBridge.showChatHead(
         String(userId),
         String(userName || 'User'),
         String(avatarText || '👤'),
+        url,
         Number(unreadCount) > 0 ? Number(unreadCount) : 1,
         String(chatUrl || '')
       );
     }
   } catch (e) {}
 }
-function gcChatHeadAvatarText(name, avatarUrl) {
-  if (avatarUrl) return '👤';
+function gcChatHeadAvatarText(name) {
   var n = (name || '').trim();
   if (!n) return '👤';
   try {
@@ -26577,11 +26578,18 @@ function showInAppMessageNotification(chatId, data) {
     try {
       if (!data.isGroup && otherUid && otherUid !== 'group') {
         var _avUrl = (data.avatars && data.avatars[otherUid]) ? data.avatars[otherUid] : '';
+        try {
+          if (!_avUrl && typeof allUsersCache !== 'undefined' && allUsersCache) {
+            var _u = allUsersCache.find(function(x){ return x.id === otherUid; });
+            if (_u && _u.avatar) _avUrl = _u.avatar;
+          }
+        } catch (eAv) {}
         var _count = gcBumpChatHeadUnread(otherUid);
         gcShowNativeChatHead(
           otherUid,
           senderName,
-          gcChatHeadAvatarText(senderName, _avUrl),
+          gcChatHeadAvatarText(senderName),
+          _avUrl || '',
           _count,
           gcChatHeadUrl(otherUid)
         );
