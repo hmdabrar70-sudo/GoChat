@@ -24571,6 +24571,7 @@ function gcStartChatMessagesListener(chatId){
 
 
 function openChat(chatId, otherUid, otherName, otherAvatar){
+    try{ if(typeof gcClearChatHeadUnread==='function') gcClearChatHeadUnread(otherUid); }catch(e){}
     // Private account: non-followers cannot message
     try{
       if(otherUid && currentUser && otherUid !== currentUser.uid && typeof allUsersCache !== 'undefined' && allUsersCache){
@@ -26450,6 +26451,55 @@ window.gcOpenChatImageGallery=gcOpenChatImageGallery;
 // --- ইন-অ্যাপ নোটিফিকেশন ফাংশন (Smart Version) ---
 const notifSound = new Audio('https://videotourl.com/audio/1788154164140-0d675144-18cd-4348-9f5f-5b4be974d882.mp3');
 
+
+/** Native Android chat-head bridge — one bubble per sender */
+function gcShowNativeChatHead(userId, userName, avatarText, unreadCount, chatUrl) {
+  try {
+    if (!userId) return;
+    if (window.AndroidBridge && typeof window.AndroidBridge.showChatHead === 'function') {
+      window.AndroidBridge.showChatHead(
+        String(userId),
+        String(userName || 'User'),
+        String(avatarText || '👤'),
+        Number(unreadCount) > 0 ? Number(unreadCount) : 1,
+        String(chatUrl || '')
+      );
+    }
+  } catch (e) {}
+}
+function gcChatHeadAvatarText(name, avatarUrl) {
+  if (avatarUrl) return '👤';
+  var n = (name || '').trim();
+  if (!n) return '👤';
+  try {
+    var ch = n[0];
+    if (ch) return ch.toUpperCase();
+  } catch (e) {}
+  return '👤';
+}
+function gcChatHeadUrl(otherUid) {
+  var base = 'https://go-chat-zyp2.vercel.app';
+  try {
+    if (location && location.origin && location.protocol && location.protocol.indexOf('http') === 0) {
+      base = location.origin;
+    }
+  } catch (e) {}
+  return base + '/chat/' + encodeURIComponent(otherUid || '');
+}
+function gcBumpChatHeadUnread(otherUid) {
+  window.__gcChatHeadUnread = window.__gcChatHeadUnread || {};
+  var k = String(otherUid || '');
+  if (!k) return 1;
+  window.__gcChatHeadUnread[k] = (window.__gcChatHeadUnread[k] || 0) + 1;
+  return window.__gcChatHeadUnread[k];
+}
+function gcClearChatHeadUnread(otherUid) {
+  try {
+    if (!window.__gcChatHeadUnread) return;
+    if (otherUid) delete window.__gcChatHeadUnread[String(otherUid)];
+  } catch (e) {}
+}
+
 function showInAppMessageNotification(chatId, data) {
     let senderName = 'User';
     let avatarHtml = '';
@@ -26479,6 +26529,21 @@ function showInAppMessageNotification(chatId, data) {
           }
         } catch(e){}
     }
+
+    // Native Android chat head (one bubble per sender; skipped for groups / non-bridge)
+    try {
+      if (!data.isGroup && otherUid && otherUid !== 'group') {
+        var _avUrl = (data.avatars && data.avatars[otherUid]) ? data.avatars[otherUid] : '';
+        var _count = gcBumpChatHeadUnread(otherUid);
+        gcShowNativeChatHead(
+          otherUid,
+          senderName,
+          gcChatHeadAvatarText(senderName, _avUrl),
+          _count,
+          gcChatHeadUrl(otherUid)
+        );
+      }
+    } catch (e) {}
 
     const container = document.getElementById('in-app-notif-container');
     if (!container) return;
