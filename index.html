@@ -19940,6 +19940,43 @@ window.history.replaceState({path:newUrl}, '', newUrl);
 gcOpenDeepLinkProfile(profileUidToOpen);
 }
 
+// Chat-head / native deep-link: ?chat=OTHER_UID opens that 1:1 chat
+function gcOpenDeepLinkChat(otherUid){
+  var tries = 0;
+  var wait = setInterval(function(){
+    tries++;
+    if(typeof currentUser !== 'undefined' && currentUser && currentUser.uid){
+      clearInterval(wait);
+      try{
+        var uid = String(otherUid || '');
+        if(!uid || uid === currentUser.uid) return;
+        var chatId = [currentUser.uid, uid].sort().join('_');
+        var name = 'User';
+        var avatar = '';
+        try{
+          if(typeof allUsersCache !== 'undefined' && allUsersCache){
+            var u = allUsersCache.find(function(x){ return x.id === uid; });
+            if(u){ if(u.name) name = u.name; if(u.avatar) avatar = u.avatar; }
+          }
+        }catch(e){}
+        if(typeof openChat === 'function') openChat(chatId, uid, name, avatar);
+        else if(typeof showPage === 'function') showPage('messages');
+      }catch(e){ console.error('gcOpenDeepLinkChat', e); }
+    } else if(tries > 40){
+      clearInterval(wait);
+      try{ if(typeof showToast === 'function') showToast('Login first to open this chat'); }catch(e){}
+    }
+  }, 400);
+}
+try{
+  var chatUidToOpen = urlParams.get('chat');
+  if(chatUidToOpen && String(chatUidToOpen).length > 2){
+    var cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+    window.history.replaceState({path:cleanUrl}, '', cleanUrl);
+    gcOpenDeepLinkChat(chatUidToOpen);
+  }
+}catch(e){}
+
 loadUserUI(); loadFeed(); loadMessages(); loadStories();
 try{ if(typeof gcUpdateFrBadge === 'function') gcUpdateFrBadge(); }catch(_e){} cleanupExpiredPosts(); fixMissingNamesInChats();
 
@@ -26478,13 +26515,19 @@ function gcChatHeadAvatarText(name, avatarUrl) {
   return '👤';
 }
 function gcChatHeadUrl(otherUid) {
+  // SPA deep-link: query param (path /chat/... 404s on static Vercel)
   var base = 'https://go-chat-zyp2.vercel.app';
   try {
     if (location && location.origin && location.protocol && location.protocol.indexOf('http') === 0) {
       base = location.origin;
     }
   } catch (e) {}
-  return base + '/chat/' + encodeURIComponent(otherUid || '');
+  try {
+    var path = (location && location.pathname) ? location.pathname.replace(/\/+$/, '') : '';
+    if (!path || path === '/') path = '';
+    return base + path + '/?chat=' + encodeURIComponent(otherUid || '');
+  } catch (e2) {}
+  return base + '/?chat=' + encodeURIComponent(otherUid || '');
 }
 function gcBumpChatHeadUnread(otherUid) {
   window.__gcChatHeadUnread = window.__gcChatHeadUnread || {};
