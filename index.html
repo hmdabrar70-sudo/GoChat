@@ -19975,14 +19975,12 @@ window.addEventListener('pagehide', gcMarkPresenceOffline, false);
 
 // ===== AUTH STATE LISTENER =====
 auth.onAuthStateChanged(async(user)=>{
-
-
-  try{ if(user && typeof gcUpsertCurrentSession==='function'){ gcUpsertCurrentSession(); } }catch(_s){}
 // App init
 const removeSplash = () => {};
 
 if(user){
 currentUser=user;
+try{ if(typeof gcUpsertCurrentSession==='function'){ gcUpsertCurrentSession(user); } }catch(_s){}
 // ===== ADMIN REMOTE CONTROL RECEIVERS =====
 db.collection('system').doc('settings').onSnapshot(doc => {
     if (doc.exists && doc.data().maintenanceMode === true) {
@@ -34169,7 +34167,7 @@ function updatePrivateAccountUI() {
 }
 // === 🚀 Message Sound Toggle Logic ===
 
-/* ═══ Active Sessions (Android Bridge) ═══ */
+/* ═══ Active Sessions (Android Bridge) — real Firestore tracking ═══ */
 window.__gcSessionId = window.__gcSessionId || (function(){
   try{
     var k = 'gc_session_id';
@@ -34180,40 +34178,97 @@ window.__gcSessionId = window.__gcSessionId || (function(){
     }
     return id;
   }catch(e){
-    return 's_' + Date.now().toString(36);
+    return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
   }
 })();
 
 function gcDetectDeviceInfo(){
   var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
-  var platform = 'Web';
+  var os = 'Web';
   var deviceName = 'Browser';
   try{
-    if(/Android/i.test(ua)){ platform = 'Android'; deviceName = 'Android Device'; }
-    else if(/iPhone|iPad|iPod/i.test(ua)){ platform = 'iOS'; deviceName = /iPad/i.test(ua) ? 'iPad' : 'iPhone'; }
-    else if(/Windows/i.test(ua)){ platform = 'Windows'; deviceName = 'Windows PC'; }
-    else if(/Mac OS/i.test(ua)){ platform = 'macOS'; deviceName = 'Mac'; }
-    else if(/Linux/i.test(ua)){ platform = 'Linux'; deviceName = 'Linux PC'; }
-    var m = ua.match(/\(([^)]+)\)/);
-    if(m && m[1]) deviceName = m[1].split(';')[0].trim() || deviceName;
+    if(/Android/i.test(ua)){
+      os = 'Android';
+      var am = ua.match(/Android\s+([\d.]+)/i);
+      var model = ua.match(/;\s*([^;)]+)\s+Build/i);
+      deviceName = (model && model[1] ? model[1].trim() : 'Android Device');
+      if(am && am[1]) os = 'Android ' + am[1];
+    } else if(/iPhone|iPad|iPod/i.test(ua)){
+      os = 'iOS';
+      deviceName = /iPad/i.test(ua) ? 'iPad' : 'iPhone';
+      var im = ua.match(/OS\s+([\d_]+)/i);
+      if(im && im[1]) os = 'iOS ' + im[1].replace(/_/g, '.');
+    } else if(/Windows NT/i.test(ua)){
+      os = 'Windows';
+      deviceName = 'Windows PC';
+    } else if(/Mac OS X/i.test(ua)){
+      os = 'macOS';
+      deviceName = 'Mac';
+    } else if(/Linux/i.test(ua)){
+      os = 'Linux';
+      deviceName = 'Linux PC';
+    }
   }catch(e){}
-  return { platform: platform, deviceName: deviceName, userAgent: ua };
+  return { os: os, deviceName: deviceName, userAgent: ua };
 }
 
-async function gcUpsertCurrentSession(){
+function gcSessionTs(v){
   try{
-    if(!currentUser || !db) return;
+    if(v == null) return null;
+    if(typeof v.toDate === 'function') return v.toDate().toISOString();
+    if(typeof v.seconds === 'number') return new Date(v.seconds * 1000).toISOString();
+    if(typeof v === 'number') return new Date(v).toISOString();
+    if(typeof v === 'string') return v;
+  }catch(e){}
+  return null;
+}
+
+function gcSessionsCol(uid){
+  return db.collection('users').doc(uid).collection('sessions');
+}
+
+async function gcFetchIpMeta(){
+  // Best-effort public IP / rough location (non-blocking callers should timeout)
+  try{
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var t = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 2500);
+    var res = await fetch('https://ipapi.co/json/', ctrl ? { signal: ctrl.signal } : {});
+    clearTimeout(t);
+    if(!res.ok) return {};
+    var j = await res.json();
+    return {
+      ipAddress: j.ip || '',
+      location: [j.city, j.region, j.country_name].filter(Boolean).join(', ')
+    };
+  }catch(e){
+    return {};
+  }
+}
+
+async function gcUpsertCurrentSession(userOpt){
+  try{
+    var user = userOpt || (typeof currentUser !== 'undefined' ? currentUser : null) || (auth && auth.currentUser) || null;
+    if(!user || !db) return null;
+    var uid = user.uid;
     var info = gcDetectDeviceInfo();
     var sid = window.__gcSessionId;
-    var ref = db.collection('users').doc(currentUser.uid).collection('sessions').doc(sid);
+    var ref = gcSessionsCol(uid).doc(sid);
+    var extra = {};
+    try{ extra = await gcFetchIpMeta(); }catch(e){ extra = {}; }
     var payload = {
       id: sid,
+      userId: uid,
       deviceName: info.deviceName,
-      platform: info.platform,
+      os: info.os,
+      platform: info.os,
       userAgent: info.userAgent || '',
-      location: '',
-      ip: '',
+      location: extra.location || '',
+      ipAddress: extra.ipAddress || '',
+      ip: extra.ipAddress || '',
+      sessionToken: sid,
       active: true,
+      isOnline: true,
+      isCurrent: true,
       current: true,
       lastActive: firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -34222,93 +34277,125 @@ async function gcUpsertCurrentSession(){
     if(!snap.exists){
       payload.loginTime = firebase.firestore.FieldValue.serverTimestamp();
       payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await ref.set(payload, { merge: true });
+      await ref.set(payload);
     } else {
-      await ref.set(payload, { merge: true });
+      // Keep original loginTime; refresh activity + device meta
+      var patch = Object.assign({}, payload);
+      delete patch.loginTime;
+      await ref.set(patch, { merge: true });
     }
-  }catch(e){ console.warn('gcUpsertCurrentSession', e); }
-}
-
-function gcSessionToJsonItem(doc){
-  var d = doc.data() || {};
-  var loginTime = d.loginTime;
-  var lastActive = d.lastActive || d.updatedAt || loginTime;
-  function ts(v){
-    try{
-      if(!v) return null;
-      if(typeof v.toDate === 'function') return v.toDate().toISOString();
-      if(v.seconds) return new Date(v.seconds * 1000).toISOString();
-      if(typeof v === 'number') return new Date(v).toISOString();
-      if(typeof v === 'string') return v;
-    }catch(e){}
+    return sid;
+  }catch(e){
+    console.warn('gcUpsertCurrentSession', e && e.message ? e.message : e);
     return null;
   }
+}
+
+function gcMapSessionDoc(doc){
+  var d = doc.data() || {};
+  var id = doc.id;
+  var isCurrent = (id === window.__gcSessionId) || !!d.isCurrent || !!d.current;
   return {
-    deviceId: doc.id,
-    id: doc.id,
-    deviceName: d.deviceName || d.platform || 'Unknown device',
-    platform: d.platform || '',
-    os: d.platform || d.os || '',
+    id: id,
+    deviceId: id,
+    deviceName: d.deviceName || d.os || 'Unknown device',
+    os: d.os || d.platform || '',
     location: d.location || '',
-    ip: d.ip || '',
-    loginTime: ts(loginTime),
-    lastActive: ts(lastActive),
-    active: d.active !== false,
-    current: !!d.current || (doc.id === window.__gcSessionId)
+    ipAddress: d.ipAddress || d.ip || '',
+    loginTime: gcSessionTs(d.loginTime) || gcSessionTs(d.createdAt) || gcSessionTs(d.lastActive) || new Date().toISOString(),
+    isCurrent: isCurrent,
+    isOnline: d.isOnline !== false && d.active !== false,
+    sessionToken: d.sessionToken || id
+  };
+}
+
+function gcCurrentSessionFallback(){
+  var info = gcDetectDeviceInfo();
+  var now = new Date().toISOString();
+  return {
+    id: window.__gcSessionId,
+    deviceId: window.__gcSessionId,
+    deviceName: info.deviceName,
+    os: info.os,
+    location: '',
+    ipAddress: '',
+    loginTime: now,
+    isCurrent: true,
+    isOnline: true,
+    sessionToken: window.__gcSessionId
   };
 }
 
 async function openActiveSessions(){
   try{
-    if(!currentUser){ if(typeof showToast==='function') showToast('Login first'); return; }
-    if(typeof gcUpsertCurrentSession === 'function') await gcUpsertCurrentSession();
-    var sessions = [];
+    var user = (typeof currentUser !== 'undefined' && currentUser) || (auth && auth.currentUser) || null;
+    if(!user){
+      if(typeof showToast === 'function') showToast('Login first');
+      return;
+    }
+    // Always persist/refresh this device session before listing
+    try{ await gcUpsertCurrentSession(user); }catch(e){}
+
+    var sessionsList = [];
     try{
-      var snap = await db.collection('users').doc(currentUser.uid).collection('sessions').orderBy('lastActive', 'desc').limit(50).get();
-      snap.forEach(function(doc){ sessions.push(gcSessionToJsonItem(doc)); });
-    }catch(e1){
-      // fallback without orderBy if index missing
+      var col = gcSessionsCol(user.uid);
+      var snap;
       try{
-        var snap2 = await db.collection('users').doc(currentUser.uid).collection('sessions').limit(50).get();
-        snap2.forEach(function(doc){ sessions.push(gcSessionToJsonItem(doc)); });
-      }catch(e2){ console.warn(e2); }
-    }
-    // Ensure current session appears
-    if(!sessions.some(function(s){ return s.deviceId === window.__gcSessionId; })){
-      var info = gcDetectDeviceInfo();
-      sessions.unshift({
-        deviceId: window.__gcSessionId,
-        id: window.__gcSessionId,
-        deviceName: info.deviceName,
-        platform: info.platform,
-        os: info.platform,
-        location: '',
-        ip: '',
-        loginTime: new Date().toISOString(),
-        lastActive: new Date().toISOString(),
-        active: true,
-        current: true
+        snap = await col.orderBy('lastActive', 'desc').limit(50).get();
+      }catch(eOrder){
+        snap = await col.limit(50).get();
+      }
+      snap.forEach(function(doc){
+        var item = gcMapSessionDoc(doc);
+        // skip revoked
+        var d = doc.data() || {};
+        if(d.active === false && d.revokedAt) return;
+        sessionsList.push(item);
       });
+    }catch(eFetch){
+      console.warn('sessions fetch', eFetch);
     }
-    var payload = {
-      userId: currentUser.uid,
-      sessions: sessions,
-      generatedAt: new Date().toISOString()
-    };
-    var jsonString = JSON.stringify(payload);
+
+    // Guarantee at least current device is present
+    if(!sessionsList.some(function(s){ return s.id === window.__gcSessionId; })){
+      sessionsList.unshift(gcCurrentSessionFallback());
+    }
+
+    // Sort: current first, then by loginTime desc
+    sessionsList.sort(function(a, b){
+      if(a.isCurrent && !b.isCurrent) return -1;
+      if(!a.isCurrent && b.isCurrent) return 1;
+      return String(b.loginTime || '').localeCompare(String(a.loginTime || ''));
+    });
+
+    var jsonString = JSON.stringify(sessionsList);
+    console.log('[ActiveSessions] sending', sessionsList.length, 'session(s)');
+
     if(window.AndroidBridge && typeof window.AndroidBridge.showActiveSessions === 'function'){
       window.AndroidBridge.showActiveSessions(jsonString);
       return;
     }
     // Browser fallback
     if(typeof showToast === 'function'){
-      showToast((sessions.length || 0) + ' active session(s)');
+      showToast(sessionsList.length + ' active session(s)');
     } else {
-      try{ alert('Active Sessions (' + sessions.length + ')\n' + sessions.map(function(s){ return (s.current?'• ':'  ') + s.deviceName + ' · ' + s.platform; }).join('\n')); }catch(e){}
+      try{
+        alert('Active Sessions (' + sessionsList.length + ')\n' + sessionsList.map(function(s){
+          return (s.isCurrent ? '• ' : '  ') + s.deviceName + ' · ' + s.os;
+        }).join('\n'));
+      }catch(e){}
     }
   }catch(e){
     console.error('openActiveSessions', e);
-    if(typeof showToast==='function') showToast('Could not load sessions');
+    // Last resort: still send current device so Android never shows 0
+    try{
+      var fallback = [gcCurrentSessionFallback()];
+      if(window.AndroidBridge && typeof window.AndroidBridge.showActiveSessions === 'function'){
+        window.AndroidBridge.showActiveSessions(JSON.stringify(fallback));
+        return;
+      }
+    }catch(e2){}
+    if(typeof showToast === 'function') showToast('Could not load sessions');
   }
 }
 window.openActiveSessions = openActiveSessions;
@@ -34316,31 +34403,28 @@ window.openActiveSessions = openActiveSessions;
 window.onDeviceLogoutRequested = async function(deviceId){
   try{
     if(!deviceId) return;
-    if(!currentUser || !db) return;
+    var user = (typeof currentUser !== 'undefined' && currentUser) || (auth && auth.currentUser) || null;
+    if(!user || !db) return;
     var sid = String(deviceId);
     try{
-      await db.collection('users').doc(currentUser.uid).collection('sessions').doc(sid).delete();
-    }catch(e){
+      await gcSessionsCol(user.uid).doc(sid).delete();
+    }catch(eDel){
       try{
-        await db.collection('users').doc(currentUser.uid).collection('sessions').doc(sid).set({
+        await gcSessionsCol(user.uid).doc(sid).set({
           active: false,
+          isOnline: false,
+          isCurrent: false,
           current: false,
-          revokedAt: firebase.firestore.FieldValue.serverTimestamp()
+          revokedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          sessionToken: null
         }, { merge: true });
       }catch(e2){ console.warn(e2); }
     }
-    // If this device was logged out, sign out locally
     if(sid === window.__gcSessionId){
-      try{ if(typeof showToast==='function') showToast('This device was logged out'); }catch(e){}
-      try{
-        if(typeof confirmLogoutAction === 'function'){
-          // hard sign-out path without confirm UI
-          if(typeof closeLogoutModal === 'function') closeLogoutModal();
-        }
-      }catch(e){}
-      try{ auth.signOut(); }catch(e){}
+      try{ if(typeof showToast === 'function') showToast('This device was logged out'); }catch(e){}
+      try{ await auth.signOut(); }catch(e){}
     } else {
-      try{ if(typeof showToast==='function') showToast('Device logged out'); }catch(e){}
+      try{ if(typeof showToast === 'function') showToast('Device logged out'); }catch(e){}
     }
   }catch(e){ console.error('onDeviceLogoutRequested', e); }
 };
