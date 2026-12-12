@@ -7972,27 +7972,27 @@ body.gc-shorts-open .gc-shorts-head{
   font-family:inherit;
   filter:none;
 }
-/* Permanent dark circular bg — independent of global light/dark theme.
-   Padding keeps the glyph fully inside the circle so paths/strokes never clip. */
+/* Clean icon — no circular background (TikTok-style minimal actions) */
 .gc-short-act .gc-act-ico,
 .gc-short-act > svg,
 .gc-short-act > i{
-  width:48px !important;
-  height:48px !important;
-  min-width:48px;
-  min-height:48px;
-  padding:12px !important;
+  width:28px !important;
+  height:28px !important;
+  min-width:28px;
+  min-height:28px;
+  padding:0 !important;
   box-sizing:border-box !important;
-  border-radius:50%;
+  border-radius:0;
   display:block;
-  background:rgba(0,0,0,.45) !important;
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  box-shadow:0 2px 8px rgba(0,0,0,.35);
+  background:transparent !important;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
   color:#fff;
   flex-shrink:0;
   overflow:visible !important;
   line-height:0;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));
 }
 .gc-short-act > i{
   font-size:22px !important;
@@ -8006,7 +8006,7 @@ body.gc-shorts-open .gc-shorts-head{
 .gc-short-act[data-s-act="more"] .gc-act-ico,
 .gc-short-act[data-s-act="more"] > svg,
 .gc-short-act[data-s-act="more"] > i{
-  background:rgba(0,0,0,.45) !important;
+  background:transparent !important;
 }
 .gc-short-act span{
   font-size:12px;
@@ -8018,8 +8018,8 @@ body.gc-shorts-open .gc-shorts-head{
 /* Shorts like/reaction state — keep the selected state unmistakably visible */
 .gc-short-act[data-s-act="like"].liked .gc-act-ico{
   color:#185DF1 !important;
-  filter:none;
-  background:rgba(0,0,0,.45) !important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));
+  background:transparent !important;
 }
 .gc-short-act[data-s-act="like"].liked{
   color:#185DF1;
@@ -18857,38 +18857,43 @@ function normalizeUserSearchText(value){
 window.gcActionSvg = function(name, size, extraStyle){
   size = size || 24;
   var st = extraStyle ? (' style="'+extraStyle+'"') : '';
-  if(name === 'repost'){
-  return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'
-    + '<path d="M0 0h24v24H0z" fill="none"/>'
-    + '<path fill-rule="evenodd" d="M2.93077 11.2003C3.00244 6.23968 7.07619 2.25 12.0789 2.25C15.3873 2.25 18.287 3.99427 19.8934 6.60721C20.1103 6.96007 20.0001 7.42199 19.6473 7.63892C19.2944 7.85585 18.8325 7.74565 18.6156 7.39279C17.2727 5.20845 14.8484 3.75 12.0789 3.75C7.8945 3.75 4.50372 7.0777 4.431 11.1982L4.83138 10.8009C5.12542 10.5092 5.60029 10.511 5.89203 10.8051C6.18377 11.0991 6.18191 11.574 5.88787 11.8657L4.20805 13.5324C3.91565 13.8225 3.44398 13.8225 3.15157 13.5324L1.47176 11.8657C1.17772 11.574 1.17585 11.0991 1.46759 10.8051C1.75933 10.5111 2.2342 10.5092 2.52824 10.8009L2.93077 11.2003ZM19.7864 10.4666C20.0786 10.1778 20.5487 10.1778 20.8409 10.4666L22.5271 12.1333C22.8217 12.4244 22.8245 12.8993 22.5333 13.1939C22.2421 13.4885 21.7673 13.4913 21.4727 13.2001L21.0628 12.7949C20.9934 17.7604 16.9017 21.75 11.8825 21.75C8.56379 21.75 5.65381 20.007 4.0412 17.3939C3.82366 17.0414 3.93307 16.5793 4.28557 16.3618C4.63806 16.1442 5.10016 16.2536 5.31769 16.6061C6.6656 18.7903 9.09999 20.25 11.8825 20.25C16.0887 20.25 19.4922 16.9171 19.5625 12.7969L19.1546 13.2001C18.86 13.4913 18.3852 13.4885 18.094 13.1939C17.8028 12.8993 17.8056 12.4244 18.1002 12.1333L19.7864 10.4666Z" clip-rule="evenodd"/>'
-    + '</svg>';
-}
-  if(name === 'likeFilled' || name === 'like-fill'){
+  /* Bold Like — same SVG for liked + unliked; color controlled by CSS / style */
+  var LIKE_BOLD = '<path fill-rule="evenodd" clip-rule="evenodd" d="M12.01 5.38C10.42 3.44 7.62 2.86 5.36 4.13C2.63 5.66 1.85 9.27 3.55 11.98C5.19 14.59 8.75 17.81 11.12 19.77C11.64 20.2 12.38 20.2 12.9 19.77C15.27 17.81 18.82 14.59 20.46 11.98C22.16 9.27 21.37 5.66 18.65 4.13C16.39 2.86 13.59 3.44 12.01 5.38ZM7.15 6.85C6.15 7.45 5.68 8.62 5.95 9.75C6.05 10.16 5.8 10.57 5.39 10.67C4.98 10.77 4.57 10.52 4.47 10.11C4.04 8.32 4.81 6.46 6.38 5.52C6.74 5.31 7.21 5.42 7.42 5.78C7.63 6.14 7.52 6.61 7.15 6.85Z"/>';
+  if(name === 'like' || name === 'likeFilled' || name === 'like-fill' || name === 'likeOutline'){
+    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'+LIKE_BOLD+'</svg>';
+  }
+  if(name === 'comment'){
     return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'
-      + '<path d="M0 0h24v24H0z" fill="none"/>'
-      + '<path fill="currentColor" d="M16.5 13.2867C18.1618 11.4633 20.0719 11.7673 21.1475 13.0191C21.6736 13.6315 21.9999 14.4711 22 15.399C22 18.2238 19.7892 19.7294 18.1709 21.0767C17.5999 21.5522 17.05 21.9996 16.5 21.9996C15.95 21.9996 15.4001 21.5522 14.8291 21.0767C14.6905 20.9613 14.5469 20.8446 14.4014 20.7262L14.3584 20.691C12.814 19.4342 11 17.9578 11 15.399C11.0002 12.5744 14.0252 10.5712 16.5 13.2867Z"/><path fill="currentColor" d="M12 5.50057C16.4998 0.825398 22 4.27435 22 9.13729C22 9.97072 21.8814 10.7378 21.6709 11.4478C20.952 10.8704 20.0507 10.5052 19.0518 10.4996C18.1619 10.4946 17.2938 10.7746 16.499 11.3101C15.1102 10.3773 13.543 10.2518 12.1699 10.9146C10.5347 11.7041 9.50009 13.4702 9.5 15.399C9.5 17.7042 10.6488 19.3217 11.8418 20.4937C10.8946 20.4185 9.94528 19.6859 8.96191 18.9107C8.68492 18.6924 8.39827 18.4715 8.10645 18.2467C5.29843 16.0832 2.00018 13.5421 2 9.13729C2 4.27435 7.50016 0.825398 12 5.50057Z"/>'
+      + '<path fill-rule="evenodd" clip-rule="evenodd" d="M12.3 2.5C6.65 2.5 2.5 6.32 2.5 11.45C2.5 13.43 3.13 15.22 4.22 16.66C4.47 16.99 4.55 17.42 4.42 17.81L3.63 20.18C3.34 21.05 4.15 21.88 5.03 21.61L7.79 20.76C8.16 20.65 8.56 20.69 8.9 20.87C9.95 21.41 11.11 21.7 12.3 21.7C17.95 21.7 21.5 17.58 21.5 12.1C21.5 6.62 17.95 2.5 12.3 2.5ZM8.5 9.75C8.09 9.75 7.75 10.09 7.75 10.5C7.75 10.91 8.09 11.25 8.5 11.25H15.5C15.91 11.25 16.25 10.91 16.25 10.5C16.25 10.09 15.91 9.75 15.5 9.75H8.5ZM8.5 13.25C8.09 13.25 7.75 13.59 7.75 14C7.75 14.41 8.09 14.75 8.5 14.75H12.5C12.91 14.75 13.25 14.41 13.25 14C13.25 13.59 12.91 13.25 12.5 13.25H8.5Z"/>'
       + '</svg>';
   }
-  if(name === 'like'){
+  if(name === 'share'){
     return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'
-      + '<path d="M0 0h24v24H0z" fill="none"/>'
-      + '<path fill="currentColor" fill-rule="evenodd" d="M5.63598 4.1547C3.98228 4.94508 2.75 6.83899 2.75 9.11902C2.75 13.3459 5.74875 15.7711 8.58725 18.0667C8.8738 18.2984 9.15873 18.5289 9.43876 18.7597C9.96496 19.1934 10.4342 19.574 10.8862 19.8502C11.3394 20.127 11.699 20.25 12 20.25C12.3238 20.25 12.6889 20.1115 13.1269 19.8415C11.7649 18.7937 10.25 17.3409 10.25 15.0595C10.25 13.4863 11.1866 12.1318 12.523 11.5511C13.7325 11.0256 15.191 11.1606 16.4999 12.1642C17.3135 11.5399 18.1916 11.2457 19.0473 11.2501C19.6921 11.2533 20.2987 11.4263 20.8263 11.7256C21.0953 10.939 21.25 10.077 21.25 9.11902C21.25 6.83899 20.0177 4.94508 18.364 4.1547C16.7677 3.39175 14.6136 3.5849 12.5518 5.8247C12.4098 5.97898 12.2097 6.06675 12 6.06675C11.7903 6.06675 11.5902 5.97898 11.4482 5.8247C9.3864 3.5849 7.2323 3.39175 5.63598 4.1547ZM22.0221 12.7992C22.4792 13.4317 22.75 14.214 22.75 15.0595C22.75 16.5776 22.0803 17.726 21.2404 18.625C20.5743 19.338 19.756 19.9366 19.0621 20.4441C18.9078 20.557 18.7597 20.6653 18.6208 20.7694C18.342 20.9783 18.0215 21.2176 17.6918 21.4007C17.3615 21.5842 16.956 21.75 16.5 21.75C16.044 21.75 15.6385 21.5842 15.3082 21.4007C14.9892 21.2236 14.6789 20.9939 14.4066 20.7899C13.7012 21.2974 12.8842 21.75 12 21.75C11.301 21.75 10.6606 21.4701 10.1042 21.1301C9.54665 20.7895 8.99677 20.3393 8.4847 19.9172C8.2135 19.6936 7.92786 19.4644 7.63303 19.2279C4.85059 16.9953 1.25 14.1062 1.25 9.11902C1.25 6.31439 2.7678 3.86301 4.98914 2.80133C7.09794 1.79345 9.69249 2.102 12 4.25275C14.3075 2.102 16.9021 1.79345 19.0109 2.80133C21.2322 3.86301 22.75 6.31439 22.75 9.11902C22.75 10.4899 22.4789 11.7074 22.0221 12.7992ZM13.1208 12.9269C12.3259 13.2723 11.75 14.0904 11.75 15.0595C11.75 16.9423 13.2191 18.0578 14.845 19.2488C14.9905 19.3553 15.1364 19.4624 15.2787 19.569C15.5709 19.788 15.811 19.9641 16.0365 20.0894C16.2615 20.2144 16.406 20.25 16.5 20.25C16.594 20.25 16.7385 20.2144 16.9635 20.0894C17.189 19.9641 17.4291 19.788 17.7213 19.569C17.888 19.4441 18.0555 19.3213 18.2222 19.1991C18.9097 18.695 19.5844 18.2003 20.1443 17.601C20.8143 16.8839 21.25 16.0838 21.25 15.0595C21.25 14.423 21.0019 13.8515 20.6048 13.4356C20.1988 13.0102 19.6433 12.7531 19.0398 12.75C18.4445 12.747 17.7361 12.9917 17.027 13.692C16.7349 13.9805 16.2651 13.9805 15.973 13.692C14.9309 12.6628 13.8774 12.5982 13.1208 12.9269Z" clip-rule="evenodd"/>'
+      + '<path d="M20.68 3.32C20.11 2.75 19.27 2.56 18.51 2.83L3.89 8.05C2.87 8.41 2.34 9.54 2.71 10.56C2.94 11.19 3.45 11.67 4.09 11.86L9.14 13.36C9.68 13.52 10.27 13.37 10.67 12.97L14.53 9.11C14.82 8.82 15.3 8.82 15.59 9.11C15.88 9.4 15.88 9.88 15.59 10.17L11.73 14.03C11.33 14.43 11.18 15.02 11.34 15.56L12.84 20.61C13.03 21.25 13.51 21.76 14.14 21.99C14.37 22.07 14.61 22.11 14.84 22.11C15.66 22.11 16.43 21.6 16.72 20.81L21.17 5.49C21.44 4.73 21.25 3.89 20.68 3.32Z"/>'
+      + '<path opacity="0.45" d="M5.25 16.5C4.84 16.5 4.5 16.84 4.5 17.25V19.5C4.5 19.91 4.84 20.25 5.25 20.25H7.5C7.91 20.25 8.25 19.91 8.25 19.5C8.25 19.09 7.91 18.75 7.5 18.75H6V17.25C6 16.84 5.66 16.5 5.25 16.5Z"/>'
       + '</svg>';
   }
-  if(name === 'check'){
-    /* Repost success — outline circle-check (user SVG; no fill) */
-    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"'+st+'>'
-      + '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />'
+  if(name === 'repost' || name === 'repostDefault'){
+    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'
+      + '<path d="M16.72 3.22C17.01 2.93 17.49 2.93 17.78 3.22L20.78 6.22C21.07 6.51 21.07 6.99 20.78 7.28L17.78 10.28C17.49 10.57 17.01 10.57 16.72 10.28C16.43 9.99 16.43 9.51 16.72 9.22L18.19 7.75H8.5C7.26 7.75 6.25 8.76 6.25 10V11.25C6.25 11.8 5.8 12.25 5.25 12.25C4.7 12.25 4.25 11.8 4.25 11.25V10C4.25 7.65 6.15 5.75 8.5 5.75H18.19L16.72 4.28C16.43 3.99 16.43 3.51 16.72 3.22Z"/>'
+      + '<path d="M7.28 20.78C6.99 21.07 6.51 21.07 6.22 20.78L3.22 17.78C2.93 17.49 2.93 17.01 3.22 16.72L6.22 13.72C6.51 13.43 6.99 13.43 7.28 13.72C7.57 14.01 7.57 14.49 7.28 14.78L5.81 16.25H15.5C16.74 16.25 17.75 15.24 17.75 14V12.75C17.75 12.2 18.2 11.75 18.75 11.75C19.3 11.75 19.75 12.2 19.75 12.75V14C19.75 16.35 17.85 18.25 15.5 18.25H5.81L7.28 19.72C7.57 20.01 7.57 20.49 7.28 20.78Z"/>'
       + '</svg>';
   }
-  var d = {
-    comment: "M12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 13.4811 3.09753 14.8788 3.7148 16.1181C3.96254 16.6155 4.05794 17.2103 3.90163 17.7945L3.30602 20.0205C3.19663 20.4293 3.57066 20.8034 3.97949 20.694L6.20553 20.0984C6.78973 19.9421 7.38451 20.0375 7.88191 20.2852C9.12121 20.9025 10.5189 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C10.2817 22.75 8.65552 22.3463 7.21315 21.6279C6.99791 21.5207 6.77814 21.4979 6.59324 21.5474L4.3672 22.143C2.84337 22.5507 1.44927 21.1566 1.857 19.6328L2.4526 17.4068C2.50208 17.2219 2.47933 17.0021 2.37213 16.7869C1.65371 15.3445 1.25 13.7183 1.25 12ZM7.25 10.5C7.25 10.0858 7.58579 9.75 8 9.75H16C16.4142 9.75 16.75 10.0858 16.75 10.5C16.75 10.9142 16.4142 11.25 16 11.25H8C7.58579 11.25 7.25 10.9142 7.25 10.5ZM7.25 14C7.25 13.5858 7.58579 13.25 8 13.25H13.5C13.9142 13.25 14.25 13.5858 14.25 14C14.25 14.4142 13.9142 14.75 13.5 14.75H8C7.58579 14.75 7.25 14.4142 7.25 14Z",
-    share: "M15.124 4.88448C15.1368 4.89591 15.1497 4.90736 15.1626 4.91884L19.1765 8.48668C19.9254 9.15237 20.5463 9.70422 20.9726 10.2052C21.4206 10.7317 21.7396 11.2985 21.7396 12C21.7396 12.7014 21.4206 13.2683 20.9726 13.7948C20.5463 14.2957 19.9254 14.8476 19.1765 15.5132L15.1626 19.0811C15.1497 19.0926 15.1368 19.104 15.124 19.1155C14.7996 19.4039 14.4968 19.6732 14.2352 19.8459C13.9783 20.0155 13.5112 20.2618 12.9879 20.0268C12.4647 19.7919 12.3385 19.2791 12.2946 18.9744C12.2499 18.6641 12.2499 18.259 12.25 17.8248C12.25 17.8076 12.25 17.7904 12.25 17.7731V16.2046C10.7985 16.3046 9.32763 16.6901 8.04102 17.317C6.52808 18.0542 5.31979 19.0996 4.66405 20.3486C4.50365 20.6541 4.1555 20.8108 3.82047 20.7282C3.48544 20.6456 3.25 20.345 3.25 20C3.25 15.279 4.63138 12.205 6.6065 10.3152C8.3281 8.66796 10.4264 7.99203 12.25 7.85058V6.22681C12.25 6.20953 12.25 6.19229 12.25 6.17509C12.2499 5.74096 12.2499 5.33579 12.2946 5.02554C12.3385 4.72086 12.4647 4.20807 12.9879 3.97309C13.5112 3.7381 13.9783 3.98446 14.2352 4.15407C14.4968 4.32677 14.7996 4.59601 15.124 4.88448ZM13.7531 5.67693C13.8661 5.77382 14.0011 5.89333 14.1661 6.03996L18.1384 9.57088C18.9395 10.283 19.48 10.7658 19.8302 11.1773C20.1665 11.5725 20.2396 11.8033 20.2396 12C20.2396 12.1967 20.1665 12.4275 19.8302 12.8227C19.48 13.2342 18.9395 13.717 18.1384 14.429L14.1661 17.96C14.0011 18.1066 13.8661 18.2261 13.7531 18.323C13.7504 18.1741 13.75 17.9938 13.75 17.7731V15.4285C13.75 15.0143 13.4142 14.6785 13 14.6785C11.0874 14.6785 9.09995 15.1325 7.38398 15.9686C6.46516 16.4163 5.6098 16.981 4.88393 17.6568C5.25269 14.6098 6.34242 12.6439 7.6435 11.399C9.26355 9.84893 11.3104 9.32139 13 9.32139C13.4142 9.32139 13.75 8.98561 13.75 8.57139V6.22681C13.75 6.00611 13.7504 5.82581 13.7531 5.67693Z",
-    check: "M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"
-  };
-  if(!d[name]) return '';
-  return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'><path d="M0 0h24v24H0z" fill="none"/><path fill-rule="evenodd" d="'+d[name]+'"></path></svg>';
+  if(name === 'repostActive' || name === 'repost-fill' || name === 'check'){
+    /* Active repost (and legacy "check" success state maps to active repost icon) */
+    if(name === 'check'){
+      /* Keep outline check for non-repost success uses if any; posts use repostActive now */
+      return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"'+st+'>'
+        + '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />'
+        + '</svg>';
+    }
+    return '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"'+st+'>'
+      + '<path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 3C4.46 3 2 5.46 2 8.5V15.5C2 18.54 4.46 21 7.5 21H16.5C19.54 21 22 18.54 22 15.5V8.5C22 5.46 19.54 3 16.5 3H7.5ZM15.22 6.47C15.51 6.18 15.99 6.18 16.28 6.47L18.53 8.72C18.82 9.01 18.82 9.49 18.53 9.78L16.28 12.03C15.99 12.32 15.51 12.32 15.22 12.03C14.93 11.74 14.93 11.26 15.22 10.97L16.19 10H9C8.31 10 7.75 10.56 7.75 11.25V11.75C7.75 12.16 7.41 12.5 7 12.5C6.59 12.5 6.25 12.16 6.25 11.75V11.25C6.25 9.73 7.48 8.5 9 8.5H16.19L15.22 7.53C14.93 7.24 14.93 6.76 15.22 6.47ZM8.78 17.53C8.49 17.82 8.01 17.82 7.72 17.53L5.47 15.28C5.18 14.99 5.18 14.51 5.47 14.22L7.72 11.97C8.01 11.68 8.49 11.68 8.78 11.97C9.07 12.26 9.07 12.74 8.78 13.03L7.81 14H15C15.69 14 16.25 13.44 16.25 12.75V12.25C16.25 11.84 16.59 11.5 17 11.5C17.41 11.5 17.75 11.84 17.75 12.25V12.75C17.75 14.27 16.52 15.5 15 15.5H7.81L8.78 16.47C9.07 16.76 9.07 17.24 8.78 17.53Z"/>'
+      + '</svg>';
+  }
+  return '';
 }
+
 
 function checkRateLimit() {
 const now = Date.now();
@@ -29788,7 +29793,7 @@ ${typeof gcActionSvg==='function'?gcActionSvg('share',24):'<i class="ph-light ph
 <span>${p.shares || 0}</span>
 </button>
 <button class="post-action-btn${isReposted?' reposted':''}" data-action="repost" data-post-id="${pid}" onclick="event.stopPropagation(); if(typeof toggleRepost==='function') toggleRepost('${pid}');" aria-label="Repost">
-${typeof gcActionSvg==='function'?gcActionSvg(isReposted?'check':'repost',24):'<i class="ph-light ph-arrows-clockwise" style="font-size:20px;"></i>'}
+${typeof gcActionSvg==='function'?gcActionSvg(isReposted?'repostActive':'repost',24):'<i class="ph-light ph-arrows-clockwise" style="font-size:20px;"></i>'}
 </button>
 ${reactSummaryHtml}
 </div>
@@ -30944,6 +30949,8 @@ function gcAvShowStep(step){
 window.gcAvShowStep = gcAvShowStep;
 
 function gcAvGoStep(step){
+  try{ if(step==='final') gcEnsureAvatarSaveBinding(); }catch(e){}
+
   if(step === 'crop'){
     gcAvState.mode = 'crop';
     gcAvShowStep('crop');
@@ -31314,36 +31321,76 @@ function gcExportAvatarBlob(){
 
 async function gcConfirmAvatarCrop(){
   const btn = document.getElementById('gc-av-save-btn');
-  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  if(btn){
+    if(btn.dataset.gcSaving === '1') return; /* prevent double-submit */
+    btn.dataset.gcSaving = '1';
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+  }
   try{
-    let file;
-    // Multi-step flow always uses the cropped/framed result
+    var user = (typeof currentUser !== 'undefined' && currentUser) || (typeof auth !== 'undefined' && auth.currentUser) || null;
+    if(!user){
+      showToast('Please log in again to update your photo.');
+      return;
+    }
+    try{ currentUser = user; }catch(e){}
+
     const blob = await gcExportAvatarBlob();
-    file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+    if(!blob){ throw new Error('Export failed'); }
+
+    var file;
+    try{
+      file = new File([blob], 'avatar.jpg', { type: blob.type || 'image/jpeg' });
+    }catch(fileErr){
+      /* Older WebViews may lack File constructor */
+      file = blob;
+      try{ file.name = 'avatar.jpg'; }catch(e){}
+    }
     await gcUploadAvatarFile(file);
     gcCloseAvatarEditor();
   }catch(e){
-    console.error(e);
+    console.error('gcConfirmAvatarCrop', e);
     if(e && e.message === 'IMG_TOO_LARGE') showToast('Profile photo must be under 5MB!');
+    else if(e && e.message === 'Not signed in') showToast('Please log in again to update your photo.');
     else showToast('Could not update photo. Try again.');
   }finally{
-    if(btn){ btn.disabled = false; btn.textContent = 'Save'; }
+    if(btn){
+      btn.dataset.gcSaving = '0';
+      btn.disabled = false;
+      btn.textContent = 'Save';
+    }
   }
 }
 window.gcConfirmAvatarCrop = gcConfirmAvatarCrop;
 
+function gcEnsureAvatarSaveBinding(){
+  try{
+    var btn = document.getElementById('gc-av-save-btn');
+    if(!btn || btn.dataset.gcBound === '1') return;
+    btn.dataset.gcBound = '1';
+    btn.addEventListener('click', function(ev){
+      try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+      if(typeof gcConfirmAvatarCrop === 'function') gcConfirmAvatarCrop();
+    });
+  }catch(e){}
+}
+
+try{ window.gcConfirmAvatarCrop = gcConfirmAvatarCrop; }catch(e){}
+
 async function gcUploadAvatarFile(file){
-  if(!currentUser) return;
+  var user = (typeof currentUser !== 'undefined' && currentUser) || (typeof auth !== 'undefined' && auth.currentUser) || null;
+  if(!user || !user.uid){ throw new Error('Not signed in'); }
+  try{ currentUser = user; }catch(e){}
   showToast('Optimizing photo…');
   const prepared = await gcPrepareMediaFile(file, 'avatar');
+  if(!prepared) throw new Error('Prepare failed');
   showToast('Uploading profile photo...');
   const url = await uploadToCloudinary(prepared, false, { kind: 'avatar' });
-  if(!currentUser || !currentUser.uid) throw new Error('Not signed in');
+  if(!url) throw new Error('Upload returned empty URL');
   try{
-    await db.collection('users').doc(currentUser.uid).update({ avatar: url, photoURL: url });
+    await db.collection('users').doc(user.uid).update({ avatar: url, photoURL: url });
   }catch(upErr){
-    // Doc missing after wipe / race → create with merge
-    await db.collection('users').doc(currentUser.uid).set({ avatar: url, photoURL: url, uid: currentUser.uid }, { merge: true });
+    await db.collection('users').doc(user.uid).set({ avatar: url, photoURL: url, uid: user.uid }, { merge: true });
   }
   currentUserData = currentUserData || {};
   currentUserData.avatar = url;
@@ -39720,7 +39767,7 @@ requestAnimationFrame(function(){ gcVidRaf = false; if(typeof gcVideoize === 'fu
 window.__gcMyReposts = window.__gcMyReposts || new Set();
 
 function gcRepostIconHtml(on){
-  if(typeof gcActionSvg==='function') return gcActionSvg(on ? 'check' : 'repost', 24);
+  if(typeof gcActionSvg==='function') return gcActionSvg(on ? 'repostActive' : 'repost', 24);
   return on
     ? '<svg class="gc-act-ico" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>'
     : '<i class="ph-light ph-arrows-clockwise" style="font-size:24px;"></i>';
@@ -42687,8 +42734,8 @@ function gcOpenShorts(){
 
 /* Shorts independent sound — does NOT touch window.gcGlobalMuted / feed players */
 if(typeof window.gcShortsMuted === 'undefined') window.gcShortsMuted = false; /* default SOUND ON */
-window.gcShortsSoundOnSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>';
-window.gcShortsSoundOffSvg = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="22" height="22" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>';
+window.gcShortsSoundOnSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z"/><path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06Z"/></svg>';
+window.gcShortsSoundOffSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM17.78 9.22a.75.75 0 1 0-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L20.56 12l1.72-1.72a.75.75 0 1 0-1.06-1.06l-1.72 1.72-1.72-1.72Z"/></svg>';
 function gcSyncShortsSoundBtn(){
   try{
     var btn = document.getElementById('gc-shorts-sound-btn');
@@ -45802,11 +45849,11 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
     reaction = liked ? 'like' : null;
     if(typeof gcActionSvg === 'function'){
       if(zoomStyle){
-        if(liked) return gcActionSvg('likeFilled', 24, 'color:#185DF1;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));');
-        return gcActionSvg('like', 24, 'color:#fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));');
+        if(liked) return gcActionSvg('like', 24, 'color:#185DF1;');
+        return gcActionSvg('like', 24, 'color:#fff;');
       }
-      if(liked) return gcActionSvg('likeFilled', 24, 'color:#185DF1;');
-      return gcActionSvg('like', 24);
+      if(liked) return gcActionSvg('like', 24, 'color:#185DF1;');
+      return gcActionSvg('like', 24, 'color:#fff;');
     }
     if(zoomStyle){
       if(liked) return '<i class="ph-fill ph-thumbs-up" style="color:#1DA1F2; font-size:24px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));"></i>';
