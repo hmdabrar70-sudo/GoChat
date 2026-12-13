@@ -16281,6 +16281,48 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
 /* story-feature-fully-purged */
 #stories-list, .stories-wrapper,  #story-viewer,
 /* story css removed */
+
+
+/* Share Post Modal */
+.gc-share-modal{
+  position:fixed; inset:0; z-index:100500;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.gc-share-modal.open{ display:flex; }
+.gc-share-backdrop{
+  position:absolute; inset:0; background:rgba(0,0,0,0.45);
+}
+.gc-share-sheet{
+  position:relative; width:100%; max-width:520px; max-height:78vh;
+  background:var(--surface); border-radius:18px 18px 0 0;
+  padding:10px 0 12px; display:flex; flex-direction:column;
+  box-shadow:0 -8px 32px rgba(0,0,0,0.18);
+  animation: gcShareSheetUp 0.22s ease;
+}
+@keyframes gcShareSheetUp{
+  from{ transform:translateY(24px); opacity:0.6; }
+  to{ transform:translateY(0); opacity:1; }
+}
+.gc-share-handle{
+  width:40px; height:4px; border-radius:999px; background:var(--border);
+  margin:2px auto 10px;
+}
+.gc-share-title{
+  font-size:17px; font-weight:800; color:var(--text);
+  text-align:center; padding:0 16px 10px;
+}
+.gc-share-search-wrap{ padding:0 14px 10px; }
+#share-search-input{
+  width:100%; box-sizing:border-box;
+  height:42px; border-radius:12px; border:1.5px solid #185DF1;
+  background:#EEEEEE; color:var(--text);
+  padding:0 14px; font-size:15px; outline:none;
+}
+.gc-share-list{
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  max-height:min(56vh, 480px); padding:0 4px 8px;
+}
+
 </style>
 </head>
 <body>
@@ -20508,11 +20550,10 @@ function refreshNotifications(){
     if(page) page.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }catch(e){}
-  // One-shot get — does not create a second listener; onSnapshot remains the live source
   if(!currentUser) return;
+  /* Force onSnapshot consumers to treat next emission as a full paint */
+  try{ window.__gcNotifsLoadedOnce = false; }catch(e){}
   db.collection('notifications').where('toUid', '==', currentUser.uid).limit(200).get().then(function(snap){
-    // Re-trigger same UI path by synthesizing a minimal update via existing list rebuild
-    // Prefer letting onSnapshot handle if it fires; still force-count from this get
     try{
       var notifs = [];
       snap.forEach(function(doc){ notifs.push({ id: doc.id, type: (doc.data()||{}).type }); });
@@ -20524,9 +20565,16 @@ function refreshNotifications(){
       }
       var cAll = notifs.length;
       var cTag = notifs.filter(function(n){ return n.type === 'tag'; }).length;
-      var cFollow = notifs.filter(function(n){ return n.type === 'follow' || n.type === 'friend_request' || n.type === 'request_accepted'; }).length;
       set('notif-count-all', cAll);
       set('notif-count-tag', cTag);
+      /* If list still empty/skeleton, show empty state rather than hang */
+      var nList = document.getElementById('notifications-list');
+      if(nList && !nList.querySelector('.notif-item')){
+        if(cAll === 0){
+          nList.innerHTML = '<div class="notif-empty"><h3>No notifications yet</h3><p>When someone likes or comments on your posts, it will show up here.</p></div>';
+          window.__gcNotifsLoadedOnce = true;
+        }
+      }
     }catch(e){}
   }).catch(function(e){ console.warn('refreshNotifications', e); });
 }
@@ -20549,7 +20597,8 @@ window.refreshMessages = refreshMessages;
   var lastTap = {};
   function bind(navId, page, refreshFn){
     var el = document.getElementById(navId);
-    if(!el) return;
+    if(!el || el.__gcNavRefreshBound) return;
+    el.__gcNavRefreshBound = true;
     // Remove inline onclick to avoid double-firing with our handler
     el.removeAttribute('onclick');
     el.addEventListener('click', function(e){
@@ -20557,16 +20606,23 @@ window.refreshMessages = refreshMessages;
       var now = Date.now();
       var pageEl = document.getElementById('page-' + page);
       var active = !!(pageEl && pageEl.classList.contains('active'));
-      if(active && lastTap[navId] && (now - lastTap[navId]) < GAP){
-        lastTap[navId] = 0;
+      /* Also treat body mode flags as active (notifications-mode / messages-mode / home-sky-mode) */
+      try{
+        if(!active && page === 'feed' && document.body.classList.contains('home-sky-mode') && pageEl) active = pageEl.classList.contains('active');
+        if(!active && page === 'notifications' && document.body.classList.contains('notifications-mode')) active = true;
+        if(!active && page === 'messages' && document.body.classList.contains('messages-mode')) active = true;
+      }catch(err){}
+      if(active){
+        /* Re-tap active tab → refresh (same spirit as Shorts). Double-tap window kept for safety. */
+        if(lastTap[navId] && (now - lastTap[navId]) < GAP){
+          lastTap[navId] = 0;
+        }
+        lastTap[navId] = now;
         try{ refreshFn(); }catch(err){ console.warn(err); }
         return;
       }
       lastTap[navId] = now;
-      if(!active){
-        try{ showPage(page); }catch(err){}
-      }
-      // Single-click while already active: stay put (no refresh)
+      try{ showPage(page); }catch(err){}
     }, true);
   }
   function boot(){
@@ -21629,19 +21685,8 @@ function gcOnPostCardClick(event, pid){
       if(event.target.closest('.post-action-btn, .post-more-wrap, a, button, .gc-vplayer, .gc-vp-mute-float, .gc-see-more-btn')) return;
     }
   }catch(e){}
-  /* Feed context → no single view */
-  try{
-    var inFeed = false;
-    if(event && event.target && event.target.closest){
-      if(event.target.closest('#page-feed, #feed-list, #page-home, .feed-list, #home-feed')) inFeed = true;
-    }
-    var feedPage = document.getElementById('page-feed');
-    if(feedPage && feedPage.classList.contains('active')) inFeed = true;
-    var homePage = document.getElementById('page-home');
-    if(homePage && homePage.classList.contains('active')) inFeed = true;
-    if(inFeed) return;
-  }catch(e){}
-  if(typeof openSinglePostView === 'function') openSinglePostView(pid);
+  /* Home Feed + Profile: open single post view (actions already stopPropagation) */
+  if(pid && typeof openSinglePostView === 'function') openSinglePostView(pid);
 }
 window.gcOnPostCardClick = gcOnPostCardClick;
 
@@ -26893,7 +26938,11 @@ function generatePollHTML(post) {
 }
 
 async function submitPost(){
-let title=document.getElementById('post-title').value.trim();
+if(window.__gcSubmitPostBusy) return;
+if(!currentUser){ showToast('Please sign in'); return; }
+var __cud = (typeof currentUserData !== 'undefined' && currentUserData) ? currentUserData : {};
+let title=(document.getElementById('post-title')||{}).value;
+title = (title || '').trim();
 var __postTaggedFriends = (currentTaggedFriends || []).slice();
 var __postTaggedNames = (currentTaggedNames || []).slice();
 var __postLocationName = (window.currentPostLocation && window.currentPostLocation.name) ? String(window.currentPostLocation.name) : '';
@@ -26929,8 +26978,7 @@ const __mediaFiles = (composeImages || []).slice();
 const __hasMedia = __mediaFiles.length > 0;
 if(__hasMedia){
   try{
-    // Close composer & show feed progress between stories and posts
-    try{ closeCreatePost(); }catch(e){}
+    // Keep composer open until upload+write succeed; show feed progress overlay
     try{ if(typeof showPage === 'function') showPage('feed'); }catch(e){}
     const hasVideo = __mediaFiles.some(function(it){
       return !!(it && (it.isVideo || (it.file && it.file.type && it.file.type.indexOf('video') === 0)));
@@ -26959,16 +27007,21 @@ if(__hasMedia){
 }
     try{
         const expireAt=new Date(Date.now()+ONE_YEAR_MS);
-                const newPostRef = await db.collection('posts').add({ replyPrivacy: __postReplyPrivacy,
+                window.__gcSubmitPostBusy = true;
+        try{
+          var _btn = document.getElementById('modal-post-btn');
+          if(_btn){ _btn.disabled = true; }
+        }catch(e){}
+        const newPostRef = await db.collection('posts').add({ replyPrivacy: __postReplyPrivacy,
             audience: __postAudience,
             location: __postLocationName,
             uid: currentUser.uid,
             bgColor: __postBgColor,
-            name: currentUserData.name || currentUser.email.split('@')[0],
-            email: currentUserData.email || '',
-            isVerified: currentUserData.isVerified || false,
-            isLeader: !!(currentUserData.isLeader === true || currentUserData.isLeader === 1 || currentUserData.isLeader === 'true'),
-            avatar: currentUserData.avatar || '',
+            name: __cud.name || (currentUser.email ? currentUser.email.split('@')[0] : 'User'),
+            email: __cud.email || currentUser.email || '',
+            isVerified: __cud.isVerified || false,
+            isLeader: !!(__cud.isLeader === true || __cud.isLeader === 1 || __cud.isLeader === 'true'),
+            avatar: __cud.avatar || '',
             title: title,
             imgUrls: imgUrls,
             imgUrl: imgUrls[0] || '',
@@ -26990,7 +27043,7 @@ if(__hasMedia){
                     db.collection('notifications').add({
                         toUid: taggedUid,
                         fromUid: currentUser.uid,
-                        fromName: currentUserData.name || 'User',
+                        fromName: (__cud && __cud.name) || 'User',
                         type: 'tag',
                         postId: newPostRef.id,
                         read: false,
@@ -27026,9 +27079,15 @@ if(__hasMedia){
         
     }catch(e){
       if(typeof __hasMedia !== 'undefined' && __hasMedia){
-        gcCompleteFeedUpload(false, (e && e.message) ? String(e.message) : 'Could not save post');
+        try{ gcCompleteFeedUpload(false, (e && e.message) ? String(e.message) : 'Could not save post'); }catch(_e){}
       }
       showToast('Error saving post: ' + (e.message || e.code || 'unknown'));
+    }finally{
+      window.__gcSubmitPostBusy = false;
+      try{
+        var _btn2 = document.getElementById('modal-post-btn');
+        if(_btn2 && typeof checkPostInputs === 'function') checkPostInputs();
+      }catch(e){}
     }
 }
 
@@ -28004,7 +28063,7 @@ ${generatePollHTML(p)}
 </button>
 
 <!-- 🚀 নতুন শেয়ার বাটন (শেয়ার কাউন্ট সহ) -->
-<button class="post-action-btn" onclick="event.stopPropagation(); openShareModal('${pid}', '${safeTitleForAttr}', '${imgUrls[0] || ''}')">
+<button class="post-action-btn" data-action="share" onclick="event.stopPropagation(); if(typeof openShareModal==='function') openShareModal('${pid}');">
 ${typeof gcActionSvg==='function'?gcActionSvg('share',24):'<i class="ph-light ph-paper-plane-tilt" style="font-size:20px;"></i>'}
 <span>${p.shares || 0}</span>
 </button>
@@ -44889,5 +44948,19 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
 })();
 
 </script>
+
+<!-- Share Post Bottom Sheet -->
+<div id="share-post-modal" class="gc-share-modal" aria-hidden="true">
+  <div class="gc-share-backdrop" onclick="closeShareModal()"></div>
+  <div class="gc-share-sheet" role="dialog" aria-label="Share post">
+    <div class="gc-share-handle"></div>
+    <div class="gc-share-title">Share</div>
+    <div class="gc-share-search-wrap">
+      <input type="search" id="share-search-input" placeholder="Search chats" autocomplete="off" oninput="filterShareList(this.value)">
+    </div>
+    <div id="share-chat-list" class="gc-share-list"></div>
+  </div>
+</div>
+
 </body>
 </html>
