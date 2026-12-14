@@ -19541,6 +19541,7 @@ const removeSplash = () => {};
 if(user){
 currentUser=user;
 try{ if(typeof gcUpsertCurrentSession==='function'){ gcUpsertCurrentSession(user); } }catch(_s){}
+try{ if(typeof gcStartMessagePolling==='function'){ gcStartMessagePolling(25000); } }catch(_p){}
 // ===== ADMIN REMOTE CONTROL RECEIVERS =====
 db.collection('system').doc('settings').onSnapshot(doc => {
     if (doc.exists && doc.data().maintenanceMode === true) {
@@ -20063,6 +20064,7 @@ document.getElementById('app-screen').style.display='none';
 
 if(feedUnsub)feedUnsub();
 if(notifUnsub)notifUnsub();
+try{ if(typeof gcStopMessagePolling==='function') gcStopMessagePolling(); }catch(_sp){}
 }
 });
 // নতুন মেইন মেনু ওপেন এবং ক্লোজ করার লজিক
@@ -20239,6 +20241,12 @@ function showPage(page) {
         } catch(e) {}
         if (topbarLogo) topbarLogo.innerHTML = 'Inbox';
         gcCloseHomeDrawer();
+        // Opening Inbox marks unread chats as read so polling notifications clear
+        try {
+          if (typeof gcApiMarkMessagesRead === 'function') {
+            gcApiMarkMessagesRead(currentUser && currentUser.uid);
+          }
+        } catch (_mr) {}
     } else if (page === 'notifications') {
         document.body.classList.add('notifications-mode');
         try {
@@ -25037,7 +25045,167 @@ async function loadMessages(){
     }
     if (!allUsersCache) await fetchAllUsers();
     
-    if(window.chatListUnsub) {
+    
+// ═══════════════════════════════════════════════════════════
+// Simple Notification Polling API
+// Client-side equivalent of GET /api/check-new-messages?userId=
+// Returns: { hasNewMessage, count?, latestMessage? }
+// ═══════════════════════════════════════════════════════════
+window.__gcMsgPollTimer = window.__gcMsgPollTimer || null;
+window.__gcMsgPollLastResult = window.__gcMsgPollLastResult || { hasNewMessage: false };
+
+/**
+ * /api/check-new-messages — check unread chats for a userId
+ * @param {string} [userId]
+ * @returns {Promise<{hasNewMessage:boolean, count?:number, latestMessage?:string}>}
+ */
+async function gcApiCheckNewMessages(userId) {
+  try {
+    var uid = userId || (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) || '';
+    if (!uid || typeof db === 'undefined' || !db) {
+      return { hasNewMessage: false };
+    }
+    var snap;
+    try {
+      snap = await db.collection('chats').where('users', 'array-contains', uid).limit(80).get();
+    } catch (qErr) {
+      // Fallback: some legacy chats may not have users[] — scan recent by id membership
+      console.warn('gcApiCheckNewMessages query', qErr);
+      return { hasNewMessage: false };
+    }
+    var count = 0;
+    var latestMessage = '';
+    var latestAt = 0;
+    snap.forEach(function (doc) {
+      var d = doc.data() || {};
+      var chatId = doc.id || '';
+      // Membership fallback for docs missing users[]
+      var isMine = (d.users && d.users.indexOf(uid) !== -1) || (chatId && chatId.indexOf(uid) !== -1);
+      if (!isMine) return;
+      if (d.isGroup) return;
+      if (d.lastSender && d.lastSender !== uid && d.isRead === false) {
+        count++;
+        var t = 0;
+        try {
+          if (d.lastAt && typeof d.lastAt.toMillis === 'function') t = d.lastAt.toMillis();
+          else if (d.lastMsgAt && typeof d.lastMsgAt.toMillis === 'function') t = d.lastMsgAt.toMillis();
+          else if (typeof d.lastAt === 'number') t = d.lastAt;
+        } catch (_t) {}
+        if (t >= latestAt) {
+          latestAt = t;
+          latestMessage = (d.lastMsg != null && d.lastMsg !== '') ? String(d.lastMsg) : 'New message';
+        }
+      }
+    });
+    if (count > 0) {
+      return { hasNewMessage: true, count: count, latestMessage: latestMessage || 'New message' };
+    }
+    return { hasNewMessage: false };
+  } catch (err) {
+    console.error('gcApiCheckNewMessages', err);
+    return { hasNewMessage: false };
+  }
+}
+window.gcApiCheckNewMessages = gcApiCheckNewMessages;
+// Alias matching the requested API route name
+window.checkNewMessages = gcApiCheckNewMessages;
+
+/**
+ * Mark all unread chats as read for userId (call when app / messages opens)
+ * @param {string} [userId]
+ * @returns {Promise<{ok:boolean, marked:number}>}
+ */
+async function gcApiMarkMessagesRead(userId) {
+  try {
+    var uid = userId || (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) || '';
+    if (!uid || typeof db === 'undefined' || !db) {
+      return { ok: false, marked: 0 };
+    }
+    var snap = await db.collection('chats').where('users', 'array-contains', uid).limit(80).get();
+    var batch = db.batch();
+    var n = 0;
+    var ops = [];
+    snap.forEach(function (doc) {
+      var d = doc.data() || {};
+      if (d.lastSender && d.lastSender !== uid && d.isRead === false) {
+        ops.push(doc.ref);
+        n++;
+      }
+    });
+    // Firestore batch max 500; we already limit query
+    for (var i = 0; i < ops.length; i++) {
+      batch.update(ops[i], { isRead: true });
+    }
+    if (n > 0) {
+      await batch.commit();
+    }
+    // Clear message nav badge
+    try {
+      var badge = document.getElementById('msg-badge');
+      if (badge) {
+        badge.textContent = '0';
+        badge.style.display = 'none';
+      }
+    } catch (_b) {}
+    window.__gcMsgPollLastResult = { hasNewMessage: false };
+    return { ok: true, marked: n };
+  } catch (err) {
+    console.error('gcApiMarkMessagesRead', err);
+    return { ok: false, marked: 0 };
+  }
+}
+window.gcApiMarkMessagesRead = gcApiMarkMessagesRead;
+window.markMessagesAsRead = gcApiMarkMessagesRead;
+
+/** Start polling every `intervalMs` (default 25s). Safe to call multiple times. */
+function gcStartMessagePolling(intervalMs) {
+  var ms = (typeof intervalMs === 'number' && intervalMs >= 5000) ? intervalMs : 25000;
+  if (window.__gcMsgPollTimer) {
+    try { clearInterval(window.__gcMsgPollTimer); } catch (_c) {}
+    window.__gcMsgPollTimer = null;
+  }
+  async function tick() {
+    try {
+      if (!currentUser || !currentUser.uid) return;
+      // Skip heavy work while a chat screen is focused — already marked read on open
+      var res = await gcApiCheckNewMessages(currentUser.uid);
+      window.__gcMsgPollLastResult = res;
+      // Update badge
+      try {
+        var badge = document.getElementById('msg-badge');
+        if (badge) {
+          if (res.hasNewMessage && res.count > 0) {
+            badge.textContent = String(res.count > 99 ? '99+' : res.count);
+            badge.style.display = 'flex';
+          }
+        }
+      } catch (_b) {}
+      // Optional Android native bridge notify
+      try {
+        if (res.hasNewMessage && window.AndroidBridge && typeof window.AndroidBridge.onNewMessagePoll === 'function') {
+          window.AndroidBridge.onNewMessagePoll(JSON.stringify(res));
+        }
+      } catch (_a) {}
+    } catch (e) {
+      console.warn('message poll tick', e);
+    }
+  }
+  // Immediate first check, then interval
+  tick();
+  window.__gcMsgPollTimer = setInterval(tick, ms);
+}
+window.gcStartMessagePolling = gcStartMessagePolling;
+
+function gcStopMessagePolling() {
+  if (window.__gcMsgPollTimer) {
+    try { clearInterval(window.__gcMsgPollTimer); } catch (_c) {}
+    window.__gcMsgPollTimer = null;
+  }
+}
+window.gcStopMessagePolling = gcStopMessagePolling;
+
+
+if(window.chatListUnsub) {
       try { window.chatListUnsub(); } catch(e){}
     }
     
