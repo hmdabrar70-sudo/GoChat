@@ -2131,7 +2131,8 @@ body:not(.light-mode) .post-card {
 ========================================= */
 
 
-/* ═══ Hold-to-react picker (custom SVG, not system emoji) ═══ */
+/* ═══ LEGACY: Inactive post-reaction picker styles.
+   Post engagement now supports direct Like/Unlike only. ═══ */
 .gc-react-popup{
   position:fixed;
   z-index:100900;
@@ -2261,7 +2262,8 @@ body:not(.light-mode) .gc-react-popup{
 .gc-react-summary{ display:none !important; }
 
 
-/* ═══ FEATURE: reaction breakdown sheet (counts only, no user list) ═══ */
+/* ═══ LEGACY: Like-count breakdown sheet styles.
+   Single Like category only; no multi-reaction breakdown. ═══ */
 .gc-react-sheet-mask{
   display:none;
   position:fixed;
@@ -2341,7 +2343,7 @@ body:not(.light-mode) .gc-react-popup{
 }
 
 
-/* Filter popup (like Facebook All reactions) */
+/* Like-count sheet filter styles: only the Like category is supported. */
 .gc-react-filter-pop{
   position:absolute;
   top:52px; left:16px;
@@ -2371,7 +2373,7 @@ body:not(.light-mode) .gc-react-popup{
 }
 .gc-react-sheet-head{ position:relative; }
 
-/* Hold-to-react: lock scroll/select on the like control so first-hold always works */
+/* Like-button touch handling: prevent text selection and browser callout during taps */
 .post-action-btn[data-action="like"],
 .gc-short-act[data-s-act="like"],
 [data-gc-like-btn]{
@@ -8010,7 +8012,7 @@ body.gc-shorts-open .gc-shorts-head{
   text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 .gc-short-act.liked i{ color:#185DF1; }
-/* Shorts like/reaction state — keep the selected state unmistakably visible */
+/* Shorts Like state — keep the active Like button unmistakably visible */
 .gc-short-act[data-s-act="like"].liked .gc-act-ico{
   color:#185DF1 !important;
   filter:none;
@@ -11422,7 +11424,7 @@ span[data-raw-count].like-count {
   text-align: left;
   box-sizing: border-box;
 }
-/* Reaction breakdown counts — hidden when post has hideLikeCommentCount */
+/* Like-count breakdown values — hidden when post has hideLikeCommentCount. */
 .gc-react-sheet-mask[data-hide-counts="1"] .gc-rs-count,
 .gc-react-sheet-mask[data-hide-counts="1"] .gc-rf-num {
   display: none !important;
@@ -23941,7 +23943,7 @@ async function toggleLike(pid) {
 // ═══ Shorts engagement bridge · same Like/Unlike behavior as Home Feed ═══
 // Shorts uses the exact same Firestore post engagement model as the Home Feed.
 // This explicit bridge keeps the Shorts action button independent from any
-// stale inline handler while preserving the shared reaction/count system.
+// Prevents duplicate Like handlers while preserving the shared Like/count state.
 async function gcShortToggleLike(pid){
   if(!pid || !currentUser) return;
   try{
@@ -30180,7 +30182,7 @@ const vBadge=(typeof gcResolveUserBadges==='function')
 const isLiked=p.likedBy&&p.likedBy.includes(currentUser?.uid);
 const myReactType=(p.reactions&&currentUser&&p.reactions[currentUser.uid])||null;
 const isReposted=!!(currentUser && window.__gcMyReposts && window.__gcMyReposts.has(pid));
-// SVG only for non-default reactions (haha/wow/sad/angry/dislike). Plain "like" keeps filled thumb.
+// Post cards support Like only; render the standard Like icon without alternate reaction icons.
 const likeIconHtml=(myReactType && myReactType !== 'like' && typeof gcReactSvg==='function' && gcReactSvg(myReactType,true))
   ? gcReactSvg(myReactType,true)
   : (typeof gcActionSvg==='function' ? gcActionSvg((isLiked || myReactType==='like') ? 'likeFilled' : 'like', 24) : `<i class="${isLiked || myReactType ? 'ph-fill' : 'ph-light'} ph-thumbs-up" style="font-size:26px;"></i>`);
@@ -30268,7 +30270,7 @@ postDropdownHtml += `<div class="chat-dropdown-item danger" onclick="event.stopP
 }
 postDropdownHtml += `</div></div>`;
 
-// Top reaction icons for summary (Facebook-style, our SVG designs)
+// Post engagement summary: display the Views counter in the former reaction-summary position.
 /* Views counter (replaces removed reaction-summary slot on the right of action row) */
 let _viewN = 0;
 try{
@@ -46140,9 +46142,10 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
 
 
 // ═══════════════════════════════════════════════════════
-// 🚀 নতুন রিয়েকশন সিস্টেম লাইক এর সাথে। · custom SVG reactions (v2 · stable counts)
-// Tap like → toggles Like (single reaction system)
-// One UI sync path for feed / single / shorts
+// 🚀 POST LIKE-ONLY ENGAGEMENT SYSTEM
+// Supports Like/Unlike with synchronized counts across Feed,
+// Single Post and Shorts.
+// No alternate post-reaction types or multi-reaction picker.
 // ═══════════════════════════════════════════════════════
 (function(){
   if(window.__gcHoldReactV2) return;
@@ -46434,7 +46437,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   }
 
   function openPickerFromBtn(btn, e){
-    /* Like-only system — click/hold toggles Like */
+    /* Like-only interaction: clicking the button toggles Like/Unlike. */
     if(!btn) return false;
     if(typeof currentUser === 'undefined' || !currentUser){
       try{ if(typeof showToast==='function') showToast('Please login first'); }catch(err){}
@@ -46457,7 +46460,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
     return true;
   }
 
-  // Capture-phase click: open picker, block legacy toggleLike
+  // Capture-phase click: handle the Like action once and prevent duplicate legacy handlers.
   document.addEventListener('click', function(e){
     var btn = findLikeBtn(e.target);
     if(btn){
@@ -46499,7 +46502,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
       var prev = reactions[uid] || null;
       var wasInLiked = likedBy.indexOf(uid) !== -1;
 
-      // Same reaction again → remove engagement
+      // Tapping Like again removes the user's existing Like.
       if(prev === type){
         delete reactions[uid];
         if(wasInLiked){
@@ -46519,7 +46522,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
         return;
       }
 
-      // Switch or new reaction — count only bumps if newly engaging
+      // New Like: increment the count only when the user is not already in likedBy.
       reactions[uid] = type;
       var countChanged = false;
       if(!wasInLiked){
@@ -46558,7 +46561,7 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
     try{
       if(!currentUser || !p || !p.reactions) return null;
       var t = p.reactions[currentUser.uid];
-      // Only non-default reactions get the colored SVG; plain like stays as filled thumb
+      // Legacy compatibility: alternate post-reaction icons are no longer supported.
       if(t && t !== 'like' && GC_REACT_SVG[t]) return GC_REACT_SVG[t];
     }catch(e){}
     return null;
@@ -46567,8 +46570,9 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
 
 
 // ═══════════════════════════════════════════════════════
-// 🚀 FEATURE · reaction-breakdown-sheet (counts only, no user IDs)
-// Facebook-style summary → filterable reaction totals
+// 🚀 LEGACY · POST LIKE-COUNT BREAKDOWN
+// Aggregated Like count only; no alternate reaction categories
+// or individual user lists.
 // ═══════════════════════════════════════════════════════
 (function(){
   if(window.__gcReactBreakdownV1) return;
