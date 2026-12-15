@@ -24617,6 +24617,11 @@ async function gcLoadOlderChatMessages(){
       });
       st.docs = toPrepend.concat(st.docs);
       if(snap.size < GC_CHAT_MSG_PAGE) st.hasMore = false;
+      try{
+        if(typeof gcMaybeSaveChatMsgMedia === 'function'){
+          toPrepend.forEach(function(d){ gcMaybeSaveChatMsgMedia(d); });
+        }
+      }catch(_me){}
       gcRenderChatMessagesList({ preserveScroll: true });
     }
   }catch(e){
@@ -24675,6 +24680,12 @@ function gcStartChatMessagesListener(chatId){
       var st = window.__gcChatMsgState;
       if(!st || st.chatId !== chatId || currentChatId !== chatId) return;
       gcMergeChatLiveDocs(snap.docs);
+      // My Downloads · save received chat media only (deduped by message id)
+      try{
+        if(typeof gcMaybeSaveChatMsgMedia === 'function'){
+          (snap.docs || []).forEach(function(d){ gcMaybeSaveChatMsgMedia(d); });
+        }
+      }catch(_me){}
       var forceBottom = !st.initialDone;
       gcRenderChatMessagesList({ scrollBottom: forceBottom, forceBottom: forceBottom });
       st.initialDone = true;
@@ -26070,6 +26081,12 @@ if(currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcAssertCanM
     else { payload.images=urls; payload.imageUrl=urls[0]; }
     if(replySnap){ payload.replyTo=replySnap.replyTo; payload.replySender=replySnap.replySender; payload.replyText=replySnap.replyText; }
     await db.collection('chats').doc(currentChatId).collection('messages').add(payload);
+    // My Downloads · chat photo only (sender device)
+    try{
+      if(typeof gcSaveChatMediaToAndroid === 'function'){
+        urls.forEach(function(u){ gcSaveChatMediaToAndroid(u, 'photo'); });
+      }
+    }catch(_se){}
     var lastText=urls.length>1?(' '+urls.length+' Photos'):' Photo';
     if(currentChatOtherUid==='group') lastText=((currentUserData&&currentUserData.name)||'User')+(urls.length>1?(' sent '+urls.length+' photos'):' sent a photo');
     await db.collection('chats').doc(currentChatId).set({lastMsg:lastText,lastAt:firebase.firestore.FieldValue.serverTimestamp(),lastSender:currentUser.uid,isRead:false},{merge:true});
@@ -26154,6 +26171,8 @@ if(currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcAssertCanM
         payload.replyText=replySnap.replyText;
       }
       await db.collection('chats').doc(currentChatId).collection('messages').add(payload);
+      // My Downloads · chat video only (sender device)
+      try{ if(typeof gcSaveChatMediaToAndroid === 'function') gcSaveChatMediaToAndroid(url, 'video'); }catch(_se){}
       try{
         await db.collection('chats').doc(currentChatId).set({
           lastMsg: 'Video',
@@ -34037,6 +34056,59 @@ function openMyDownloads(){
   }
 }
 window.openMyDownloads = openMyDownloads;
+
+/* ═══ Chat-only media → Android My Downloads ═══
+   Called only from private/group chat send + receive paths.
+   Never from feed, profile, stories, comments, or public media.
+   Bridge: window.AndroidBridge.saveChatMedia(mediaUrl, mediaType)
+   mediaType: 'photo' | 'video'. Silent no-op when bridge missing. */
+window.__gcChatMediaSavedIds = window.__gcChatMediaSavedIds || {};
+function gcSaveChatMediaToAndroid(mediaUrl, mediaType){
+  try{
+    if(!mediaUrl || typeof mediaUrl !== 'string') return;
+    var u = mediaUrl.trim();
+    if(!u) return;
+    if(u.indexOf('res.cloudinary.com') === -1 && u.indexOf('cloudinary.com') === -1) return;
+    var t = (mediaType === 'video') ? 'video' : 'photo';
+    if(window.AndroidBridge && typeof window.AndroidBridge.saveChatMedia === 'function'){
+      window.AndroidBridge.saveChatMedia(u, t);
+    }
+  }catch(e){ /* browser / missing bridge — silent */ }
+}
+window.gcSaveChatMediaToAndroid = gcSaveChatMediaToAndroid;
+
+function gcMaybeSaveChatMsgMedia(docSnapOrData, maybeId){
+  try{
+    var id = null;
+    var m = null;
+    if(docSnapOrData && typeof docSnapOrData.data === 'function'){
+      id = docSnapOrData.id;
+      m = docSnapOrData.data() || {};
+    } else if(docSnapOrData && typeof docSnapOrData === 'object'){
+      m = docSnapOrData;
+      id = maybeId || m.id || null;
+    }
+    if(!m) return;
+    if(m.isSystem || m.type === 'group_event') return;
+    var key = id ? String(id) : '';
+    if(key && window.__gcChatMediaSavedIds[key]) return;
+    var items = [];
+    if(m.videoUrl) items.push({ u: m.videoUrl, t: 'video' });
+    if(m.imageUrl) items.push({ u: m.imageUrl, t: 'photo' });
+    if(Array.isArray(m.images)){
+      m.images.forEach(function(u){ if(u) items.push({ u: u, t: 'photo' }); });
+    }
+    if(!items.length) return;
+    if(key) window.__gcChatMediaSavedIds[key] = true;
+    var seenU = {};
+    items.forEach(function(it){
+      if(!it.u || seenU[it.u]) return;
+      seenU[it.u] = true;
+      gcSaveChatMediaToAndroid(it.u, it.t);
+    });
+  }catch(e){}
+}
+window.gcMaybeSaveChatMsgMedia = gcMaybeSaveChatMsgMedia;
 
 async function toggleMessageSound() {
     if (!currentUser) return;
