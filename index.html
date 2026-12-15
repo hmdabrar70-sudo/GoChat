@@ -41944,57 +41944,116 @@ async function gcShortsCommentToggleReplies(pid, idx){
  * Ensures the targeted Shorts video is liked (does not unlike).
  * Existing like-button toggle behavior is unchanged.
  */
-(function gcInstallShortsDoubleTapLike(){
-  if(window.__gcShortsDblLikeInstalled) return;
-  window.__gcShortsDblLikeInstalled = true;
+/*
+ * Shorts Tap Coordinator · Single = Play/Pause · Double = Like
+ *
+ * বাংলা:
+ * শুধুমাত্র Shorts Page (#gc-shorts-feed) এর জন্য কেন্দ্রীয় Tap Coordinator।
+ * Single Tap (৩৫০ms অপেক্ষা) → Play/Pause টগল।
+ * Double Tap (২৮০ms উইন্ডো) → শুধু Like (Unlike নয়); Playback অপরিবর্তিত।
+ * Interactive control-এ Tap হলে কিছুই হবে না।
+ *
+ * English:
+ * Centralized tap coordinator exclusive to the Shorts feed.
+ * Single tap waits 350ms then toggles play/pause.
+ * Double tap within 280ms ensures like only; never changes playback.
+ * Taps on interactive controls are ignored.
+ */
+(function gcInstallShortsTapCoordinator(){
+  if(window.__gcShortsTapCoordinatorInstalled) return;
+  window.__gcShortsTapCoordinatorInstalled = true;
 
-  var TAP_GAP_MS = 280;
-  var lastTap = { t: 0, x: 0, y: 0, item: null };
+  var SINGLE_TAP_MS = 350;
+  var DOUBLE_TAP_MS = 280;
+  var state = {
+    lastT: 0,
+    lastX: 0,
+    lastY: 0,
+    lastItem: null,
+    singleTimer: null
+  };
+
+  var LIKE_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="88" height="88" aria-hidden="true">' +
+    '<path d="M7.493 18.5c-.425 0-.82-.236-.975-.632A7.48 7.48 0 0 1 6 15.125c0-1.75.599-3.358 1.602-4.634.151-.192.373-.309.6-.397.473-.183.89-.514 1.212-.924a9.042 9.042 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75A.75.75 0 0 1 15 2a2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23h-.777ZM2.331 10.727a11.969 11.969 0 0 0-.831 4.398 12 12 0 0 0 .52 3.507C2.28 19.482 3.105 20 3.994 20H4.9c.445 0 .72-.498.523-.898a8.963 8.963 0 0 1-.924-3.977c0-1.708.476-3.305 1.302-4.666.245-.403-.028-.959-.5-.959H4.25c-.832 0-1.612.453-1.918 1.227Z"/>' +
+    '</svg>';
+
+  function clearSingleTimer(){
+    if(state.singleTimer){
+      clearTimeout(state.singleTimer);
+      state.singleTimer = null;
+    }
+  }
 
   function isInteractiveTarget(el){
     if(!el || !el.closest) return true;
     return !!el.closest(
-      'button, a, input, textarea, select, .gc-short-act, .gc-short-actions, ' +
-      '.gc-short-comments-screen, .gc-short-comments-panel, .gc-vp-btn, ' +
-      '.gc-vp-track, .gc-vp-mute-float, [onclick], [role="button"]'
+      'button, a, input, textarea, select, label, ' +
+      '.gc-short-act, .gc-short-actions, .gc-short-av-btn, .gc-short-follow-btn, ' +
+      '.gc-short-see-more, .gc-short-caption-wrap, .gc-short-meta, .gc-short-user-row, ' +
+      '.gc-short-comments-screen, .gc-short-comments-panel, ' +
+      '.gc-vp-btn, .gc-vp-track, .gc-vp-mute-float, .gc-vp-bar, ' +
+      '[onclick], [role="button"]'
     );
   }
 
-  function showHeartAt(item, clientX, clientY){
+  function showLikeAnim(item, clientX, clientY){
     try{
       var rect = item.getBoundingClientRect();
-      var heart = document.createElement('div');
-      heart.className = 'gc-short-dbl-heart';
-      heart.setAttribute('aria-hidden', 'true');
-      heart.innerHTML = '<svg viewBox="0 0 24 24" width="88" height="88" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-      var x = (clientX || (rect.left + rect.width/2)) - rect.left;
-      var y = (clientY || (rect.top + rect.height/2)) - rect.top;
-      heart.style.cssText = 'position:absolute;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%) scale(.35);opacity:0;pointer-events:none;z-index:30;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35));';
-      if(getComputedStyle(item).position === 'static') item.style.position = 'relative';
-      item.appendChild(heart);
+      var el = document.createElement('div');
+      el.className = 'gc-short-dbl-like';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = LIKE_SVG;
+      var x = (typeof clientX === 'number' ? clientX : (rect.left + rect.width / 2)) - rect.left;
+      var y = (typeof clientY === 'number' ? clientY : (rect.top + rect.height / 2)) - rect.top;
+      el.style.cssText =
+        'position:absolute;left:' + x + 'px;top:' + y + 'px;' +
+        'transform:translate(-50%,-50%) scale(.3);opacity:0;' +
+        'pointer-events:none;z-index:40;color:#185DF1;' +
+        'filter:drop-shadow(0 8px 18px rgba(24,93,241,.35));';
+      var cs = window.getComputedStyle(item);
+      if(cs.position === 'static') item.style.position = 'relative';
+      item.appendChild(el);
       requestAnimationFrame(function(){
-        heart.style.transition = 'transform .45s cubic-bezier(.18,1.2,.4,1), opacity .45s ease';
-        heart.style.transform = 'translate(-50%,-50%) scale(1)';
-        heart.style.opacity = '0.95';
+        el.style.transition = 'transform .42s cubic-bezier(.18,1.25,.4,1), opacity .42s ease';
+        el.style.transform = 'translate(-50%,-50%) scale(1)';
+        el.style.opacity = '1';
       });
       setTimeout(function(){
-        heart.style.opacity = '0';
-        heart.style.transform = 'translate(-50%,-60%) scale(1.15)';
+        el.style.opacity = '0';
+        el.style.transform = 'translate(-50%,-58%) scale(1.12)';
       }, 420);
-      setTimeout(function(){ try{ heart.remove(); }catch(e){} }, 900);
+      setTimeout(function(){ try{ el.remove(); }catch(e){} }, 900);
     }catch(e){}
   }
 
   function ensureLike(pid){
-    if(!pid || !currentUser) return;
-    var btn = document.querySelector('.gc-short-item[data-post-id="'+pid+'"] .gc-short-act[data-s-act="like"]');
-    if(btn && btn.classList.contains('liked')) return; // already liked — keep liked
+    if(!pid || typeof currentUser === 'undefined' || !currentUser) return;
+    var btn = document.querySelector(
+      '.gc-short-item[data-post-id="' + pid + '"] .gc-short-act[data-s-act="like"]'
+    );
+    if(btn && btn.classList.contains('liked')) return;
     if(typeof toggleLike === 'function'){
-      try{ toggleLike(pid); }catch(e){ console.error('shorts dbl-like', e); }
+      try{ toggleLike(pid); }catch(e){ console.error('shorts ensureLike', e); }
     }
   }
 
-  function onPointerUp(e){
+  function toggleItemPlayback(item){
+    try{
+      var v = item.querySelector('video');
+      if(!v) return;
+      if(v.paused){
+        v.gcUserPaused = false;
+        var p = v.play();
+        if(p && p.catch) p.catch(function(){});
+      } else {
+        v.gcUserPaused = true;
+        v.pause();
+      }
+    }catch(e){}
+  }
+
+  function onSurfaceTap(e){
     try{
       if(!document.body.classList.contains('gc-shorts-open')) return;
       var feed = document.getElementById('gc-shorts-feed');
@@ -42002,34 +42061,77 @@ async function gcShortsCommentToggleReplies(pid, idx){
       if(isInteractiveTarget(e.target)) return;
       var item = e.target.closest && e.target.closest('.gc-short-item');
       if(!item || !feed.contains(item)) return;
-      // comments panel open — ignore
-      var cs = document.querySelector('.gc-short-comments-screen.open');
-      if(cs) return;
+      if(document.querySelector('.gc-short-comments-screen.open')) return;
 
       var now = Date.now();
-      var x = e.clientX || 0, y = e.clientY || 0;
-      var isDbl = (now - lastTap.t) < TAP_GAP_MS
-        && lastTap.item === item
-        && Math.abs(x - lastTap.x) < 40
-        && Math.abs(y - lastTap.y) < 40;
+      var x = e.clientX || 0;
+      var y = e.clientY || 0;
+      var isDouble =
+        state.lastItem === item &&
+        (now - state.lastT) > 0 &&
+        (now - state.lastT) <= DOUBLE_TAP_MS &&
+        Math.abs(x - state.lastX) < 48 &&
+        Math.abs(y - state.lastY) < 48;
 
-      if(isDbl){
-        lastTap.t = 0;
-        lastTap.item = null;
+      if(isDouble){
+        /* Double tap: cancel pending play/pause, like only, keep playback */
+        clearSingleTimer();
+        state.lastT = 0;
+        state.lastItem = null;
         var pid = item.getAttribute('data-post-id');
         if(pid){
           ensureLike(pid);
-          showHeartAt(item, x, y);
+          showLikeAnim(item, x, y);
         }
-        try{ e.preventDefault(); e.stopPropagation(); }catch(err){}
-      } else {
-        lastTap = { t: now, x: x, y: y, item: item };
+        try{
+          e.preventDefault();
+          e.stopPropagation();
+          if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }catch(err){}
+        return;
       }
+
+      /* First tap of a potential double / single */
+      state.lastT = now;
+      state.lastX = x;
+      state.lastY = y;
+      state.lastItem = item;
+      clearSingleTimer();
+      state.singleTimer = setTimeout(function(){
+        state.singleTimer = null;
+        /* Only fire if this was still a single (no second tap reset lastItem) */
+        if(state.lastItem !== item) return;
+        if((Date.now() - state.lastT) < SINGLE_TAP_MS - 20) return;
+        state.lastItem = null;
+        toggleItemPlayback(item);
+      }, SINGLE_TAP_MS);
+
+      try{
+        e.preventDefault();
+        e.stopPropagation();
+        if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      }catch(err){}
     }catch(err){}
   }
 
-  // Pointer events only on document; gated to shorts open + feed contains target
-  document.addEventListener('pointerup', onPointerUp, true);
+  /* Capture-phase so Shorts owns the gesture before feed video click handlers */
+  document.addEventListener('pointerup', onSurfaceTap, true);
+  document.addEventListener('click', function(e){
+    try{
+      if(!document.body.classList.contains('gc-shorts-open')) return;
+      var feed = document.getElementById('gc-shorts-feed');
+      if(!feed || !feed.contains(e.target)) return;
+      if(isInteractiveTarget(e.target)) return;
+      /* Swallow residual click so attachVideoControls does not schedule play/pause */
+      try{
+        e.preventDefault();
+        e.stopPropagation();
+        if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      }catch(err){}
+    }catch(err){}
+  }, true);
+
+  window.gcCancelShortsSingleTap = clearSingleTimer;
 })();
 
 function gcOpenShortsComments(pid){
@@ -43576,6 +43678,12 @@ if(e.target !== v){
   try{ e.stopPropagation(); }catch(err){}
   return;
 }
+/* Shorts feed: play/pause + double-tap like owned by gcInstallShortsTapCoordinator */
+try{
+  if(wrap.closest && (wrap.closest('#gc-shorts-feed') || wrap.closest('.gc-short-item'))){
+    return;
+  }
+}catch(err){}
 if(Date.now() < (wrap.__gcSurfaceIgnoreUntil || 0)){
   try{ e.stopPropagation(); }catch(err){}
   return;
