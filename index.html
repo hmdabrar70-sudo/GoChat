@@ -19973,6 +19973,10 @@ try{ if(typeof gcLoadMyReposts==='function') await gcLoadMyReposts(); }catch(e){
 // 🚀 ভয়েস/ভিডিও কল — লগইন করা মাত্রই ইনকামিং কল লিসেনার চালু হবে
 try{ if(typeof gcListenForIncomingCalls === 'function') gcListenForIncomingCalls(); }catch(e){ console.warn('call listener init failed', e); }
 
+// FCM token sync (Android bridge / web)
+try{ if(typeof gcSyncFcmTokenFromBridge === 'function') gcSyncFcmTokenFromBridge(); }catch(e){}
+try{ if(typeof requestPushNotificationPermission === 'function') requestPushNotificationPermission(); }catch(e){}
+
 // 🔎 Legacy accounts get their own search index repaired on login only.
 await ensureCurrentUserSearchIndex(currentUserData);
 
@@ -25741,6 +25745,18 @@ try {
   inp.value = '';
   if (currentChatId) try { localStorage.removeItem('gochat_draft_' + currentChatId); } catch(_d) {}
   if (typeof gcUpdateChatSendState === 'function') gcUpdateChatSendState();
+  // FCM push to recipient (1:1 only) — never block send path
+  try {
+    if (currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcSendPushToUser === 'function') {
+      var __pushTitle = (currentUserData && currentUserData.name) || 'New Message';
+      var __pushBody = text;
+      gcSendPushToUser(currentChatOtherUid, __pushTitle, __pushBody, {
+        chatId: currentChatId || '',
+        senderId: currentUser.uid || '',
+        senderName: __pushTitle
+      });
+    }
+  } catch (_push) {}
 } catch (sendErr) {
   console.error('sendMsg failed', sendErr);
   showToast('Failed to send message');
@@ -26131,6 +26147,17 @@ if(currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcAssertCanM
     await db.collection('chats').doc(currentChatId).set({lastMsg:lastText,lastAt:firebase.firestore.FieldValue.serverTimestamp(),lastSender:currentUser.uid,isRead:false},{merge:true});
     gcFinishPendingChatImageJob(pendingJob);
     showToast(urls.length>1?(urls.length+' images sent!'):'Image sent!');
+    try {
+      if (currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcSendPushToUser === 'function') {
+        var __pt = (currentUserData && currentUserData.name) || 'New Message';
+        var __pb = urls.length > 1 ? ('📷 ' + urls.length + ' Photos') : '📷 Photo';
+        gcSendPushToUser(currentChatOtherUid, __pt, __pb, {
+          chatId: currentChatId || '',
+          senderId: (currentUser && currentUser.uid) || '',
+          senderName: __pt
+        });
+      }
+    } catch (_p) {}
   }catch(e){
     console.error(e);
     gcFinishPendingChatImageJob(pendingJob);
@@ -26218,6 +26245,16 @@ if(currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcAssertCanM
         }, {merge:true});
       }catch(e){}
       sent++;
+      try {
+        if (currentChatOtherUid && currentChatOtherUid !== 'group' && typeof gcSendPushToUser === 'function') {
+          var __vt = (currentUserData && currentUserData.name) || 'New Message';
+          gcSendPushToUser(currentChatOtherUid, __vt, '🎥 Video', {
+            chatId: currentChatId || '',
+            senderId: (currentUser && currentUser.uid) || '',
+            senderName: __vt
+          });
+        }
+      } catch (_vp) {}
     }
     if(pendingJob) gcFinishPendingChatImageJob(pendingJob);
     if(!sent) showToast('Failed to send video');
@@ -36987,46 +37024,163 @@ async function deleteSelectedNotifs() {
 
 // ==========================================
 // 🚀 PUSH NOTIFICATION (FCM) SETUP 🚀
+// Android WebView: window.AndroidBridge.getFcmToken()
+// Tokens stored on users/{uid}.fcmTokens (string array, de-duped)
+// Server push: POST /api/send-notification (firebase-admin)
 // ==========================================
 let messaging = null;
-
 try {
-    if (firebase.messaging.isSupported()) {
-        messaging = firebase.messaging();
-    }
+  if (firebase.messaging && typeof firebase.messaging.isSupported === 'function' && firebase.messaging.isSupported()) {
+    messaging = firebase.messaging();
+  }
 } catch (e) {
-    console.log("Firebase Messaging not supported in this environment:", e);
+  /* web messaging optional — Android bridge is primary */
 }
 
-// ইউজারের কাছ থেকে নোটিফিকেশনের পারমিশন নেওয়ার ফাংশন
-async function requestPushNotificationPermission() {
-    if (!messaging || !currentUser) return;
-    
-    try {
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-            console.log('Notification permission granted.');
-            
-            // ফায়ারবেস ক্লাউড মেসেজিং টোকেন জেনারেট করা
-            // (নোট: এর জন্য ফায়ারবেস কনসোলে Web Push Certificates (VAPID key) পেয়ার সেটআপ থাকতে হবে)
-            const token = await messaging.getToken({
-                vapidKey: 'YOUR_WEB_PUSH_VAPID_KEY_HERE' // চাইলে ফায়ারবেস কনসোল থেকে কি বসাতে পারেন
-            });
-            
-            if (token) {
-                // টোকেনটি ইউজারের ডাটাবেসে সেভ করে রাখা, যাতে সার্ভার থেকে নোটিফিকেশন পাঠানো যায়
-                await db.collection('users').doc(currentUser.uid).set({
-                    fcmToken: token
-                }, { merge: true });
-                console.log('FCM Token saved:', token);
-            }
-        } else {
-            console.log('Unable to get permission to notify.');
-        }
-    } catch (error) {
-        console.error('An error occurred while retrieving token. ', error);
+/**
+ * Read FCM token from native Android bridge (preferred) or web messaging.
+ * Returns string or '' — never throws to the UI.
+ */
+function gcGetNativeFcmToken() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getFcmToken === 'function') {
+      var t = window.AndroidBridge.getFcmToken();
+      if (t && typeof t === 'string' && t.trim()) return t.trim();
     }
+  } catch (e) {}
+  return '';
 }
+
+/**
+ * Save token into users/{uid}.fcmTokens array (no duplicates).
+ */
+async function gcSaveFcmTokenForCurrentUser(token) {
+  if (!currentUser || !token) return;
+  try {
+    var ref = db.collection('users').doc(currentUser.uid);
+    var snap = await ref.get();
+    var data = snap.exists ? (snap.data() || {}) : {};
+    var list = [];
+    if (Array.isArray(data.fcmTokens)) list = data.fcmTokens.slice();
+    else if (typeof data.fcmToken === 'string' && data.fcmToken) list = [data.fcmToken];
+    if (list.indexOf(token) !== -1) return;
+    list.push(token);
+    // keep a reasonable cap
+    if (list.length > 20) list = list.slice(-20);
+    await ref.set({ fcmTokens: list, fcmToken: token }, { merge: true });
+  } catch (e) {
+    console.warn('gcSaveFcmTokenForCurrentUser', e);
+  }
+}
+
+/**
+ * Collect token on login / focus. Silent if bridge missing.
+ */
+async function gcSyncFcmTokenFromBridge() {
+  if (!currentUser) return;
+  try {
+    var token = gcGetNativeFcmToken();
+    if (!token && messaging) {
+      try {
+        var perm = typeof Notification !== 'undefined' ? Notification.permission : 'default';
+        if (perm === 'granted') {
+          token = await messaging.getToken();
+        }
+      } catch (e) {}
+    }
+    if (token) await gcSaveFcmTokenForCurrentUser(token);
+  } catch (e) {}
+}
+
+async function requestPushNotificationPermission() {
+  if (!currentUser) return;
+  try {
+    // Always prefer Android bridge token when present
+    var native = gcGetNativeFcmToken();
+    if (native) {
+      await gcSaveFcmTokenForCurrentUser(native);
+      return;
+    }
+    if (!messaging) return;
+    if (typeof Notification === 'undefined') return;
+    var permission = await Notification.requestPermission();
+    if (permission !== 'granted') return;
+    var token = await messaging.getToken();
+    if (token) await gcSaveFcmTokenForCurrentUser(token);
+  } catch (error) {
+    console.warn('requestPushNotificationPermission', error);
+  }
+}
+
+/**
+ * Push notification to a recipient user via backend API.
+ * Failures never block chat sends.
+ */
+async function gcSendPushToUser(toUid, title, body, data) {
+  try {
+    if (!toUid || toUid === 'group') return;
+    if (currentUser && toUid === currentUser.uid) return;
+    var snap = await db.collection('users').doc(toUid).get();
+    if (!snap.exists) return;
+    var u = snap.data() || {};
+    var tokens = [];
+    if (Array.isArray(u.fcmTokens)) tokens = u.fcmTokens.filter(Boolean);
+    else if (typeof u.fcmToken === 'string' && u.fcmToken) tokens = [u.fcmToken];
+    tokens = Array.from(new Set(tokens.map(function(t){ return String(t).trim(); }).filter(Boolean)));
+    if (!tokens.length) return;
+    var payload = {
+      tokens: tokens,
+      title: title || 'GoChat',
+      body: body || '',
+      data: data || {}
+    };
+    // Relative URL works on Vercel same origin; Android WebView should load the deployed host
+    fetch('/api/send-notification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(json){
+        // Best-effort: prune invalid tokens from recipient doc
+        try {
+          if (json && Array.isArray(json.invalidTokens) && json.invalidTokens.length) {
+            var bad = json.invalidTokens;
+            db.collection('users').doc(toUid).get().then(function(s2){
+              if (!s2.exists) return;
+              var d2 = s2.data() || {};
+              var list2 = Array.isArray(d2.fcmTokens) ? d2.fcmTokens.slice() : [];
+              var next = list2.filter(function(t){ return bad.indexOf(t) === -1; });
+              if (next.length !== list2.length) {
+                db.collection('users').doc(toUid).set({ fcmTokens: next }, { merge: true }).catch(function(){});
+              }
+            }).catch(function(){});
+          }
+        } catch (e) {}
+      });
+    }).catch(function(){});
+  } catch (e) {
+    /* never block UI */
+  }
+}
+
+window.gcSyncFcmTokenFromBridge = gcSyncFcmTokenFromBridge;
+window.gcSendPushToUser = gcSendPushToUser;
+window.requestPushNotificationPermission = requestPushNotificationPermission;
+
+/* Re-check token when app becomes visible (token may rotate) */
+try {
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && currentUser) {
+      try { gcSyncFcmTokenFromBridge(); } catch (e) {}
+    }
+  });
+  window.addEventListener('focus', function(){
+    if (currentUser) {
+      try { gcSyncFcmTokenFromBridge(); } catch (e) {}
+    }
+  });
+} catch (e) {}
+
 
 
 // ==========================================
