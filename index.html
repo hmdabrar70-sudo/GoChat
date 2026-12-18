@@ -208,11 +208,18 @@ html,body{overscroll-behavior:none;}
 
 /* ═══ FEATURE: profile · other content tabs (Media / Gallery / Status) ═══ */
 .other-profile-content-tabs{
-  display:flex; width:100%;
+  display:flex;
+  width:100%;
+  justify-content:center;
+  align-items:stretch;
+  gap:0;
 }
 .other-profile-content-tabs .op-tab{
+  display:inline-flex;
   flex:1;
   min-width:0;
+  align-items:center;
+  justify-content:center;
   background:transparent;
   border:none;
   border-top:2px solid transparent;
@@ -223,6 +230,7 @@ html,body{overscroll-behavior:none;}
   color:var(--text-muted);
   cursor:pointer;
   font-family:inherit;
+  line-height:0;
   transition:color .2s, border-color .2s;
   white-space:nowrap;
   overflow:hidden;
@@ -234,14 +242,6 @@ html,body{overscroll-behavior:none;}
   border-top-color:var(--text);
 }
 .other-profile-content-tabs .op-tab:active{ opacity:.75; }
-/* Profile content tabs · icon-only */
-.other-profile-content-tabs .op-tab{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  padding:12px 4px;
-  line-height:0;
-}
 .other-profile-content-tabs .op-tab svg{
   width:22px;
   height:22px;
@@ -2284,11 +2284,12 @@ Edit Profile: মডার্ন কার্ড-ফর্ম লুক — ন�
 ========================================= */
 #edit-profile-screen,
 .gc-ep-section{background:var(--bg) !important;}
+/* Edit Profile field labels use the active theme's secondary text color. */
 #edit-profile-screen label,
 .gc-ep-section label{
 display:block;
 margin:20px 2px 8px;
-color:var(--accent) !important;
+color:var(--text-secondary) !important;
 font-size:12px !important;
 font-weight:800 !important;
 text-transform:uppercase !important;
@@ -3262,18 +3263,15 @@ body:not(.light-mode) .gc-cover-fade{
   background: linear-gradient(180deg, var(--surface-2) 0%, var(--bg) 100%);
 }
 
-/* Hide center G logo on own profile only — topbar stays solid/normal */
-body.profile-mode #app-screen > .topbar /* ═══════════════════════════════════════════════════════
-   🚀 facebook-style-cover-topbar · 2026-09-02 (v2 — no scrim)
-   কভার ফটো থাকলে টপবার একটা সলিড বার হিসেবে আলাদা না বসে,
-   কভারের উপরে সরাসরি ভেসে থাকবে — কোনো গ্রেডিয়েন্ট/শ্যাডো
-   ব্যাকগ্রাউন্ড থাকবে না, শুধু আইকনগুলো সাদা রঙে (নিজস্ব
-   drop-shadow সহ, পড়ার জন্য যথেষ্ট কনট্রাস্ট) ভেসে থাকবে।
-   কভার না থাকলে টপবার আগের মতোই সলিড/স্বাভাবিক থাকবে — কিছু
-   ভাঙবে না।
-   খুঁজতে: Ctrl+F → "facebook-style-cover-topbar"
-   ═══════════════════════════════════════════════════════ */
+/* Profile cover topbar positioning context.
+   Cover-specific overlay styling is handled by the :has() rules below. */
 #app-screen{ position: relative; }
+
+/* ═══════════════════════════════════════════════════════
+   Profile cover topbar · 2026-09-02
+   When a cover photo exists, the profile topbar overlays it.
+   Without a cover photo, the standard sticky topbar remains active.
+   ═══════════════════════════════════════════════════════ */
 
 body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar{
   position: absolute !important;
@@ -3291,7 +3289,6 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
   text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 1px 10px rgba(0,0,0,0.5);
 }
 
-#page-other-profile{ position: relative; }
 #page-other-profile:has(#other-profile-header.gc-has-cover) > .chat-topbar:first-child{
   position: absolute !important;
   top: 0 !important; left: 0 !important; right: 0 !important;
@@ -3338,18 +3335,16 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
 }
 /* Design-1: sheet always overlaps cover area (photo optional)
    Same spacing whether cover image is set or not — layout never jumps. */
-.profile-header .gc-profile-sheet,
-.profile-header.gc-has-cover .gc-profile-sheet,
-.profile-header:not(.gc-has-cover) .gc-profile-sheet{
+.profile-header .gc-profile-sheet{
   margin-top: -56px;
   border-radius: 28px 28px 0 0;
   padding: 0 16px 12px;
   padding-top: 0;
-  box-shadow: 0 -8px 28px rgba(0,0,0,.06);
+  padding-bottom: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
 }
-.profile-header .profile-main-row,
-.profile-header.gc-has-cover .profile-main-row,
-.profile-header:not(.gc-has-cover) .profile-main-row{
+.profile-header .profile-main-row{
   margin-top: 0;
   padding-top: 0;
   align-items: flex-end;
@@ -3357,9 +3352,7 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
   transform: translateY(-36px);
   margin-bottom: -22px;
 }
-.profile-header .profile-avatar,
-.profile-header.gc-has-cover .profile-avatar,
-.profile-header:not(.gc-has-cover) .profile-avatar{
+.profile-header .profile-avatar{
   width: 96px;
   height: 96px;
   border: 4px solid var(--bg);
@@ -3374,34 +3367,24 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
   font-size: 0;
   color: transparent;
 }
-.profile-header .profile-stats-row,
-.profile-header.gc-has-cover .profile-stats-row,
-.profile-header:not(.gc-has-cover) .profile-stats-row{
+.profile-header .profile-stats-row{
   padding-top: 14px;
   padding-bottom: 0;
 }
-.profile-header .profile-name-block,
-.profile-header:not(.gc-has-cover) .profile-name-block{
+.profile-header .profile-name-block{
   margin-top: 2px;
 }
-.profile-header .profile-bio,
-.profile-header:not(.gc-has-cover) .profile-bio{
+.profile-header .profile-bio{
   margin-top: 6px;
 }
 .profile-header .profile-btns,
 .profile-header .gc-my-profile-actions,
-.profile-header #other-profile-btns,
-.profile-header:not(.gc-has-cover) .profile-btns,
-.profile-header:not(.gc-has-cover) .gc-my-profile-actions,
-.profile-header:not(.gc-has-cover) #other-profile-btns{
+.profile-header #other-profile-btns{
   margin-top: 22px !important;
   margin-bottom: 8px !important;
+  gap: 12px !important;
+  padding-bottom: 4px;
 }
-/* No extra top padding when cover area is always present */
-.profile-header:not(.gc-has-cover){
-  padding-top: 0;
-}
-
 /* Action buttons never clip */
 #other-profile-btns,
 .gc-my-profile-actions{
@@ -3410,6 +3393,9 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
   box-sizing: border-box;
   overflow: visible;
   flex-wrap: wrap;
+}
+#other-profile-btns{
+  display:flex;
 }
 
 /* Profile tabs under header — keep seamless bg but allow breathing room */
@@ -3420,14 +3406,6 @@ body.profile-mode:has(#my-profile-header.gc-has-cover) .topbar-btn .material-sym
     padding: 8px 0 12px 0 !important;
     border-bottom: 1px solid var(--border) !important;
     box-shadow: none !important;
-}
-/* Real tabs row (sibling after profile-header) needs top gap */
-#page-profile > .other-profile-content-tabs,
-#page-other-profile > .other-profile-content-tabs,
-#my-profile-tabs,
-#other-profile-tabs{
-  margin-top: 16px !important;
-  padding-top: 6px !important;
 }
 .profile-main-row{display:flex;align-items:center;gap:18px;width:100%;}
 .profile-avatar-wrap{
@@ -3527,7 +3505,7 @@ font-size:20px;
 }
 .profile-friend-count{font-size:13px;color:var(--text-secondary);font-weight:600;cursor:pointer;}
 .profile-friend-count:hover{color:var(--accent);}
-.profile-bio{font-size:14px;color:var(--text);line-height:1.6;font-weight:500;margin-top:8px;}
+.profile-bio{font-size:14px;color:var(--text);line-height:1.6;font-weight:500;margin-top:8px;margin-bottom:4px;}
 .profile-personal-details{
 font-size:13px;color:var(--text-secondary);
 display:flex;flex-direction:column;gap:10px;
@@ -4546,6 +4524,7 @@ align-items:flex-end;justify-content:center;
   padding:18px 16px max(18px,env(safe-area-inset-bottom));
   color:var(--text);
   box-shadow:0 -8px 32px rgba(0,0,0,.18);
+  pointer-events:auto !important;
 }
 .gc-profile-select-option{
   display:flex !important;
@@ -4598,10 +4577,6 @@ body.light-mode .gc-profile-select-option.gc-profile-select-active{
 #gc-profile-select-options{
   pointer-events:auto !important;
 }
-.gc-profile-select-card{
-  pointer-events:auto !important;
-}
-
 /* Birthday field in Edit Profile */
 .gc-dob-field-row{
   display:flex; align-items:center; gap:8px;
@@ -4763,8 +4738,8 @@ box-shadow:0 0 0 3px var(--accent-glow);
 }
 .archived-section{display:none;}
 .archived-section.show{display:block;}
-to{opacity:1;transform:translateX(-50%) translateY(0);}
-}
+
+/* Profile dropdown menu */
 .profile-menu{
 display:none;position:absolute;
 top:50px;right:0;
@@ -8496,27 +8471,19 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
 .gc-ceremony{font-size:64px;animation:gcPayCrown 2s ease infinite;}
 @keyframes gcPayCrown{0%,100%{transform:scale(1) rotate(0);}50%{transform:scale(1.15) rotate(8deg);}}
 
-/* প্রোফাইল পেজের z-index জোর করে সবচেয়ে উপরে রাখা */
+/* Other profile page sizing, scroll and stacking context. */
+/* Other profile is a full-screen, independently scrollable page.
+   The .open state below controls visibility; the page owns the scroll. */
 #page-other-profile {
-    z-index: 10000 !important; 
-    display: none; /* ডিফল্ট ভাবে লুকানো */
+    z-index: 10000 !important;
+    display: none;
     overflow-x: hidden !important;
     overflow-y: auto !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-}
-#page-other-profile .profile-header{
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow: visible; /* avatar may overlap cover upward */
-}
-#page-other-profile .gc-profile-sheet{
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow: visible;
 }
 /* Own profile page — no horizontal spill (Gallery grid) */
 #page-profile {
@@ -8534,15 +8501,10 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
 }
 
 
-/* ═══ seamless profile content bg (sheet + tabs + posts = same surface) ═══ */
+/* ═══ seamless profile page + tabs + posts background ═══ */
 #page-other-profile,
 #page-profile{
   background: var(--surface) !important;
-}
-#page-other-profile .gc-profile-sheet,
-#page-profile .gc-profile-sheet{
-  background: var(--surface) !important;
-  box-shadow: none !important;
 }
 #page-other-profile .other-profile-content-tabs,
 #page-profile .other-profile-content-tabs,
@@ -8550,46 +8512,9 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
 #page-profile #my-posts-list{
   background: var(--surface) !important;
 }
-#page-other-profile .other-profile-content-tabs,
-#page-profile .other-profile-content-tabs{
-  margin-top: 0 !important;
-  border-top: none !important;
-  padding-top: 0 !important;
-}
 
 
-/* ═══ profile action / tab breathing room · 2026-09-02 ═══ */
-/* Bio → action buttons */
-#page-profile .gc-my-profile-actions,
-#page-profile .profile-btns,
-.profile-header .gc-my-profile-actions,
-.profile-header:not(.gc-has-cover) .gc-my-profile-actions,
-.profile-header.gc-has-cover .gc-my-profile-actions{
-  margin-top: 22px !important;
-  margin-bottom: 8px !important;
-  gap: 12px !important;
-  padding-bottom: 4px;
-}
-#page-other-profile #other-profile-btns,
-#page-other-profile .profile-btns,
-.profile-header #other-profile-btns,
-.profile-header:not(.gc-has-cover) .profile-btns,
-.profile-header.gc-has-cover .profile-btns{
-  margin-top: 22px !important;
-  margin-bottom: 8px !important;
-  gap: 12px !important;
-  padding-bottom: 4px;
-}
-/* Extra space under bio when bio exists */
-.profile-bio{
-  margin-bottom: 4px;
-}
-/* Sheet bottom padding so buttons aren't glued to tabs */
-#page-profile .gc-profile-sheet,
-#page-other-profile .gc-profile-sheet,
-.profile-header .gc-profile-sheet{
-  padding-bottom: 18px !important;
-}
+
 /* Action buttons → Media/Gallery/Status tabs */
 #page-profile .other-profile-content-tabs,
 #page-other-profile .other-profile-content-tabs,
@@ -8598,6 +8523,7 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
   margin-top: 18px !important;
   margin-bottom: 12px !important;
   padding-top: 4px !important;
+  border-top: none !important;
 }
 /* Own profile action chips — not cramped */
 #page-profile .gc-my-profile-actions > button,
@@ -8605,11 +8531,6 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
 .gc-my-profile-actions > button,
 .gc-my-profile-actions > .icon-btn{
   flex-shrink: 0;
-}
-
-/* keep rounded sheet top over cover, but fill pure surface white */
-.profile-header.gc-has-cover .gc-profile-sheet{
-  background: var(--surface) !important;
 }
 
 /* 🚀 fix-other-profile-scroll · 2026-09-02
@@ -8626,19 +8547,8 @@ body.light-mode .gc-pay-close.gc-pay-is-back{
 #other-user-posts-list{
     flex-shrink: 0 !important;
 }
-/* 🚀 fix-other-profile-cover-width · 2026-09-02
-   কারণ: Media/Gallery-তে কনটেন্ট বেশি হওয়ায় #page-other-profile-এর
-   নিজস্ব স্ক্রলবার দেখা যায় (Status-এ কম কনটেন্ট থাকায় স্ক্রলবার
-   লাগে না) — এই স্ক্রলবার ডান পাশ থেকে জায়গা খেয়ে নেওয়ায় কভার/হেডার
-   ট্যাব-ভেদে সংকুচিত-অসংকুচিত দেখাচ্ছিল। অ্যাপের বাকি সব শিট/প্যানেলে
-   যেভাবে scrollbar-width:none দিয়ে স্ক্রলবার লুকানো হয়, এখানেও একই
-   প্যাটার্ন — স্ক্রল কাজ করবে, শুধু বার দেখা যাবে না, তাই প্রস্থ সবসময়
-   একই থাকবে।
-   খুঁজতে: Ctrl+F → "fix-other-profile-cover-width" */
-#page-other-profile{
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
+/* Hide the visual scrollbar without disabling profile-page scrolling.
+   The standard scrollbar settings are part of the main page rule above. */
 #page-other-profile::-webkit-scrollbar{
     display: none;
     width: 0;
@@ -9030,8 +8940,6 @@ MODERN USERNAME SYSTEM STYLES
   margin-top:0;
   z-index:2;
 }
-.gc-ep-form-row{ position:relative; }
-
 .username-restriction-msg {
     font-size: 12px;
     color: var(--text-muted);
@@ -9392,6 +9300,9 @@ body:not(.light-mode) .gc-viewas-banner{
 .gc-my-profile-actions{
   display:flex !important;
   align-items:stretch !important;
+  justify-content:center !important;
+  flex-wrap:nowrap !important;
+  width:100%;
   gap:8px !important;
 }
 .gc-my-profile-actions > .gc-profile-action-btn{
@@ -13926,6 +13837,7 @@ body.light-mode .gc-ep-form-card{
   border-color:#e8e9ee !important;
 }
 .gc-ep-form-row{
+  position:relative;
   display:flex !important;
   align-items:center !important;
   gap:12px !important;
@@ -14198,12 +14110,6 @@ body.light-mode .gc-ep-form-card{
   pointer-events:none !important;
 }
 
-/* EDIT PROFILE: keep every existing label/text, but remove the old fixed
-   accent/green-looking label color and let the active theme control it. */
-#edit-profile-screen label,
-.gc-ep-section label{
-  color:var(--text-secondary) !important;
-}
 #edit-profile-screen .gc-ep-title,
 #edit-profile-screen .gc-ep-sub,
 #edit-profile-screen .gc-ep-row,
@@ -14221,9 +14127,8 @@ body.light-mode .gc-ep-form-card{
   color:var(--text) !important;
 }
 
-/* Username validation text/input states also follow theme variables except
-   genuine success/error states. */
-.gc-ep-section /* === Personal details: strip ALL trailing control backgrounds === */
+/* Edit Profile personal-section privacy controls: keep trailing icons
+   minimal and theme-aware without changing their existing interactions. */
 #ep-section-personal .gc-email-privacy-btn,
 #ep-section-personal .gc-dob-privacy-btn,
 #ep-section-personal #gc-email-privacy-btn,
@@ -14266,11 +14171,14 @@ body.light-mode .gc-ep-form-card{
 #ep-section-personal .gc-rel-edit-btn > i:last-child{
   margin-left:auto !important;
 }
-/* Hide username helper under personal form */
-#ep-section-personal .gc-un-hint,
-#ep-section-personal .gc-ep-body > div/* Hide bottom nav hard while suggestions open */
+/* Hide only the obsolete username helper; do not affect the form's other rows. */
+#ep-section-personal .gc-un-hint{
+  display:none !important;
+}
+
+/* Hide bottom navigation while suggestion lists are open. */
 body.gc-suggestions-open #main-bottom-nav,
-body.gc-suggestions-open .bottom-nav,-pic-container,
+body.gc-suggestions-open .bottom-nav,
 #main-bottom-nav.nav-hidden-bottom{
   display:none !important;
   visibility:hidden !important;
@@ -16201,19 +16109,19 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
     <div id="profile-details-wrapper" style="display: none; padding: 8px 0 4px; border-top: none;">
         <div class="profile-personal-details" id="profile-details-display" style="margin-top: 0; padding: 0;"></div>
     </div>
-<div class="gc-my-profile-actions" style="display:flex; justify-content:center; align-items:center; gap:8px; width:100%; margin-top:22px; margin-bottom:8px; flex-wrap:nowrap;">
+<div class="gc-my-profile-actions">
     <!-- 🚀 profile-action-btns-restyle · 2026-09-04 — সব কটা বাটন এখন এক ডিজাইনে: হালকা নীল ব্যাকগ্রাউন্ড, হালকা ধূসর বর্ডার, থিম অনুযায়ী টেক্সট -->
-    <button class="icon-btn gc-profile-action-btn" style="flex:1; border-radius:30px; padding:10px 0; display:flex; justify-content:center; align-items:center; gap:4px; font-size:13px; font-weight:700;" onclick="openProfileEdit()">
+    <button class="icon-btn gc-profile-action-btn" onclick="openProfileEdit()">
         Edit Profile
     </button>
     
     <!-- 🚀 Insights Button (fixed) -->
-    <button id="gc-profile-insights-btn" class="icon-btn gc-profile-action-btn" style="flex:1; border-radius:30px; padding:10px 0; display:flex; justify-content:center; align-items:center; gap:4px; font-size:13px; font-weight:700;" onclick="event.stopPropagation(); gcOpenInsights();">
+    <button id="gc-profile-insights-btn" class="icon-btn gc-profile-action-btn" onclick="event.stopPropagation(); gcOpenInsights();">
         Insights
     </button>
 
     <!-- 🚀 Own profile · more (3-dot) — capsule like Insights -->
-    <button type="button" id="gc-my-profile-more-btn" class="icon-btn gc-profile-action-btn" style="flex:0 0 auto; min-width:48px; border-radius:30px; padding:10px 14px; display:flex; align-items:center; justify-content:center;" onclick="event.stopPropagation(); gcOpenMyProfileMore();" aria-label="More">
+    <button type="button" id="gc-my-profile-more-btn" class="icon-btn gc-profile-action-btn" onclick="event.stopPropagation(); gcOpenMyProfileMore();" aria-label="More">
         <svg class="gc-dots-ico" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"  style="width:18px;height:18px;display:block;flex-shrink:0;"><path d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z"/></svg>
     </button>
     <!-- hidden source menu → opened as Threads-style bottom sheet -->
@@ -16242,7 +16150,7 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
 </div>
 
 <!-- 🚀 Own Profile Filter Menu -->
-<div class="other-profile-content-tabs" id="my-profile-tabs" style="display:flex;justify-content:center;align-items:stretch;gap:0;margin-top:18px;margin-bottom:12px;">
+<div class="other-profile-content-tabs" id="my-profile-tabs">
     <button type="button" class="op-tab active" data-filter="gallery" id="my-tab-gallery" onclick="applyProfileFilter('gallery','my',this)" aria-label="Gallery" title="Gallery"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M11.9427 1.25H12.0575C14.3659 1.24999 16.1749 1.24998 17.5864 1.43975C19.0311 1.63399 20.1712 2.03933 21.066 2.93414C21.9608 3.82895 22.3661 4.96897 22.5603 6.41371C22.7501 7.82519 22.7501 9.63423 22.7501 11.9426V12.0574C22.7501 12.5023 22.7501 12.9287 22.7487 13.3372C22.7508 13.3696 22.7507 13.4025 22.7484 13.4356C22.7419 15.1021 22.7106 16.4688 22.5603 17.5863C22.3661 19.031 21.9608 20.1711 21.066 21.0659C20.1712 21.9607 19.0311 22.366 17.5864 22.5603C16.8486 22.6594 16.0023 22.7068 15.0327 22.7294C14.9408 22.7515 14.8431 22.7566 14.7438 22.7414C14.7332 22.7398 14.7228 22.7379 14.7124 22.7359C13.9107 22.75 13.0282 22.75 12.0575 22.75H11.9427C9.63433 22.75 7.82529 22.75 6.4138 22.5603C4.96907 22.366 3.82904 21.9607 2.93423 21.0659C2.03942 20.1711 1.63408 19.031 1.43984 17.5863C1.25007 16.1748 1.25008 14.3658 1.2501 12.0574V11.9426C1.25009 11.3365 1.25009 10.7647 1.25352 10.2256C1.24841 10.1729 1.24893 10.1208 1.25462 10.07C1.26582 8.62518 1.30473 7.41868 1.43984 6.41371C1.63408 4.96897 2.03942 3.82895 2.93423 2.93414C3.82904 2.03933 4.96907 1.63399 6.4138 1.43975C7.82529 1.24998 9.63433 1.24999 11.9427 1.25ZM2.75118 10.8037C2.75015 11.1826 2.7501 11.5809 2.7501 12C2.7501 14.3782 2.75169 16.0864 2.92647 17.3864C3.09834 18.6648 3.42524 19.4355 3.99489 20.0052C4.56455 20.5749 5.33527 20.9018 6.61367 21.0736C7.91365 21.2484 9.62187 21.25 12.0001 21.25C12.8044 21.25 13.5321 21.2498 14.1933 21.2428C14.7362 15.0501 9.3515 9.85595 3.08743 10.7554L2.75118 10.8037ZM15.7011 21.2078C16.3324 21.182 16.8893 21.1405 17.3865 21.0736C18.6649 20.9018 19.4356 20.5749 20.0053 20.0052C20.575 19.4355 20.9018 18.6648 21.0737 17.3864C21.194 16.4918 21.2323 15.4038 21.2444 14.0371L20.9238 13.9927C18.5043 13.6577 16.3038 14.7947 15.0847 16.636C15.5912 18.0541 15.8189 19.6005 15.7011 21.2078ZM14.3875 15.0736C12.2459 11.1169 7.79524 8.56403 2.87423 9.27064L2.76456 9.28639C2.78339 8.2301 2.82673 7.35537 2.92647 6.61358C3.09834 5.33517 3.42524 4.56445 3.99489 3.9948C4.56455 3.42514 5.33527 3.09825 6.61367 2.92637C7.91365 2.75159 9.62187 2.75 12.0001 2.75C14.3783 2.75 16.0865 2.75159 17.3865 2.92637C18.6649 3.09825 19.4356 3.42514 20.0053 3.9948C20.575 4.56445 20.9018 5.33517 21.0737 6.61358C21.2485 7.91356 21.2501 9.62177 21.2501 12C21.2501 12.1783 21.2501 12.3528 21.25 12.5236L21.1295 12.5069C18.4402 12.1345 15.9698 13.22 14.3875 15.0736ZM16.0001 6.75C15.3097 6.75 14.7501 7.30964 14.7501 8C14.7501 8.69036 15.3097 9.25 16.0001 9.25C16.6905 9.25 17.2501 8.69036 17.2501 8C17.2501 7.30964 16.6905 6.75 16.0001 6.75ZM13.2501 8C13.2501 6.48122 14.4813 5.25 16.0001 5.25C17.5189 5.25 18.7501 6.48122 18.7501 8C18.7501 9.51878 17.5189 10.75 16.0001 10.75C14.4813 10.75 13.2501 9.51878 13.2501 8Z" clip-rule="evenodd"/></svg></button>
     <button type="button" class="op-tab" data-filter="status" id="my-tab-status" onclick="applyProfileFilter('status','my',this)" aria-label="Status" title="Status"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M10.9436 1.25H13.0564C14.8942 1.24998 16.3498 1.24997 17.489 1.40314C18.6614 1.56076 19.6104 1.89288 20.3588 2.64124C21.1071 3.38961 21.4392 4.33856 21.5969 5.51098C21.75 6.65019 21.75 8.10583 21.75 9.94359V14.0564C21.75 15.8942 21.75 17.3498 21.5969 18.489C21.4392 19.6614 21.1071 20.6104 20.3588 21.3588C19.6104 22.1071 18.6614 22.4392 17.489 22.5969C16.3498 22.75 14.8942 22.75 13.0564 22.75H10.9436C9.10583 22.75 7.65019 22.75 6.51098 22.5969C5.33856 22.4392 4.38961 22.1071 3.64124 21.3588C2.89288 20.6104 2.56076 19.6614 2.40314 18.489C2.24997 17.3498 2.24998 15.8942 2.25 14.0564V9.94358C2.24998 8.10582 2.24997 6.65019 2.40314 5.51098C2.56076 4.33856 2.89288 3.38961 3.64124 2.64124C4.38961 1.89288 5.33856 1.56076 6.51098 1.40314C7.65019 1.24997 9.10582 1.24998 10.9436 1.25ZM6.71085 2.88976C5.70476 3.02502 5.12511 3.27869 4.7019 3.7019C4.27869 4.12511 4.02502 4.70476 3.88976 5.71085C3.75159 6.73851 3.75 8.09318 3.75 10V14C3.75 15.9068 3.75159 17.2615 3.88976 18.2892C4.02502 19.2952 4.27869 19.8749 4.7019 20.2981C5.12511 20.7213 5.70476 20.975 6.71085 21.1102C7.73851 21.2484 9.09318 21.25 11 21.25H13C14.9068 21.25 16.2615 21.2484 17.2892 21.1102C18.2952 20.975 18.8749 20.7213 19.2981 20.2981C19.7213 19.8749 19.975 19.2952 20.1102 18.2892C20.2484 17.2615 20.25 15.9068 20.25 14V10C20.25 8.09318 20.2484 6.73851 20.1102 5.71085C19.975 4.70476 19.7213 4.12511 19.2981 3.7019C18.8749 3.27869 18.2952 3.02502 17.2892 2.88976C16.2615 2.75159 14.9068 2.75 13 2.75H11C9.09318 2.75 7.73851 2.75159 6.71085 2.88976ZM7.25 8C7.25 7.58579 7.58579 7.25 8 7.25H16C16.4142 7.25 16.75 7.58579 16.75 8C16.75 8.41421 16.4142 8.75 16 8.75H8C7.58579 8.75 7.25 8.41421 7.25 8ZM7.25 12C7.25 11.5858 7.58579 11.25 8 11.25H16C16.4142 11.25 16.75 11.5858 16.75 12C16.75 12.4142 16.4142 12.75 16 12.75H8C7.58579 12.75 7.25 12.4142 7.25 12ZM7.25 16C7.25 15.5858 7.58579 15.25 8 15.25H13C13.4142 15.25 13.75 15.5858 13.75 16C13.75 16.4142 13.4142 16.75 13 16.75H8C7.58579 16.75 7.25 16.4142 7.25 16Z" clip-rule="evenodd"/></svg></button>
     <button type="button" class="op-tab" data-filter="media" id="my-tab-media" onclick="applyProfileFilter('media','my',this)" aria-label="Media" title="Media"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M11.9426 1.25H12.0574C14.3658 1.24999 16.1748 1.24998 17.5863 1.43975C19.031 1.63399 20.1711 2.03933 21.0659 2.93414C21.9607 3.82895 22.366 4.96897 22.5603 6.41371C22.75 7.82519 22.75 9.63423 22.75 11.9426V12.0574C22.75 14.3658 22.75 16.1748 22.5603 17.5863C22.366 19.031 21.9607 20.1711 21.0659 21.0659C20.1711 21.9607 19.031 22.366 17.5863 22.5603C16.1748 22.75 14.3658 22.75 12.0574 22.75H11.9426C9.63423 22.75 7.82519 22.75 6.41371 22.5603C4.96897 22.366 3.82895 21.9607 2.93414 21.0659C2.03933 20.1711 1.63399 19.031 1.43975 17.5863C1.24998 16.1748 1.24999 14.3658 1.25 12.0574V11.9426C1.24999 9.63423 1.24998 7.82519 1.43975 6.41371C1.63399 4.96897 2.03933 3.82895 2.93414 2.93414C3.82895 2.03933 4.96897 1.63399 6.41371 1.43975C7.82519 1.24998 9.63423 1.24999 11.9426 1.25ZM6.61358 2.92637C5.33517 3.09825 4.56445 3.42514 3.9948 3.9948C3.42514 4.56445 3.09825 5.33517 2.92637 6.61358C2.89922 6.81554 2.87624 7.02735 2.85681 7.25H6.58829L9.44439 2.76185C8.31691 2.77915 7.39205 2.82171 6.61358 2.92637ZM11.2072 2.75032C11.1886 2.80268 11.1638 2.85379 11.1327 2.90266L8.36626 7.25H13.0883L15.9189 2.80191C14.8557 2.7507 13.5747 2.75 12 2.75C11.727 2.75 11.4629 2.75002 11.2072 2.75032ZM17.5982 2.95698L14.8663 7.25H21.1432C21.1238 7.02735 21.1008 6.81554 21.0736 6.61358C20.9018 5.33517 20.5749 4.56445 20.0052 3.9948C19.4677 3.45731 18.7512 3.13594 17.5982 2.95698ZM21.2233 8.75H13.5112C13.5033 8.75013 13.4953 8.75013 13.4874 8.75H7.01122C7.00327 8.75013 6.99532 8.75013 6.98737 8.75H2.77672C2.75045 9.67173 2.75 10.7422 2.75 12C2.75 14.3782 2.75159 16.0864 2.92637 17.3864C3.09825 18.6648 3.42514 19.4355 3.9948 20.0052C4.56445 20.5749 5.33517 20.9018 6.61358 21.0736C7.91356 21.2484 9.62177 21.25 12 21.25C14.3782 21.25 16.0864 21.2484 17.3864 21.0736C18.6648 20.9018 19.4355 20.5749 20.0052 20.0052C20.5749 19.4355 20.9018 18.6648 21.0736 17.3864C21.2484 16.0864 21.25 14.3782 21.25 12C21.25 10.7422 21.2496 9.67173 21.2233 8.75Z" clip-rule="evenodd"/></svg></button>
@@ -16323,11 +16231,11 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
     <div id="other-profile-details-wrapper" style="display: none; padding: 8px 0 4px; border-top: none;">
         <div class="profile-personal-details" id="other-profile-details-display" style="margin-top: 0; padding: 0;"></div>
     </div>
-        <div class="profile-btns" id="other-profile-btns" style="margin-top:22px;margin-bottom:8px;display:flex;gap:12px;width:100%;flex-wrap:wrap;"></div>
+        <div class="profile-btns" id="other-profile-btns"></div>
         </div><!-- /.gc-profile-sheet -->
     </div>
     <!-- 🚀 Other Profile Filter Menu -->
-<div class="other-profile-content-tabs" id="other-profile-tabs" style="display:flex;justify-content:center;align-items:stretch;gap:0;margin-top:18px;margin-bottom:12px;">
+<div class="other-profile-content-tabs" id="other-profile-tabs">
     <button type="button" class="op-tab active" data-filter="gallery" id="other-tab-gallery" onclick="applyProfileFilter('gallery','other',this)" aria-label="Gallery" title="Gallery"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M11.9427 1.25H12.0575C14.3659 1.24999 16.1749 1.24998 17.5864 1.43975C19.0311 1.63399 20.1712 2.03933 21.066 2.93414C21.9608 3.82895 22.3661 4.96897 22.5603 6.41371C22.7501 7.82519 22.7501 9.63423 22.7501 11.9426V12.0574C22.7501 12.5023 22.7501 12.9287 22.7487 13.3372C22.7508 13.3696 22.7507 13.4025 22.7484 13.4356C22.7419 15.1021 22.7106 16.4688 22.5603 17.5863C22.3661 19.031 21.9608 20.1711 21.066 21.0659C20.1712 21.9607 19.0311 22.366 17.5864 22.5603C16.8486 22.6594 16.0023 22.7068 15.0327 22.7294C14.9408 22.7515 14.8431 22.7566 14.7438 22.7414C14.7332 22.7398 14.7228 22.7379 14.7124 22.7359C13.9107 22.75 13.0282 22.75 12.0575 22.75H11.9427C9.63433 22.75 7.82529 22.75 6.4138 22.5603C4.96907 22.366 3.82904 21.9607 2.93423 21.0659C2.03942 20.1711 1.63408 19.031 1.43984 17.5863C1.25007 16.1748 1.25008 14.3658 1.2501 12.0574V11.9426C1.25009 11.3365 1.25009 10.7647 1.25352 10.2256C1.24841 10.1729 1.24893 10.1208 1.25462 10.07C1.26582 8.62518 1.30473 7.41868 1.43984 6.41371C1.63408 4.96897 2.03942 3.82895 2.93423 2.93414C3.82904 2.03933 4.96907 1.63399 6.4138 1.43975C7.82529 1.24998 9.63433 1.24999 11.9427 1.25ZM2.75118 10.8037C2.75015 11.1826 2.7501 11.5809 2.7501 12C2.7501 14.3782 2.75169 16.0864 2.92647 17.3864C3.09834 18.6648 3.42524 19.4355 3.99489 20.0052C4.56455 20.5749 5.33527 20.9018 6.61367 21.0736C7.91365 21.2484 9.62187 21.25 12.0001 21.25C12.8044 21.25 13.5321 21.2498 14.1933 21.2428C14.7362 15.0501 9.3515 9.85595 3.08743 10.7554L2.75118 10.8037ZM15.7011 21.2078C16.3324 21.182 16.8893 21.1405 17.3865 21.0736C18.6649 20.9018 19.4356 20.5749 20.0053 20.0052C20.575 19.4355 20.9018 18.6648 21.0737 17.3864C21.194 16.4918 21.2323 15.4038 21.2444 14.0371L20.9238 13.9927C18.5043 13.6577 16.3038 14.7947 15.0847 16.636C15.5912 18.0541 15.8189 19.6005 15.7011 21.2078ZM14.3875 15.0736C12.2459 11.1169 7.79524 8.56403 2.87423 9.27064L2.76456 9.28639C2.78339 8.2301 2.82673 7.35537 2.92647 6.61358C3.09834 5.33517 3.42524 4.56445 3.99489 3.9948C4.56455 3.42514 5.33527 3.09825 6.61367 2.92637C7.91365 2.75159 9.62187 2.75 12.0001 2.75C14.3783 2.75 16.0865 2.75159 17.3865 2.92637C18.6649 3.09825 19.4356 3.42514 20.0053 3.9948C20.575 4.56445 20.9018 5.33517 21.0737 6.61358C21.2485 7.91356 21.2501 9.62177 21.2501 12C21.2501 12.1783 21.2501 12.3528 21.25 12.5236L21.1295 12.5069C18.4402 12.1345 15.9698 13.22 14.3875 15.0736ZM16.0001 6.75C15.3097 6.75 14.7501 7.30964 14.7501 8C14.7501 8.69036 15.3097 9.25 16.0001 9.25C16.6905 9.25 17.2501 8.69036 17.2501 8C17.2501 7.30964 16.6905 6.75 16.0001 6.75ZM13.2501 8C13.2501 6.48122 14.4813 5.25 16.0001 5.25C17.5189 5.25 18.7501 6.48122 18.7501 8C18.7501 9.51878 17.5189 10.75 16.0001 10.75C14.4813 10.75 13.2501 9.51878 13.2501 8Z" clip-rule="evenodd"/></svg></button>
     <button type="button" class="op-tab" data-filter="status" id="other-tab-status" onclick="applyProfileFilter('status','other',this)" aria-label="Status" title="Status"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M10.9436 1.25H13.0564C14.8942 1.24998 16.3498 1.24997 17.489 1.40314C18.6614 1.56076 19.6104 1.89288 20.3588 2.64124C21.1071 3.38961 21.4392 4.33856 21.5969 5.51098C21.75 6.65019 21.75 8.10583 21.75 9.94359V14.0564C21.75 15.8942 21.75 17.3498 21.5969 18.489C21.4392 19.6614 21.1071 20.6104 20.3588 21.3588C19.6104 22.1071 18.6614 22.4392 17.489 22.5969C16.3498 22.75 14.8942 22.75 13.0564 22.75H10.9436C9.10583 22.75 7.65019 22.75 6.51098 22.5969C5.33856 22.4392 4.38961 22.1071 3.64124 21.3588C2.89288 20.6104 2.56076 19.6614 2.40314 18.489C2.24997 17.3498 2.24998 15.8942 2.25 14.0564V9.94358C2.24998 8.10582 2.24997 6.65019 2.40314 5.51098C2.56076 4.33856 2.89288 3.38961 3.64124 2.64124C4.38961 1.89288 5.33856 1.56076 6.51098 1.40314C7.65019 1.24997 9.10582 1.24998 10.9436 1.25ZM6.71085 2.88976C5.70476 3.02502 5.12511 3.27869 4.7019 3.7019C4.27869 4.12511 4.02502 4.70476 3.88976 5.71085C3.75159 6.73851 3.75 8.09318 3.75 10V14C3.75 15.9068 3.75159 17.2615 3.88976 18.2892C4.02502 19.2952 4.27869 19.8749 4.7019 20.2981C5.12511 20.7213 5.70476 20.975 6.71085 21.1102C7.73851 21.2484 9.09318 21.25 11 21.25H13C14.9068 21.25 16.2615 21.2484 17.2892 21.1102C18.2952 20.975 18.8749 20.7213 19.2981 20.2981C19.7213 19.8749 19.975 19.2952 20.1102 18.2892C20.2484 17.2615 20.25 15.9068 20.25 14V10C20.25 8.09318 20.2484 6.73851 20.1102 5.71085C19.975 4.70476 19.7213 4.12511 19.2981 3.7019C18.8749 3.27869 18.2952 3.02502 17.2892 2.88976C16.2615 2.75159 14.9068 2.75 13 2.75H11C9.09318 2.75 7.73851 2.75159 6.71085 2.88976ZM7.25 8C7.25 7.58579 7.58579 7.25 8 7.25H16C16.4142 7.25 16.75 7.58579 16.75 8C16.75 8.41421 16.4142 8.75 16 8.75H8C7.58579 8.75 7.25 8.41421 7.25 8ZM7.25 12C7.25 11.5858 7.58579 11.25 8 11.25H16C16.4142 11.25 16.75 11.5858 16.75 12C16.75 12.4142 16.4142 12.75 16 12.75H8C7.58579 12.75 7.25 12.4142 7.25 12ZM7.25 16C7.25 15.5858 7.58579 15.25 8 15.25H13C13.4142 15.25 13.75 15.5858 13.75 16C13.75 16.4142 13.4142 16.75 13 16.75H8C7.58579 16.75 7.25 16.4142 7.25 16Z" clip-rule="evenodd"/></svg></button>
     <button type="button" class="op-tab" data-filter="media" id="other-tab-media" onclick="applyProfileFilter('media','other',this)" aria-label="Media" title="Media"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"/><path fill="currentColor" fill-rule="evenodd" d="M11.9426 1.25H12.0574C14.3658 1.24999 16.1748 1.24998 17.5863 1.43975C19.031 1.63399 20.1711 2.03933 21.0659 2.93414C21.9607 3.82895 22.366 4.96897 22.5603 6.41371C22.75 7.82519 22.75 9.63423 22.75 11.9426V12.0574C22.75 14.3658 22.75 16.1748 22.5603 17.5863C22.366 19.031 21.9607 20.1711 21.0659 21.0659C20.1711 21.9607 19.031 22.366 17.5863 22.5603C16.1748 22.75 14.3658 22.75 12.0574 22.75H11.9426C9.63423 22.75 7.82519 22.75 6.41371 22.5603C4.96897 22.366 3.82895 21.9607 2.93414 21.0659C2.03933 20.1711 1.63399 19.031 1.43975 17.5863C1.24998 16.1748 1.24999 14.3658 1.25 12.0574V11.9426C1.24999 9.63423 1.24998 7.82519 1.43975 6.41371C1.63399 4.96897 2.03933 3.82895 2.93414 2.93414C3.82895 2.03933 4.96897 1.63399 6.41371 1.43975C7.82519 1.24998 9.63423 1.24999 11.9426 1.25ZM6.61358 2.92637C5.33517 3.09825 4.56445 3.42514 3.9948 3.9948C3.42514 4.56445 3.09825 5.33517 2.92637 6.61358C2.89922 6.81554 2.87624 7.02735 2.85681 7.25H6.58829L9.44439 2.76185C8.31691 2.77915 7.39205 2.82171 6.61358 2.92637ZM11.2072 2.75032C11.1886 2.80268 11.1638 2.85379 11.1327 2.90266L8.36626 7.25H13.0883L15.9189 2.80191C14.8557 2.7507 13.5747 2.75 12 2.75C11.727 2.75 11.4629 2.75002 11.2072 2.75032ZM17.5982 2.95698L14.8663 7.25H21.1432C21.1238 7.02735 21.1008 6.81554 21.0736 6.61358C20.9018 5.33517 20.5749 4.56445 20.0052 3.9948C19.4677 3.45731 18.7512 3.13594 17.5982 2.95698ZM21.2233 8.75H13.5112C13.5033 8.75013 13.4953 8.75013 13.4874 8.75H7.01122C7.00327 8.75013 6.99532 8.75013 6.98737 8.75H2.77672C2.75045 9.67173 2.75 10.7422 2.75 12C2.75 14.3782 2.75159 16.0864 2.92637 17.3864C3.09825 18.6648 3.42514 19.4355 3.9948 20.0052C4.56445 20.5749 5.33517 20.9018 6.61358 21.0736C7.91356 21.2484 9.62177 21.25 12 21.25C14.3782 21.25 16.0864 21.2484 17.3864 21.0736C18.6648 20.9018 19.4355 20.5749 20.0052 20.0052C20.5749 19.4355 20.9018 18.6648 21.0736 17.3864C21.2484 16.0864 21.25 14.3782 21.25 12C21.25 10.7422 21.2496 9.67173 21.2233 8.75Z" clip-rule="evenodd"/></svg></button>
@@ -23047,6 +22955,72 @@ function replyToNestedReply(pid, cIdx, replyName){
 
 
 // ===== OTHER PROFILE LOGIC =====
+/* Shared profile details renderer.
+   Own-profile privacy indicators and other-profile visibility checks stay distinct,
+   while field markup and section layout remain defined in one place. */
+function gcBuildProfileDetailsHTML(profileData, options){
+    const data = profileData || {};
+    const isOwn = !!(options && options.isOwn);
+
+    let basicHtml='', contactHtml='', locationHtml='', workHtml='', eduHtml='', skillsHtml='';
+    // Order: Gender → Phone → Email → Home town → Current location → Profession → Join date → Relationship
+    // SVG detail icons use currentColor so they follow the active theme.
+    if(data.gender)basicHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM15 9C15 10.6569 13.6569 12 12 12C10.3431 12 9 10.6569 9 9C9 7.34315 10.3431 6 12 6C13.6569 6 15 7.34315 15 9ZM12 20.5C13.784 20.5 15.4397 19.9504 16.8069 19.0112C17.4108 18.5964 17.6688 17.8062 17.3178 17.1632C16.59 15.8303 15.0902 15 11.9999 15C8.90969 15 7.40997 15.8302 6.68214 17.1632C6.33105 17.8062 6.5891 18.5963 7.19296 19.0111C8.56018 19.9503 10.2159 20.5 12 20.5Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(data.gender)}</strong></div>`;
+    if(data.phone) contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z"/></svg> <strong>${escapeHTML(data.phone)}</strong></div>`;
+    if(data.email && (isOwn || data.emailPrivacy !== 'only_me')){
+        const emLock = isOwn && data.emailPrivacy === 'only_me' ? ' <i class="ph-light ph-lock" style="font-size:13px;color:var(--text-muted);margin-left:2px;" title="Only visible to you"></i>' : '';
+        contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157ZM18.5762 7.51986C18.8413 7.83807 18.7983 8.31099 18.4801 8.57617L16.2837 10.4066C15.3973 11.1452 14.6789 11.7439 14.0448 12.1517C13.3843 12.5765 12.7411 12.8449 12 12.8449C11.2589 12.8449 10.6157 12.5765 9.95518 12.1517C9.32112 11.7439 8.60271 11.1452 7.71636 10.4066L5.51986 8.57617C5.20165 8.31099 5.15866 7.83807 5.42383 7.51986C5.68901 7.20165 6.16193 7.15866 6.48014 7.42383L8.63903 9.22291C9.57199 10.0004 10.2197 10.5384 10.7666 10.8901C11.2959 11.2306 11.6549 11.3449 12 11.3449C12.3451 11.3449 12.7041 11.2306 13.2334 10.8901C13.7803 10.5384 14.428 10.0004 15.361 9.22291L17.5199 7.42383C17.8381 7.15866 18.311 7.20165 18.5762 7.51986Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(data.email)}</strong>${emLock}</div>`;
+    }
+    if(data.hometown)locationHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.5 3H16C15.7239 3 15.5 3.22386 15.5 3.5V3.55891L19 6.35891V3.5C19 3.22386 18.7762 3 18.5 3Z"/><path fill-rule="evenodd" d="M20.75 10.9605L21.5315 11.5857C21.855 11.8444 22.3269 11.792 22.5857 11.4685C22.8444 11.1451 22.792 10.6731 22.4685 10.4143L14.3426 3.91362C12.9731 2.81796 11.027 2.81796 9.65742 3.91362L1.53151 10.4143C1.20806 10.6731 1.15562 11.1451 1.41438 11.4685C1.67313 11.792 2.1451 11.8444 2.46855 11.5857L3.25003 10.9605V21.25H2.00003C1.58581 21.25 1.25003 21.5858 1.25003 22C1.25003 22.4142 1.58581 22.75 2.00003 22.75H22C22.4142 22.75 22.75 22.4142 22.75 22C22.75 21.5858 22.4142 21.25 22 21.25H20.75V10.9605ZM9.25003 9.5C9.25003 7.98122 10.4812 6.75 12 6.75C13.5188 6.75 14.75 7.98122 14.75 9.5C14.75 11.0188 13.5188 12.25 12 12.25C10.4812 12.25 9.25003 11.0188 9.25003 9.5ZM12.0494 13.25C12.7143 13.25 13.2871 13.2499 13.7459 13.3116C14.2375 13.3777 14.7088 13.5268 15.091 13.909C15.4733 14.2913 15.6223 14.7625 15.6884 15.2542C15.7462 15.6842 15.7498 16.2146 15.75 16.827C15.75 16.8679 15.75 16.9091 15.75 16.9506L15.75 21.25H14.25V17C14.25 16.2717 14.2484 15.8009 14.2018 15.454C14.1581 15.1287 14.0875 15.0268 14.0304 14.9697C13.9733 14.9126 13.8713 14.842 13.546 14.7982C13.1991 14.7516 12.7283 14.75 12 14.75C11.2717 14.75 10.8009 14.7516 10.4541 14.7982C10.1288 14.842 10.0268 14.9126 9.9697 14.9697C9.9126 15.0268 9.84199 15.1287 9.79826 15.454C9.75162 15.8009 9.75003 16.2717 9.75003 17V21.25H8.25003L8.25003 16.9506C8.24999 16.2858 8.24996 15.7129 8.31163 15.2542C8.37773 14.7625 8.52679 14.2913 8.90904 13.909C9.29128 13.5268 9.76255 13.3777 10.2542 13.3116C10.7129 13.2499 11.2858 13.25 11.9507 13.25H12.0494Z" clip-rule="evenodd"/></g></svg> From <strong>${escapeHTML(data.hometown)}</strong></div>`;
+    if(data.location)locationHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.9658 14.2715C20.8371 15.0892 21.9998 16.2336 22 17.5C22 19.9853 17.5228 22 12 22C6.47715 22 2 19.9853 2 17.5C2.00019 16.2336 3.1629 15.0892 5.03418 14.2715C6.17626 16.3673 7.91865 18.1738 10.1309 19.1191C11.3198 19.6271 12.6802 19.6271 13.8691 19.1191C16.0813 18.1738 17.8237 16.3673 18.9658 14.2715Z"/><path fill-rule="evenodd" d="M12 2C15.866 2 19 4.91672 19 8.51465C19 12.0843 16.7659 16.2495 13.2803 17.7393C12.4677 18.0865 11.5323 18.0865 10.7197 17.7393C7.23412 16.2495 5.00001 12.0843 5 8.51465C5 4.91672 8.13401 2 12 2ZM12 7C10.8954 7 10 7.89543 10 9C10 10.1046 10.8954 11 12 11C13.1046 11 14 10.1046 14 9C14 7.89543 13.1046 7 12 7Z" clip-rule="evenodd"/></g></svg> Lives in <strong>${escapeHTML(data.location)}</strong></div>`;
+    if(data.profession){
+        const workLine = data.workCompany ? (escapeHTML(data.profession) + ' · ' + escapeHTML(data.workCompany)) : escapeHTML(data.profession);
+        workHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12.052 1.25H11.948C11.0495 1.24997 10.3003 1.24995 9.70552 1.32991C9.07773 1.41432 8.51093 1.59999 8.05546 2.05546C7.59999 2.51093 7.41432 3.07773 7.32991 3.70552C7.24995 4.3003 7.24997 5.04951 7.25 5.94799V6.02572C5.22882 6.09185 4.01511 6.32803 3.17157 7.17157C2 8.34315 2 10.2288 2 14C2 17.7712 2 19.6569 3.17157 20.8284C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.8284C22 19.6569 22 17.7712 22 14C22 10.2288 22 8.34315 20.8284 7.17157C19.9849 6.32803 18.7712 6.09185 16.75 6.02572V5.94801C16.75 5.04954 16.7501 4.3003 16.6701 3.70552C16.5857 3.07773 16.4 2.51093 15.9445 2.05546C15.4891 1.59999 14.9223 1.41432 14.2945 1.32991C13.6997 1.24995 12.9505 1.24997 12.052 1.25ZM15.25 6.00189V6C15.25 5.03599 15.2484 4.38843 15.1835 3.9054C15.1214 3.44393 15.0142 3.24644 14.8839 3.11612C14.7536 2.9858 14.5561 2.87858 14.0946 2.81654C13.6116 2.7516 12.964 2.75 12 2.75C11.036 2.75 10.3884 2.7516 9.90539 2.81654C9.44393 2.87858 9.24644 2.9858 9.11612 3.11612C8.9858 3.24644 8.87858 3.44393 8.81654 3.9054C8.7516 4.38843 8.75 5.03599 8.75 6V6.00189C9.14203 6 9.55807 6 10 6H14C14.4419 6 14.858 6 15.25 6.00189ZM17 9C17 9.55229 16.5523 10 16 10C15.4477 10 15 9.55229 15 9C15 8.44772 15.4477 8 16 8C16.5523 8 17 8.44772 17 9ZM8 10C8.55228 10 9 9.55229 9 9C9 8.44772 8.55228 8 8 8C7.44772 8 7 8.44772 7 9C7 9.55229 7.44772 10 8 10Z" clip-rule="evenodd"/></svg> <strong>${workLine}</strong></div>`;
+    }
+    if(Array.isArray(data.education) && data.education.length){
+        data.education.forEach(function(ed){
+            const school = (ed && (ed.school || ed.name)) ? (ed.school || ed.name) : '';
+            if(school) eduHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M14.217 3.49965C12.796 2.83345 11.2035 2.83345 9.78252 3.49965L5.48919 5.51246C6.27114 5.59683 6.98602 6.0894 7.31789 6.86377C7.80739 8.00594 7.2783 9.32867 6.13613 9.81817L5.06046 10.2792C4.52594 10.5082 4.22261 10.6406 4.01782 10.7456C4.0167 10.7619 4.01564 10.7788 4.01465 10.7962L9.78261 13.5003C11.2036 14.1665 12.7961 14.1665 14.2171 13.5003L20.9082 10.3634C22.3637 9.68105 22.3637 7.31899 20.9082 6.63664L14.217 3.49965Z"/><path d="M4.9998 12.9147V16.6254C4.9998 17.6334 5.50331 18.5772 6.38514 19.0656C7.85351 19.8787 10.2038 21 11.9998 21C13.7958 21 16.1461 19.8787 17.6145 19.0656C18.4963 18.5772 18.9998 17.6334 18.9998 16.6254V12.9148L14.8538 14.8585C13.0294 15.7138 10.9703 15.7138 9.14588 14.8585L4.9998 12.9147Z"/><path d="M5.54544 8.43955C5.92616 8.27638 6.10253 7.83547 5.93936 7.45475C5.7762 7.07403 5.33529 6.89767 4.95456 7.06083L3.84318 7.53714C3.28571 7.77603 2.81328 7.97849 2.44254 8.18705C2.04805 8.40898 1.70851 8.66944 1.45419 9.05513C1.19986 9.44083 1.09421 9.85551 1.04563 10.3055C0.999964 10.7284 0.999981 11.2424 1 11.8489V14.7502C1 15.1644 1.33579 15.5002 1.75 15.5002C2.16422 15.5002 2.5 15.1644 2.5 14.7502V11.8878C2.5 11.232 2.50101 10.7995 2.53696 10.4665C2.57095 10.1517 2.63046 9.99612 2.70645 9.88087C2.78244 9.76562 2.90202 9.64964 3.178 9.49438C3.46985 9.33019 3.867 9.15889 4.46976 8.90056L5.54544 8.43955Z"/></g></svg> <strong>${escapeHTML(school)}</strong></div>`;
+        });
+    }
+
+    if(data.skills && String(data.skills).trim()){
+        skillsHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11.5 2C7.35786 2 4 5.43595 4 9.67442C4 11.9468 4.96602 13.9892 6.49859 15.3934C7.0094 15.8614 7.38782 16.2082 7.65601 16.4598C7.7901 16.5855 7.89262 16.6838 7.9683 16.7592C8.00601 16.7968 8.03486 16.8266 8.05635 16.8496C8.06699 16.861 8.07499 16.8699 8.0808 16.8766C8.08649 16.8831 8.0892 16.8864 8.0892 16.8864C8.32571 17.1851 8.3769 17.2622 8.40739 17.332C8.43787 17.4018 8.45982 17.4922 8.51949 17.8717C8.54305 18.0216 8.54545 18.2782 8.54545 18.9767L8.54545 19.0067C8.54544 19.4158 8.54543 19.7687 8.57107 20.0583C8.5982 20.3645 8.65825 20.6677 8.81949 20.9535C8.99902 21.2717 9.25723 21.5359 9.56818 21.7196C9.84747 21.8846 10.1438 21.946 10.443 21.9738C10.726 22 11.0709 22 11.4707 22H11.5293C11.9291 22 12.274 22 12.557 21.9738C12.8562 21.946 13.1525 21.8846 13.4318 21.7196C13.7428 21.5359 14.001 21.2717 14.1805 20.9535C14.3418 20.6677 14.4018 20.3645 14.4289 20.0583C14.4546 19.7687 14.4546 19.4158 14.4545 19.0067V18.9767C14.4545 18.2782 14.457 18.0216 14.4805 17.8717C14.5402 17.4922 14.5621 17.4018 14.5926 17.332C14.6231 17.2622 14.6743 17.1851 14.9108 16.8864C14.9108 16.8864 14.9133 16.8834 14.9192 16.8766C14.925 16.8699 14.933 16.861 14.9436 16.8496C14.9651 16.8266 14.994 16.7968 15.0317 16.7592C15.1074 16.6838 15.2099 16.5855 15.344 16.4598C15.6122 16.2082 15.9906 15.8614 16.5014 15.3934C18.034 13.9892 19 11.9468 19 9.67442C19 5.43595 15.6421 2 11.5 2ZM13.0851 19.6744H9.91494C9.91791 19.7714 9.92239 19.8561 9.92914 19.9323C9.94769 20.1418 9.97899 20.2178 10.0004 20.2558C10.0603 20.3619 10.1463 20.4499 10.25 20.5112C10.2871 20.5331 10.3615 20.5651 10.5661 20.5841C10.7802 20.604 11.0626 20.6047 11.5 20.6047C11.9374 20.6047 12.2198 20.604 12.4339 20.5841C12.6385 20.5651 12.7129 20.5331 12.75 20.5112C12.8537 20.4499 12.9397 20.3619 12.9996 20.2558C13.021 20.2178 13.0523 20.1418 13.0709 19.9323C13.0776 19.8561 13.0821 19.7714 13.0851 19.6744ZM12.6105 8.17647C12.9169 8.40042 12.9879 8.83616 12.769 9.1497L11.591 10.8372H12.9934C13.2488 10.8372 13.4828 10.9833 13.5996 11.2156C13.7165 11.448 13.6966 11.7277 13.5482 11.9404L11.6001 14.7311C11.3813 15.0446 10.9555 15.1173 10.649 14.8933C10.3426 14.6693 10.2716 14.2336 10.4905 13.9201L11.6685 12.2326H10.2661C10.0107 12.2326 9.77673 12.0865 9.65986 11.8541C9.54299 11.6218 9.56284 11.342 9.71129 11.1294L11.6593 8.33867C11.8782 8.02513 12.304 7.95251 12.6105 8.17647Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(String(data.skills).trim())}</strong></div>`;
+    }
+    if(data.dob && (isOwn || data.dobPrivacy !== 'private')){
+        const myDobDisp = (typeof gcFormatDobDisplay === 'function') ? gcFormatDobDisplay(data.dob) : null;
+        if(myDobDisp){
+            const privLockIcon = isOwn && data.dobPrivacy === 'private' ? ' <i class="ph-light ph-lock" style="font-size:13px; color:var(--text-muted); margin-left:2px;" title="Only visible to you"></i>' : '';
+            basicHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="m15 1.784-.796.795a1.125 1.125 0 1 0 1.591 0L15 1.784ZM12 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L12 1.784ZM9 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L9 1.784ZM9.75 7.547c.498-.021.998-.035 1.5-.042V6.75a.75.75 0 0 1 1.5 0v.755c.502.007 1.002.021 1.5.042V6.75a.75.75 0 0 1 1.5 0v.88l.307.022c1.55.117 2.693 1.427 2.693 2.946v1.018a62.182 62.182 0 0 0-13.5 0v-1.018c0-1.519 1.143-2.829 2.693-2.946l.307-.022v-.88a.75.75 0 0 1 1.5 0v.797ZM12 12.75c-2.472 0-4.9.184-7.274.54-1.454.217-2.476 1.482-2.476 2.916v.384a4.104 4.104 0 0 1 2.585.364 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 2.585-.364v-.384c0-1.434-1.022-2.7-2.476-2.917A49.138 49.138 0 0 0 12 12.75ZM21.75 18.131a2.604 2.604 0 0 0-1.915.165 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.604 2.604 0 0 0-1.915-.165v2.494c0 1.035.84 1.875 1.875 1.875h15.75c1.035 0 1.875-.84 1.875-1.875v-2.494Z"/></svg> <strong>${escapeHTML(myDobDisp)}</strong>${privLockIcon}</div>`;
+        }
+    }
+    basicHtml += (typeof gcJoinDateHtml === 'function' ? gcJoinDateHtml(data, { allowAuthFallback: isOwn }) : '');
+    if(data.relationship){
+        let partnerChip = '';
+        if(data.partnerStatus === 'confirmed' && data.partnerUid){
+            const av = data.partnerAvatar ? `<img src="${escapeHTML(data.partnerAvatar)}" alt="">` : '';
+            const partnerClick = isOwn
+                ? `event.stopPropagation(); viewUserProfile('${data.partnerUid}')`
+                : `event.stopPropagation(); event.preventDefault(); if(typeof viewUserProfile==='function') viewUserProfile('${data.partnerUid}');`;
+            partnerChip = `<span class="gc-rel-chip" onclick="${partnerClick}">with ${av}${escapeHTML(data.partnerName || 'Partner')}</span>`;
+        } else if(isOwn && data.partnerStatus === 'pending' && data.partnerUid){
+            partnerChip = `<span class="gc-rel-chip"><span class="pend">⏳ Pending confirmation</span></span>`;
+        }
+        basicHtml += `<div class="detail-item detail-rel"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M16.5 13.2867C18.1618 11.4633 20.0719 11.7673 21.1475 13.0191C21.6736 13.6315 21.9999 14.4711 21.9999 15.399C22 18.2238 19.7892 19.7294 18.1709 21.0767C17.5999 21.5522 17.05 21.9996 16.5 21.9996C15.95 21.9996 15.4001 21.5522 14.8291 21.0767C14.6905 20.9613 14.5469 20.8446 14.4014 20.7262L14.3584 20.691C12.814 19.4342 11 17.9578 11 15.399C11.0002 12.5744 14.0252 10.5712 16.5 13.2867Z"/><path d="M12 5.50057C16.4998 0.825398 22 4.27435 22 9.13729C22 9.97072 21.8814 10.7378 21.6709 11.4478C20.952 10.8704 20.0507 10.5052 19.0518 10.4996C18.1619 10.4946 17.2938 10.7746 16.499 11.3101C15.1102 10.3773 13.543 10.2518 12.1699 10.9146C10.5347 11.7041 9.50009 13.4702 9.5 15.399C9.5 17.7042 10.6488 19.3217 11.8418 20.4937C10.8946 20.4185 9.94528 19.6859 8.96191 18.9107C8.68492 18.6924 8.39827 18.4715 8.10645 18.2467C5.29843 16.0832 2.00018 13.5421 2 9.13729C2 4.27435 7.50016 0.825398 12 5.50057Z"/></g></svg> <strong>${escapeHTML(data.relationship)}</strong>${partnerChip}</div>`;
+    }
+
+    function gcPdSec(title, html){
+        if(!html) return '';
+        return '<div class="gc-pd-section"><div class="gc-pd-sec-title">'+title+'</div>'+html+'</div>';
+    }
+
+    return (basicHtml ? '<div class="gc-pd-section gc-pd-section-basic">'+basicHtml+'</div>' : '')
+        + gcPdSec('Contact', contactHtml)
+        + gcPdSec('Location', locationHtml)
+        + gcPdSec('Work', workHtml)
+        + gcPdSec('Education', eduHtml)
+        + gcPdSec('Skills', skillsHtml);
+}
 async function viewUserProfile(uid){
     if(!uid) return;
     // Single post sits above other-profile (z-index) — close it so profile opens immediately
@@ -23260,56 +23234,8 @@ ${gcDisplayName}
     // Sync Mute Profile top-bar icon
     if(typeof gcSyncOtherMuteIcon === 'function') gcSyncOtherMuteIcon(uid);
     
-    let dHtml='', basicHtml='', contactHtml='', locationHtml='', workHtml='', eduHtml='', skillsHtml='';
-    // Order: Gender → Phone → Email → Home town → Current location → Profession → Join date → Relationship
-    // Icons: regular (ph) + black via CSS .detail-item > i
-    if(u.gender) basicHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM15 9C15 10.6569 13.6569 12 12 12C10.3431 12 9 10.6569 9 9C9 7.34315 10.3431 6 12 6C13.6569 6 15 7.34315 15 9ZM12 20.5C13.784 20.5 15.4397 19.9504 16.8069 19.0112C17.4108 18.5964 17.6688 17.8062 17.3178 17.1632C16.59 15.8303 15.0902 15 11.9999 15C8.90969 15 7.40997 15.8302 6.68214 17.1632C6.33105 17.8062 6.5891 18.5963 7.19296 19.0111C8.56018 19.9503 10.2159 20.5 12 20.5Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(u.gender)}</strong></div>`;
-    if(u.phone) contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z"/></svg> <strong>${escapeHTML(u.phone)}</strong></div>`;
-    if(u.email && u.emailPrivacy !== 'only_me') contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157ZM18.5762 7.51986C18.8413 7.83807 18.7983 8.31099 18.4801 8.57617L16.2837 10.4066C15.3973 11.1452 14.6789 11.7439 14.0448 12.1517C13.3843 12.5765 12.7411 12.8449 12 12.8449C11.2589 12.8449 10.6157 12.5765 9.95518 12.1517C9.32112 11.7439 8.60271 11.1452 7.71636 10.4066L5.51986 8.57617C5.20165 8.31099 5.15866 7.83807 5.42383 7.51986C5.68901 7.20165 6.16193 7.15866 6.48014 7.42383L8.63903 9.22291C9.57199 10.0004 10.2197 10.5384 10.7666 10.8901C11.2959 11.2306 11.6549 11.3449 12 11.3449C12.3451 11.3449 12.7041 11.2306 13.2334 10.8901C13.7803 10.5384 14.428 10.0004 15.361 9.22291L17.5199 7.42383C17.8381 7.15866 18.311 7.20165 18.5762 7.51986Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(u.email)}</strong></div>`;
-    if(u.hometown) locationHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.5 3H16C15.7239 3 15.5 3.22386 15.5 3.5V3.55891L19 6.35891V3.5C19 3.22386 18.7762 3 18.5 3Z"/><path fill-rule="evenodd" d="M20.75 10.9605L21.5315 11.5857C21.855 11.8444 22.3269 11.792 22.5857 11.4685C22.8444 11.1451 22.792 10.6731 22.4685 10.4143L14.3426 3.91362C12.9731 2.81796 11.027 2.81796 9.65742 3.91362L1.53151 10.4143C1.20806 10.6731 1.15562 11.1451 1.41438 11.4685C1.67313 11.792 2.1451 11.8444 2.46855 11.5857L3.25003 10.9605V21.25H2.00003C1.58581 21.25 1.25003 21.5858 1.25003 22C1.25003 22.4142 1.58581 22.75 2.00003 22.75H22C22.4142 22.75 22.75 22.4142 22.75 22C22.75 21.5858 22.4142 21.25 22 21.25H20.75V10.9605ZM9.25003 9.5C9.25003 7.98122 10.4812 6.75 12 6.75C13.5188 6.75 14.75 7.98122 14.75 9.5C14.75 11.0188 13.5188 12.25 12 12.25C10.4812 12.25 9.25003 11.0188 9.25003 9.5ZM12.0494 13.25C12.7143 13.25 13.2871 13.2499 13.7459 13.3116C14.2375 13.3777 14.7088 13.5268 15.091 13.909C15.4733 14.2913 15.6223 14.7625 15.6884 15.2542C15.7462 15.6842 15.7498 16.2146 15.75 16.827C15.75 16.8679 15.75 16.9091 15.75 16.9506L15.75 21.25H14.25V17C14.25 16.2717 14.2484 15.8009 14.2018 15.454C14.1581 15.1287 14.0875 15.0268 14.0304 14.9697C13.9733 14.9126 13.8713 14.842 13.546 14.7982C13.1991 14.7516 12.7283 14.75 12 14.75C11.2717 14.75 10.8009 14.7516 10.4541 14.7982C10.1288 14.842 10.0268 14.9126 9.9697 14.9697C9.9126 15.0268 9.84199 15.1287 9.79826 15.454C9.75162 15.8009 9.75003 16.2717 9.75003 17V21.25H8.25003L8.25003 16.9506C8.24999 16.2858 8.24996 15.7129 8.31163 15.2542C8.37773 14.7625 8.52679 14.2913 8.90904 13.909C9.29128 13.5268 9.76255 13.3777 10.2542 13.3116C10.7129 13.2499 11.2858 13.25 11.9507 13.25H12.0494Z" clip-rule="evenodd"/></g></svg> From <strong>${escapeHTML(u.hometown)}</strong></div>`;
-    if(u.location) locationHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.9658 14.2715C20.8371 15.0892 21.9998 16.2336 22 17.5C22 19.9853 17.5228 22 12 22C6.47715 22 2 19.9853 2 17.5C2.00019 16.2336 3.1629 15.0892 5.03418 14.2715C6.17626 16.3673 7.91865 18.1738 10.1309 19.1191C11.3198 19.6271 12.6802 19.6271 13.8691 19.1191C16.0813 18.1738 17.8237 16.3673 18.9658 14.2715Z"/><path fill-rule="evenodd" d="M12 2C15.866 2 19 4.91672 19 8.51465C19 12.0843 16.7659 16.2495 13.2803 17.7393C12.4677 18.0865 11.5323 18.0865 10.7197 17.7393C7.23412 16.2495 5.00001 12.0843 5 8.51465C5 4.91672 8.13401 2 12 2ZM12 7C10.8954 7 10 7.89543 10 9C10 10.1046 10.8954 11 12 11C13.1046 11 14 10.1046 14 9C14 7.89543 13.1046 7 12 7Z" clip-rule="evenodd"/></g></svg> Lives in <strong>${escapeHTML(u.location)}</strong></div>`;
-    if(u.profession){
-        const workLine = u.workCompany ? (escapeHTML(u.profession) + ' · ' + escapeHTML(u.workCompany)) : escapeHTML(u.profession);
-        workHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12.052 1.25H11.948C11.0495 1.24997 10.3003 1.24995 9.70552 1.32991C9.07773 1.41432 8.51093 1.59999 8.05546 2.05546C7.59999 2.51093 7.41432 3.07773 7.32991 3.70552C7.24995 4.3003 7.24997 5.04951 7.25 5.94799V6.02572C5.22882 6.09185 4.01511 6.32803 3.17157 7.17157C2 8.34315 2 10.2288 2 14C2 17.7712 2 19.6569 3.17157 20.8284C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.8284C22 19.6569 22 17.7712 22 14C22 10.2288 22 8.34315 20.8284 7.17157C19.9849 6.32803 18.7712 6.09185 16.75 6.02572V5.94801C16.75 5.04954 16.7501 4.3003 16.6701 3.70552C16.5857 3.07773 16.4 2.51093 15.9445 2.05546C15.4891 1.59999 14.9223 1.41432 14.2945 1.32991C13.6997 1.24995 12.9505 1.24997 12.052 1.25ZM15.25 6.00189V6C15.25 5.03599 15.2484 4.38843 15.1835 3.9054C15.1214 3.44393 15.0142 3.24644 14.8839 3.11612C14.7536 2.9858 14.5561 2.87858 14.0946 2.81654C13.6116 2.7516 12.964 2.75 12 2.75C11.036 2.75 10.3884 2.7516 9.90539 2.81654C9.44393 2.87858 9.24644 2.9858 9.11612 3.11612C8.9858 3.24644 8.87858 3.44393 8.81654 3.9054C8.7516 4.38843 8.75 5.03599 8.75 6V6.00189C9.14203 6 9.55807 6 10 6H14C14.4419 6 14.858 6 15.25 6.00189ZM17 9C17 9.55229 16.5523 10 16 10C15.4477 10 15 9.55229 15 9C15 8.44772 15.4477 8 16 8C16.5523 8 17 8.44772 17 9ZM8 10C8.55228 10 9 9.55229 9 9C9 8.44772 8.55228 8 8 8C7.44772 8 7 8.44772 7 9C7 9.55229 7.44772 10 8 10Z" clip-rule="evenodd"/></svg> <strong>${workLine}</strong></div>`;
-    }
-    if(Array.isArray(u.education) && u.education.length){
-        u.education.forEach(function(ed){
-            const school = (ed && (ed.school || ed.name)) ? (ed.school || ed.name) : '';
-            if(school) eduHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M14.217 3.49965C12.796 2.83345 11.2035 2.83345 9.78252 3.49965L5.48919 5.51246C6.27114 5.59683 6.98602 6.0894 7.31789 6.86377C7.80739 8.00594 7.2783 9.32867 6.13613 9.81817L5.06046 10.2792C4.52594 10.5082 4.22261 10.6406 4.01782 10.7456C4.0167 10.7619 4.01564 10.7788 4.01465 10.7962L9.78261 13.5003C11.2036 14.1665 12.7961 14.1665 14.2171 13.5003L20.9082 10.3634C22.3637 9.68105 22.3637 7.31899 20.9082 6.63664L14.217 3.49965Z"/><path d="M4.9998 12.9147V16.6254C4.9998 17.6334 5.50331 18.5772 6.38514 19.0656C7.85351 19.8787 10.2038 21 11.9998 21C13.7958 21 16.1461 19.8787 17.6145 19.0656C18.4963 18.5772 18.9998 17.6334 18.9998 16.6254V12.9148L14.8538 14.8585C13.0294 15.7138 10.9703 15.7138 9.14588 14.8585L4.9998 12.9147Z"/><path d="M5.54544 8.43955C5.92616 8.27638 6.10253 7.83547 5.93936 7.45475C5.7762 7.07403 5.33529 6.89767 4.95456 7.06083L3.84318 7.53714C3.28571 7.77603 2.81328 7.97849 2.44254 8.18705C2.04805 8.40898 1.70851 8.66944 1.45419 9.05513C1.19986 9.44083 1.09421 9.85551 1.04563 10.3055C0.999964 10.7284 0.999981 11.2424 1 11.8489V14.7502C1 15.1644 1.33579 15.5002 1.75 15.5002C2.16422 15.5002 2.5 15.1644 2.5 14.7502V11.8878C2.5 11.232 2.50101 10.7995 2.53696 10.4665C2.57095 10.1517 2.63046 9.99612 2.70645 9.88087C2.78244 9.76562 2.90202 9.64964 3.178 9.49438C3.46985 9.33019 3.867 9.15889 4.46976 8.90056L5.54544 8.43955Z"/></g></svg> <strong>${escapeHTML(school)}</strong></div>`;
-        });
-    }
-    if(u.skills && String(u.skills).trim()){
-        skillsHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11.5 2C7.35786 2 4 5.43595 4 9.67442C4 11.9468 4.96602 13.9892 6.49859 15.3934C7.0094 15.8614 7.38782 16.2082 7.65601 16.4598C7.7901 16.5855 7.89262 16.6838 7.9683 16.7592C8.00601 16.7968 8.03486 16.8266 8.05635 16.8496C8.06699 16.861 8.07499 16.8699 8.0808 16.8766C8.08649 16.8831 8.0892 16.8864 8.0892 16.8864C8.32571 17.1851 8.3769 17.2622 8.40739 17.332C8.43787 17.4018 8.45982 17.4922 8.51949 17.8717C8.54305 18.0216 8.54545 18.2782 8.54545 18.9767L8.54545 19.0067C8.54544 19.4158 8.54543 19.7687 8.57107 20.0583C8.5982 20.3645 8.65825 20.6677 8.81949 20.9535C8.99902 21.2717 9.25723 21.5359 9.56818 21.7196C9.84747 21.8846 10.1438 21.946 10.443 21.9738C10.726 22 11.0709 22 11.4707 22H11.5293C11.9291 22 12.274 22 12.557 21.9738C12.8562 21.946 13.1525 21.8846 13.4318 21.7196C13.7428 21.5359 14.001 21.2717 14.1805 20.9535C14.3418 20.6677 14.4018 20.3645 14.4289 20.0583C14.4546 19.7687 14.4546 19.4158 14.4545 19.0067V18.9767C14.4545 18.2782 14.457 18.0216 14.4805 17.8717C14.5402 17.4922 14.5621 17.4018 14.5926 17.332C14.6231 17.2622 14.6743 17.1851 14.9108 16.8864C14.9108 16.8864 14.9133 16.8834 14.9192 16.8766C14.925 16.8699 14.933 16.861 14.9436 16.8496C14.9651 16.8266 14.994 16.7968 15.0317 16.7592C15.1074 16.6838 15.2099 16.5855 15.344 16.4598C15.6122 16.2082 15.9906 15.8614 16.5014 15.3934C18.034 13.9892 19 11.9468 19 9.67442C19 5.43595 15.6421 2 11.5 2ZM13.0851 19.6744H9.91494C9.91791 19.7714 9.92239 19.8561 9.92914 19.9323C9.94769 20.1418 9.97899 20.2178 10.0004 20.2558C10.0603 20.3619 10.1463 20.4499 10.25 20.5112C10.2871 20.5331 10.3615 20.5651 10.5661 20.5841C10.7802 20.604 11.0626 20.6047 11.5 20.6047C11.9374 20.6047 12.2198 20.604 12.4339 20.5841C12.6385 20.5651 12.7129 20.5331 12.75 20.5112C12.8537 20.4499 12.9397 20.3619 12.9996 20.2558C13.021 20.2178 13.0523 20.1418 13.0709 19.9323C13.0776 19.8561 13.0821 19.7714 13.0851 19.6744ZM12.6105 8.17647C12.9169 8.40042 12.9879 8.83616 12.769 9.1497L11.591 10.8372H12.9934C13.2488 10.8372 13.4828 10.9833 13.5996 11.2156C13.7165 11.448 13.6966 11.7277 13.5482 11.9404L11.6001 14.7311C11.3813 15.0446 10.9555 15.1173 10.649 14.8933C10.3426 14.6693 10.2716 14.2336 10.4905 13.9201L11.6685 12.2326H10.2661C10.0107 12.2326 9.77673 12.0865 9.65986 11.8541C9.54299 11.6218 9.56284 11.342 9.71129 11.1294L11.6593 8.33867C11.8782 8.02513 12.304 7.95251 12.6105 8.17647Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(String(u.skills).trim())}</strong></div>`;
-    }
-
-    if(u.dob && u.dobPrivacy !== 'private'){
-        const otherDobDisp = (typeof gcFormatDobDisplay === 'function') ? gcFormatDobDisplay(u.dob) : null;
-        if(otherDobDisp) basicHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="m15 1.784-.796.795a1.125 1.125 0 1 0 1.591 0L15 1.784ZM12 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L12 1.784ZM9 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L9 1.784ZM9.75 7.547c.498-.021.998-.035 1.5-.042V6.75a.75.75 0 0 1 1.5 0v.755c.502.007 1.002.021 1.5.042V6.75a.75.75 0 0 1 1.5 0v.88l.307.022c1.55.117 2.693 1.427 2.693 2.946v1.018a62.182 62.182 0 0 0-13.5 0v-1.018c0-1.519 1.143-2.829 2.693-2.946l.307-.022v-.88a.75.75 0 0 1 1.5 0v.797ZM12 12.75c-2.472 0-4.9.184-7.274.54-1.454.217-2.476 1.482-2.476 2.916v.384a4.104 4.104 0 0 1 2.585.364 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 2.585-.364v-.384c0-1.434-1.022-2.7-2.476-2.917A49.138 49.138 0 0 0 12 12.75ZM21.75 18.131a2.604 2.604 0 0 0-1.915.165 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.604 2.604 0 0 0-1.915-.165v2.494c0 1.035.84 1.875 1.875 1.875h15.75c1.035 0 1.875-.84 1.875-1.875v-2.494Z"/></svg> <strong>${escapeHTML(otherDobDisp)}</strong></div>`;
-    }
-    basicHtml += (typeof gcJoinDateHtml === 'function' ? gcJoinDateHtml(u, { allowAuthFallback: false }) : '');
-    if(u.relationship){
-        let partnerChip = '';
-        if(u.partnerStatus === 'confirmed' && u.partnerUid){
-            const av = u.partnerAvatar ? `<img src="${escapeHTML(u.partnerAvatar)}" alt="">` : '';
-            partnerChip = `<span class="gc-rel-chip" onclick="event.stopPropagation(); event.preventDefault(); if(typeof viewUserProfile==='function') viewUserProfile('${u.partnerUid}');">with ${av}${escapeHTML(u.partnerName || 'Partner')}</span>`;
-        }
-        basicHtml += `<div class="detail-item detail-rel"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M16.5 13.2867C18.1618 11.4633 20.0719 11.7673 21.1475 13.0191C21.6736 13.6315 21.9999 14.4711 21.9999 15.399C22 18.2238 19.7892 19.7294 18.1709 21.0767C17.5999 21.5522 17.05 21.9996 16.5 21.9996C15.95 21.9996 15.4001 21.5522 14.8291 21.0767C14.6905 20.9613 14.5469 20.8446 14.4014 20.7262L14.3584 20.691C12.814 19.4342 11 17.9578 11 15.399C11.0002 12.5744 14.0252 10.5712 16.5 13.2867Z"/><path d="M12 5.50057C16.4998 0.825398 22 4.27435 22 9.13729C22 9.97072 21.8814 10.7378 21.6709 11.4478C20.952 10.8704 20.0507 10.5052 19.0518 10.4996C18.1619 10.4946 17.2938 10.7746 16.499 11.3101C15.1102 10.3773 13.543 10.2518 12.1699 10.9146C10.5347 11.7041 9.50009 13.4702 9.5 15.399C9.5 17.7042 10.6488 19.3217 11.8418 20.4937C10.8946 20.4185 9.94528 19.6859 8.96191 18.9107C8.68492 18.6924 8.39827 18.4715 8.10645 18.2467C5.29843 16.0832 2.00018 13.5421 2 9.13729C2 4.27435 7.50016 0.825398 12 5.50057Z"/></g></svg> <strong>${escapeHTML(u.relationship)}</strong>${partnerChip}</div>`;
-    }
-
-    (function(){
-      function gcPdSec(title, html){
-        if(!html) return '';
-        return '<div class="gc-pd-section"><div class="gc-pd-sec-title">'+title+'</div>'+html+'</div>';
-      }
-      dHtml = (basicHtml ? '<div class="gc-pd-section gc-pd-section-basic">'+basicHtml+'</div>' : '')
-        + gcPdSec('Contact', contactHtml)
-        + gcPdSec('Location', locationHtml)
-        + gcPdSec('Work', workHtml)
-        + gcPdSec('Education', eduHtml)
-        + gcPdSec('Skills', skillsHtml);
-    })();
-
-    document.getElementById('other-profile-details-display').innerHTML=dHtml; 
+    document.getElementById('other-profile-details-display').innerHTML =
+        gcBuildProfileDetailsHTML(u, { isOwn: false }); 
     
     const isBlocked=currentUserData.blockedUsers?.includes(uid);
     const isFollowing=!!(currentUserData.following&&currentUserData.following.includes(uid));
@@ -29341,64 +29267,8 @@ ${gcDisplayName}
     const bioEl=document.getElementById('profile-bio-display');
     if(bioEl)bioEl.textContent=currentUserData.bio||'';
     
-        let dHtml='', basicHtml='', contactHtml='', locationHtml='', workHtml='', eduHtml='', skillsHtml='';
-    // Order: Gender → Phone → Email → Home town → Current location → Profession → Join date → Relationship
-    // Icons: regular (ph) + black via CSS .detail-item > i
-    if(currentUserData.gender)basicHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM15 9C15 10.6569 13.6569 12 12 12C10.3431 12 9 10.6569 9 9C9 7.34315 10.3431 6 12 6C13.6569 6 15 7.34315 15 9ZM12 20.5C13.784 20.5 15.4397 19.9504 16.8069 19.0112C17.4108 18.5964 17.6688 17.8062 17.3178 17.1632C16.59 15.8303 15.0902 15 11.9999 15C8.90969 15 7.40997 15.8302 6.68214 17.1632C6.33105 17.8062 6.5891 18.5963 7.19296 19.0111C8.56018 19.9503 10.2159 20.5 12 20.5Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(currentUserData.gender)}</strong></div>`;
-    if(currentUserData.phone) contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z"/></svg> <strong>${escapeHTML(currentUserData.phone)}</strong></div>`;
-    if(currentUserData.email){
-        const emLock = currentUserData.emailPrivacy === 'only_me' ? ' <i class="ph-light ph-lock" style="font-size:13px;color:var(--text-muted);margin-left:2px;" title="Only visible to you"></i>' : '';
-        contactHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157ZM18.5762 7.51986C18.8413 7.83807 18.7983 8.31099 18.4801 8.57617L16.2837 10.4066C15.3973 11.1452 14.6789 11.7439 14.0448 12.1517C13.3843 12.5765 12.7411 12.8449 12 12.8449C11.2589 12.8449 10.6157 12.5765 9.95518 12.1517C9.32112 11.7439 8.60271 11.1452 7.71636 10.4066L5.51986 8.57617C5.20165 8.31099 5.15866 7.83807 5.42383 7.51986C5.68901 7.20165 6.16193 7.15866 6.48014 7.42383L8.63903 9.22291C9.57199 10.0004 10.2197 10.5384 10.7666 10.8901C11.2959 11.2306 11.6549 11.3449 12 11.3449C12.3451 11.3449 12.7041 11.2306 13.2334 10.8901C13.7803 10.5384 14.428 10.0004 15.361 9.22291L17.5199 7.42383C17.8381 7.15866 18.311 7.20165 18.5762 7.51986Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(currentUserData.email)}</strong>${emLock}</div>`;
-    }
-    if(currentUserData.hometown)locationHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.5 3H16C15.7239 3 15.5 3.22386 15.5 3.5V3.55891L19 6.35891V3.5C19 3.22386 18.7762 3 18.5 3Z"/><path fill-rule="evenodd" d="M20.75 10.9605L21.5315 11.5857C21.855 11.8444 22.3269 11.792 22.5857 11.4685C22.8444 11.1451 22.792 10.6731 22.4685 10.4143L14.3426 3.91362C12.9731 2.81796 11.027 2.81796 9.65742 3.91362L1.53151 10.4143C1.20806 10.6731 1.15562 11.1451 1.41438 11.4685C1.67313 11.792 2.1451 11.8444 2.46855 11.5857L3.25003 10.9605V21.25H2.00003C1.58581 21.25 1.25003 21.5858 1.25003 22C1.25003 22.4142 1.58581 22.75 2.00003 22.75H22C22.4142 22.75 22.75 22.4142 22.75 22C22.75 21.5858 22.4142 21.25 22 21.25H20.75V10.9605ZM9.25003 9.5C9.25003 7.98122 10.4812 6.75 12 6.75C13.5188 6.75 14.75 7.98122 14.75 9.5C14.75 11.0188 13.5188 12.25 12 12.25C10.4812 12.25 9.25003 11.0188 9.25003 9.5ZM12.0494 13.25C12.7143 13.25 13.2871 13.2499 13.7459 13.3116C14.2375 13.3777 14.7088 13.5268 15.091 13.909C15.4733 14.2913 15.6223 14.7625 15.6884 15.2542C15.7462 15.6842 15.7498 16.2146 15.75 16.827C15.75 16.8679 15.75 16.9091 15.75 16.9506L15.75 21.25H14.25V17C14.25 16.2717 14.2484 15.8009 14.2018 15.454C14.1581 15.1287 14.0875 15.0268 14.0304 14.9697C13.9733 14.9126 13.8713 14.842 13.546 14.7982C13.1991 14.7516 12.7283 14.75 12 14.75C11.2717 14.75 10.8009 14.7516 10.4541 14.7982C10.1288 14.842 10.0268 14.9126 9.9697 14.9697C9.9126 15.0268 9.84199 15.1287 9.79826 15.454C9.75162 15.8009 9.75003 16.2717 9.75003 17V21.25H8.25003L8.25003 16.9506C8.24999 16.2858 8.24996 15.7129 8.31163 15.2542C8.37773 14.7625 8.52679 14.2913 8.90904 13.909C9.29128 13.5268 9.76255 13.3777 10.2542 13.3116C10.7129 13.2499 11.2858 13.25 11.9507 13.25H12.0494Z" clip-rule="evenodd"/></g></svg> From <strong>${escapeHTML(currentUserData.hometown)}</strong></div>`;
-    if(currentUserData.location)locationHtml+=`<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M18.9658 14.2715C20.8371 15.0892 21.9998 16.2336 22 17.5C22 19.9853 17.5228 22 12 22C6.47715 22 2 19.9853 2 17.5C2.00019 16.2336 3.1629 15.0892 5.03418 14.2715C6.17626 16.3673 7.91865 18.1738 10.1309 19.1191C11.3198 19.6271 12.6802 19.6271 13.8691 19.1191C16.0813 18.1738 17.8237 16.3673 18.9658 14.2715Z"/><path fill-rule="evenodd" d="M12 2C15.866 2 19 4.91672 19 8.51465C19 12.0843 16.7659 16.2495 13.2803 17.7393C12.4677 18.0865 11.5323 18.0865 10.7197 17.7393C7.23412 16.2495 5.00001 12.0843 5 8.51465C5 4.91672 8.13401 2 12 2ZM12 7C10.8954 7 10 7.89543 10 9C10 10.1046 10.8954 11 12 11C13.1046 11 14 10.1046 14 9C14 7.89543 13.1046 7 12 7Z" clip-rule="evenodd"/></g></svg> Lives in <strong>${escapeHTML(currentUserData.location)}</strong></div>`;
-    if(currentUserData.profession){
-        const workLine = currentUserData.workCompany ? (escapeHTML(currentUserData.profession) + ' · ' + escapeHTML(currentUserData.workCompany)) : escapeHTML(currentUserData.profession);
-        workHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12.052 1.25H11.948C11.0495 1.24997 10.3003 1.24995 9.70552 1.32991C9.07773 1.41432 8.51093 1.59999 8.05546 2.05546C7.59999 2.51093 7.41432 3.07773 7.32991 3.70552C7.24995 4.3003 7.24997 5.04951 7.25 5.94799V6.02572C5.22882 6.09185 4.01511 6.32803 3.17157 7.17157C2 8.34315 2 10.2288 2 14C2 17.7712 2 19.6569 3.17157 20.8284C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.8284C22 19.6569 22 17.7712 22 14C22 10.2288 22 8.34315 20.8284 7.17157C19.9849 6.32803 18.7712 6.09185 16.75 6.02572V5.94801C16.75 5.04954 16.7501 4.3003 16.6701 3.70552C16.5857 3.07773 16.4 2.51093 15.9445 2.05546C15.4891 1.59999 14.9223 1.41432 14.2945 1.32991C13.6997 1.24995 12.9505 1.24997 12.052 1.25ZM15.25 6.00189V6C15.25 5.03599 15.2484 4.38843 15.1835 3.9054C15.1214 3.44393 15.0142 3.24644 14.8839 3.11612C14.7536 2.9858 14.5561 2.87858 14.0946 2.81654C13.6116 2.7516 12.964 2.75 12 2.75C11.036 2.75 10.3884 2.7516 9.90539 2.81654C9.44393 2.87858 9.24644 2.9858 9.11612 3.11612C8.9858 3.24644 8.87858 3.44393 8.81654 3.9054C8.7516 4.38843 8.75 5.03599 8.75 6V6.00189C9.14203 6 9.55807 6 10 6H14C14.4419 6 14.858 6 15.25 6.00189ZM17 9C17 9.55229 16.5523 10 16 10C15.4477 10 15 9.55229 15 9C15 8.44772 15.4477 8 16 8C16.5523 8 17 8.44772 17 9ZM8 10C8.55228 10 9 9.55229 9 9C9 8.44772 8.55228 8 8 8C7.44772 8 7 8.44772 7 9C7 9.55229 7.44772 10 8 10Z" clip-rule="evenodd"/></svg> <strong>${workLine}</strong></div>`;
-    }
-    if(Array.isArray(currentUserData.education) && currentUserData.education.length){
-        currentUserData.education.forEach(function(ed){
-            const school = (ed && (ed.school || ed.name)) ? (ed.school || ed.name) : '';
-            if(school) eduHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M14.217 3.49965C12.796 2.83345 11.2035 2.83345 9.78252 3.49965L5.48919 5.51246C6.27114 5.59683 6.98602 6.0894 7.31789 6.86377C7.80739 8.00594 7.2783 9.32867 6.13613 9.81817L5.06046 10.2792C4.52594 10.5082 4.22261 10.6406 4.01782 10.7456C4.0167 10.7619 4.01564 10.7788 4.01465 10.7962L9.78261 13.5003C11.2036 14.1665 12.7961 14.1665 14.2171 13.5003L20.9082 10.3634C22.3637 9.68105 22.3637 7.31899 20.9082 6.63664L14.217 3.49965Z"/><path d="M4.9998 12.9147V16.6254C4.9998 17.6334 5.50331 18.5772 6.38514 19.0656C7.85351 19.8787 10.2038 21 11.9998 21C13.7958 21 16.1461 19.8787 17.6145 19.0656C18.4963 18.5772 18.9998 17.6334 18.9998 16.6254V12.9148L14.8538 14.8585C13.0294 15.7138 10.9703 15.7138 9.14588 14.8585L4.9998 12.9147Z"/><path d="M5.54544 8.43955C5.92616 8.27638 6.10253 7.83547 5.93936 7.45475C5.7762 7.07403 5.33529 6.89767 4.95456 7.06083L3.84318 7.53714C3.28571 7.77603 2.81328 7.97849 2.44254 8.18705C2.04805 8.40898 1.70851 8.66944 1.45419 9.05513C1.19986 9.44083 1.09421 9.85551 1.04563 10.3055C0.999964 10.7284 0.999981 11.2424 1 11.8489V14.7502C1 15.1644 1.33579 15.5002 1.75 15.5002C2.16422 15.5002 2.5 15.1644 2.5 14.7502V11.8878C2.5 11.232 2.50101 10.7995 2.53696 10.4665C2.57095 10.1517 2.63046 9.99612 2.70645 9.88087C2.78244 9.76562 2.90202 9.64964 3.178 9.49438C3.46985 9.33019 3.867 9.15889 4.46976 8.90056L5.54544 8.43955Z"/></g></svg> <strong>${escapeHTML(school)}</strong></div>`;
-        });
-    }
-    
-    if(currentUserData.skills && String(currentUserData.skills).trim()){
-        skillsHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11.5 2C7.35786 2 4 5.43595 4 9.67442C4 11.9468 4.96602 13.9892 6.49859 15.3934C7.0094 15.8614 7.38782 16.2082 7.65601 16.4598C7.7901 16.5855 7.89262 16.6838 7.9683 16.7592C8.00601 16.7968 8.03486 16.8266 8.05635 16.8496C8.06699 16.861 8.07499 16.8699 8.0808 16.8766C8.08649 16.8831 8.0892 16.8864 8.0892 16.8864C8.32571 17.1851 8.3769 17.2622 8.40739 17.332C8.43787 17.4018 8.45982 17.4922 8.51949 17.8717C8.54305 18.0216 8.54545 18.2782 8.54545 18.9767L8.54545 19.0067C8.54544 19.4158 8.54543 19.7687 8.57107 20.0583C8.5982 20.3645 8.65825 20.6677 8.81949 20.9535C8.99902 21.2717 9.25723 21.5359 9.56818 21.7196C9.84747 21.8846 10.1438 21.946 10.443 21.9738C10.726 22 11.0709 22 11.4707 22H11.5293C11.9291 22 12.274 22 12.557 21.9738C12.8562 21.946 13.1525 21.8846 13.4318 21.7196C13.7428 21.5359 14.001 21.2717 14.1805 20.9535C14.3418 20.6677 14.4018 20.3645 14.4289 20.0583C14.4546 19.7687 14.4546 19.4158 14.4545 19.0067V18.9767C14.4545 18.2782 14.457 18.0216 14.4805 17.8717C14.5402 17.4922 14.5621 17.4018 14.5926 17.332C14.6231 17.2622 14.6743 17.1851 14.9108 16.8864C14.9108 16.8864 14.9133 16.8834 14.9192 16.8766C14.925 16.8699 14.933 16.861 14.9436 16.8496C14.9651 16.8266 14.994 16.7968 15.0317 16.7592C15.1074 16.6838 15.2099 16.5855 15.344 16.4598C15.6122 16.2082 15.9906 15.8614 16.5014 15.3934C18.034 13.9892 19 11.9468 19 9.67442C19 5.43595 15.6421 2 11.5 2ZM13.0851 19.6744H9.91494C9.91791 19.7714 9.92239 19.8561 9.92914 19.9323C9.94769 20.1418 9.97899 20.2178 10.0004 20.2558C10.0603 20.3619 10.1463 20.4499 10.25 20.5112C10.2871 20.5331 10.3615 20.5651 10.5661 20.5841C10.7802 20.604 11.0626 20.6047 11.5 20.6047C11.9374 20.6047 12.2198 20.604 12.4339 20.5841C12.6385 20.5651 12.7129 20.5331 12.75 20.5112C12.8537 20.4499 12.9397 20.3619 12.9996 20.2558C13.021 20.2178 13.0523 20.1418 13.0709 19.9323C13.0776 19.8561 13.0821 19.7714 13.0851 19.6744ZM12.6105 8.17647C12.9169 8.40042 12.9879 8.83616 12.769 9.1497L11.591 10.8372H12.9934C13.2488 10.8372 13.4828 10.9833 13.5996 11.2156C13.7165 11.448 13.6966 11.7277 13.5482 11.9404L11.6001 14.7311C11.3813 15.0446 10.9555 15.1173 10.649 14.8933C10.3426 14.6693 10.2716 14.2336 10.4905 13.9201L11.6685 12.2326H10.2661C10.0107 12.2326 9.77673 12.0865 9.65986 11.8541C9.54299 11.6218 9.56284 11.342 9.71129 11.1294L11.6593 8.33867C11.8782 8.02513 12.304 7.95251 12.6105 8.17647Z" clip-rule="evenodd"/></svg> <strong>${escapeHTML(String(currentUserData.skills).trim())}</strong></div>`;
-    }
-if(currentUserData.dob){
-        const myDobDisp = (typeof gcFormatDobDisplay === 'function') ? gcFormatDobDisplay(currentUserData.dob) : null;
-        if(myDobDisp){
-            const privLockIcon = currentUserData.dobPrivacy === 'private' ? ' <i class="ph-light ph-lock" style="font-size:13px; color:var(--text-muted); margin-left:2px;" title="Only visible to you"></i>' : '';
-            basicHtml += `<div class="detail-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><path fill="currentColor" d="m15 1.784-.796.795a1.125 1.125 0 1 0 1.591 0L15 1.784ZM12 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L12 1.784ZM9 1.784l-.796.795a1.125 1.125 0 1 0 1.591 0L9 1.784ZM9.75 7.547c.498-.021.998-.035 1.5-.042V6.75a.75.75 0 0 1 1.5 0v.755c.502.007 1.002.021 1.5.042V6.75a.75.75 0 0 1 1.5 0v.88l.307.022c1.55.117 2.693 1.427 2.693 2.946v1.018a62.182 62.182 0 0 0-13.5 0v-1.018c0-1.519 1.143-2.829 2.693-2.946l.307-.022v-.88a.75.75 0 0 1 1.5 0v.797ZM12 12.75c-2.472 0-4.9.184-7.274.54-1.454.217-2.476 1.482-2.476 2.916v.384a4.104 4.104 0 0 1 2.585.364 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 3.67 0 2.605 2.605 0 0 0 2.33 0 4.104 4.104 0 0 1 2.585-.364v-.384c0-1.434-1.022-2.7-2.476-2.917A49.138 49.138 0 0 0 12 12.75ZM21.75 18.131a2.604 2.604 0 0 0-1.915.165 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.605 2.605 0 0 0-2.33 0 4.104 4.104 0 0 1-3.67 0 2.604 2.604 0 0 0-1.915-.165v2.494c0 1.035.84 1.875 1.875 1.875h15.75c1.035 0 1.875-.84 1.875-1.875v-2.494Z"/></svg> <strong>${escapeHTML(myDobDisp)}</strong>${privLockIcon}</div>`;
-        }
-    }
-    basicHtml += (typeof gcJoinDateHtml === 'function' ? gcJoinDateHtml(currentUserData, { allowAuthFallback: true }) : '');
-    if(currentUserData.relationship){
-        let partnerChip = '';
-        if(currentUserData.partnerStatus === 'confirmed' && currentUserData.partnerUid){
-            const av = currentUserData.partnerAvatar ? `<img src="${escapeHTML(currentUserData.partnerAvatar)}" alt="">` : '';
-            partnerChip = `<span class="gc-rel-chip" onclick="event.stopPropagation(); viewUserProfile('${currentUserData.partnerUid}')">with ${av}${escapeHTML(currentUserData.partnerName || 'Partner')}</span>`;
-        } else if(currentUserData.partnerStatus === 'pending' && currentUserData.partnerUid){
-            partnerChip = `<span class="gc-rel-chip"><span class="pend">⏳ Pending confirmation</span></span>`;
-        }
-        basicHtml+=`<div class="detail-item detail-rel"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" style="width:20px;height:20px;flex-shrink:0;display:block;" aria-hidden="true"><g fill="currentColor"><path d="M16.5 13.2867C18.1618 11.4633 20.0719 11.7673 21.1475 13.0191C21.6736 13.6315 21.9999 14.4711 21.9999 15.399C22 18.2238 19.7892 19.7294 18.1709 21.0767C17.5999 21.5522 17.05 21.9996 16.5 21.9996C15.95 21.9996 15.4001 21.5522 14.8291 21.0767C14.6905 20.9613 14.5469 20.8446 14.4014 20.7262L14.3584 20.691C12.814 19.4342 11 17.9578 11 15.399C11.0002 12.5744 14.0252 10.5712 16.5 13.2867Z"/><path d="M12 5.50057C16.4998 0.825398 22 4.27435 22 9.13729C22 9.97072 21.8814 10.7378 21.6709 11.4478C20.952 10.8704 20.0507 10.5052 19.0518 10.4996C18.1619 10.4946 17.2938 10.7746 16.499 11.3101C15.1102 10.3773 13.543 10.2518 12.1699 10.9146C10.5347 11.7041 9.50009 13.4702 9.5 15.399C9.5 17.7042 10.6488 19.3217 11.8418 20.4937C10.8946 20.4185 9.94528 19.6859 8.96191 18.9107C8.68492 18.6924 8.39827 18.4715 8.10645 18.2467C5.29843 16.0832 2.00018 13.5421 2 9.13729C2 4.27435 7.50016 0.825398 12 5.50057Z"/></g></svg> <strong>${escapeHTML(currentUserData.relationship)}</strong>${partnerChip}</div>`;
-    }
-
-    (function(){
-      function gcPdSec(title, html){
-        if(!html) return '';
-        return '<div class="gc-pd-section"><div class="gc-pd-sec-title">'+title+'</div>'+html+'</div>';
-      }
-      dHtml = (basicHtml ? '<div class="gc-pd-section gc-pd-section-basic">'+basicHtml+'</div>' : '')
-        + gcPdSec('Contact', contactHtml)
-        + gcPdSec('Location', locationHtml)
-        + gcPdSec('Work', workHtml)
-        + gcPdSec('Education', eduHtml)
-        + gcPdSec('Skills', skillsHtml);
-    })();
-
-    setSafeHTML('profile-details-display', dHtml);
+    setSafeHTML('profile-details-display',
+        gcBuildProfileDetailsHTML(currentUserData, { isOwn: true }));
     
     const followersCount = document.getElementById('my-followers-count');
     const followingCount = document.getElementById('my-following-count');
@@ -29450,8 +29320,8 @@ try{
 
 // ═══════════════════════════════════════════════════════
 function gcSyncCoverTopbarMode(){
-  /* Unified profile layout: topbar is always normal (solid/sticky).
-     Clear any legacy transparent-over-cover classes so they never stick. */
+  /* Clear legacy state classes. Current cover positioning is derived from
+     the active profile header's gc-has-cover state in the stylesheet. */
   const body = document.body;
   if(!body) return;
   body.classList.remove('gc-own-cover-topbar');
