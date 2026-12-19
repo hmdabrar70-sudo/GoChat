@@ -6252,6 +6252,35 @@ box-shadow:0 6px 14px -4px var(--accent-glow);
 .tag-chip-remove .material-symbols-outlined {
   font-size: 14px;
 }
+
+/* Tag Person · mutual-follow picker */
+.gc-tag-modal-box{width:min(440px, calc(100vw - 32px));}
+.gc-tag-modal-help{margin:-6px 0 14px;color:var(--text-muted);font-size:12px;line-height:1.45;}
+.gc-tag-search-wrap{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 13px;margin-bottom:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2);color:var(--text-muted);box-sizing:border-box;}
+.gc-tag-search-wrap i{font-size:18px;flex:0 0 auto;}
+.gc-tag-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;}
+.gc-tag-search-wrap input::placeholder{color:var(--text-muted);opacity:.9;}
+.gc-tag-friends-list{flex:1;min-height:110px;max-height:min(44vh,360px);overflow-y:auto;margin:0 0 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.gc-tag-person{width:100%;min-height:66px;align-items:center!important;gap:12px;padding:10px 8px;text-align:left;color:var(--text);font-family:inherit;}
+.gc-tag-person .gc-tag-person-avatar{width:44px!important;height:44px!important;flex:0 0 44px!important;overflow:hidden;border-radius:50%;}
+.gc-tag-person .gc-tag-person-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.gc-tag-person-info{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.gc-tag-person-name{overflow:hidden;color:var(--text);font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;}
+.gc-tag-person-handle{overflow:hidden;color:var(--text-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap;}
+.gc-tag-person-check{width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex:0 0 22px;border:1.5px solid var(--border);border-radius:50%;color:transparent;font-size:13px;transition:background .16s,border-color .16s,color .16s;}
+.gc-tag-person.is-selected .gc-tag-person-check{background:var(--accent);border-color:var(--accent);color:#fff;}
+.gc-tag-person.is-selected{background:var(--accent-glow);}
+.gc-tag-person[hidden]{display:none!important;}
+.gc-tag-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 18px;text-align:center;color:var(--text-muted);}
+.gc-tag-empty>i{font-size:28px;color:var(--text-muted);}
+.gc-tag-empty strong{color:var(--text);font-size:14px;}
+.gc-tag-empty span{max-width:270px;font-size:12px;line-height:1.45;}
+.gc-tag-retry{margin-top:6px;padding:8px 16px;border:1px solid var(--border);border-radius:20px;background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:600;}
+.gc-tag-no-search-results{padding:18px 12px;text-align:center;color:var(--text-muted);font-size:13px;}
+.tag-chip-remove{border:0;padding:0;font-size:14px;}
+.tag-chip-remove i{font-size:12px;}
+.mention-item .mention-handle{margin-top:2px;color:var(--text-muted);font-size:11px;line-height:1.2;}
+
 /* @ Mention System Styles */
 .mention-dropdown {
   display: none;
@@ -16511,12 +16540,12 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
 
 <div class="mention-dropdown" id="post-mention-dropdown"></div>
 
-<div id="compose-img-preview" style="display:none;margin-top:16px;">
-<div class="tag-preview-container" id="tag-preview-container">
-  <div class="tag-preview-label">Tagged Person</div>
+<div class="tag-preview-container" id="tag-preview-container" aria-live="polite">
+  <div class="tag-preview-label">Tagged People</div>
   <div class="tag-preview-list" id="tag-preview-list"></div>
 </div>
-<div class="compose-img-grid" id="compose-img-grid"></div>
+<div id="compose-img-preview" style="display:none;margin-top:16px;">
+  <div class="compose-img-grid" id="compose-img-grid"></div>
 </div>
 </div>
 </div><!-- /#create-post-screen -->
@@ -16649,11 +16678,16 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
 </div>
 
 <div class="modal-overlay" id="tag-modal" style="z-index: 1000;">
-<div class="modal-box" style="max-height:80vh;display:flex;flex-direction:column;">
-<button class="modal-close" onclick="closeTagModal()"><i class="ph-light ph-x"></i></button>
-<div class="modal-title">Tag Person</div>
-<div id="tag-friends-list" style="overflow-y:auto;flex:1;margin-bottom:20px;max-height:300px;"></div>
-<button class="btn-primary" onclick="closeTagModal()">Done</button>
+<div class="modal-box gc-tag-modal-box" style="max-height:80vh;display:flex;flex-direction:column;">
+<button class="modal-close" onclick="closeTagModal()" aria-label="Close"><i class="ph-light ph-x"></i></button>
+<div class="modal-title">Tag People</div>
+<div class="gc-tag-modal-help">You can tag people who follow you and whom you follow back.</div>
+<label class="gc-tag-search-wrap" for="tag-friends-search">
+  <i class="ph-light ph-magnifying-glass" aria-hidden="true"></i>
+  <input id="tag-friends-search" type="search" autocomplete="off" placeholder="Search by name or username" oninput="gcFilterTagPeople(this.value)">
+</label>
+<div id="tag-friends-list" class="gc-tag-friends-list" aria-live="polite"></div>
+<button class="btn-primary" type="button" onclick="closeTagModal()">Done</button>
 </div>
 </div>
 
@@ -17592,6 +17626,10 @@ let activeCommentPostId=null,commentPanelListener=null;
 let currentFeedTab='foryou';
 let currentTaggedFriends=[];
 let currentTaggedNames = [];
+let gcTagModalLoadToken=0;
+let gcTagPeopleCache=[];
+let gcTagPeopleCacheUid=null;
+let gcTagPeopleCacheAt=0;
     let currentEditPostId=null;
 let activeStoryGroup=[];
 let currentStoryIndex=0;
@@ -18964,6 +19002,7 @@ try{ if(typeof gcUpdateFrBadge === 'function') gcUpdateFrBadge(); }catch(_e){} c
 db.collection('users').doc(user.uid).onSnapshot(doc=>{
 if(doc.exists){
 currentUserData=doc.data();
+gcTagPeopleCacheAt=0;
 updateActiveStatusUI();
 if(currentUserData.showActiveStatus !== false && !gcActiveStatusHeartbeat) gcStartActivePresence();
 if(currentUserData.showActiveStatus === false && gcActiveStatusHeartbeat) gcStopActivePresence();
@@ -26840,55 +26879,187 @@ checkPostInputs();
 }
 
 
-async function openTagModal(){
-    document.getElementById('tag-modal').classList.add('open');
-    const list=document.getElementById('tag-friends-list');
-    const friends=currentUserData.friends||[];
-    if(friends.length===0){
-        list.innerHTML='<div class="empty-feed" style="padding:20px;">No friends to tag</div>';
-        return;
-    }
-    list.innerHTML = gcModernLoader('Loading friends', 'list');
-
-    const friendDocs = friends.map(fId => db.collection('users').doc(fId).get());
-    const snapshots = await Promise.all(friendDocs);
-
-    let html = '';
-    snapshots.forEach((snap, index) => {
-        if(snap.exists){
-            const u=snap.data();
-            const fId = friends[index];
-            const isTagged=currentTaggedFriends.includes(fId);
-            const safeName=escapeHTML(u.name);
-            const avHtml=(typeof gcAvatarInnerHtml==='function')?gcAvatarInnerHtml(u.id,u.avatar,u.name):(gcIsValidAvatarUrl(u.avatar)?`<img src="${escapeHTML(u.avatar)}">`:'');
-            
-            // এখানে onclick এর ভেতর safeName পাস করা হয়েছে
-            html+=`<div class="msg-item" onclick="toggleTag('${fId}', '${safeName}', this)">
-            <div class="avatar">${avHtml}</div>
-            <div class="msg-info" style="margin-left:10px;">${safeName}</div>
-            <input type="checkbox" ${isTagged?'checked':''} style="pointer-events:none;width:20px;height:20px;accent-color:var(--accent);">
-            </div>`;
-        }
-    });
-    list.innerHTML = html || '<div class="empty-feed">No friends found</div>';
+/* Refresh only the signed-in user's follow graph; no collection-wide scan. */
+async function gcRefreshMyMutualFollowIds(){
+  if(!currentUser || !currentUser.uid) throw new Error('Sign in to continue');
+  const ownSnap = await db.collection('users').doc(currentUser.uid).get();
+  if(!ownSnap.exists) throw new Error('Your profile could not be loaded');
+  currentUserData = Object.assign({}, currentUserData || {}, ownSnap.data() || {});
+  return (typeof gcMyMutualUids === 'function') ? gcMyMutualUids() : [];
 }
 
-function toggleTag(uid, name, el){
-  const cb=el.querySelector('input');
-  if(currentTaggedFriends.includes(uid)){
-    currentTaggedFriends=currentTaggedFriends.filter(id=>id!==uid);
-    currentTaggedNames=currentTaggedNames.filter(n=>n!==name);
-    cb.checked=false;
+/* Shared eligibility source for post tags and post-caption @mentions.
+   A person is taggable only when both follow directions exist in the current user's graph. */
+async function gcLoadMutualTagPeople(forceRefresh){
+  if(!currentUser || !currentUser.uid) throw new Error('Sign in to tag people');
+  const now = Date.now();
+  if(!forceRefresh && gcTagPeopleCacheUid === currentUser.uid && (now - gcTagPeopleCacheAt) < 15000){
+    return gcTagPeopleCache.slice();
+  }
+
+  const mutualIds = await gcRefreshMyMutualFollowIds();
+  const ids = Array.from(new Set((mutualIds || []).map(function(id){ return String(id || '').trim(); }).filter(function(id){ return id && id !== String(currentUser.uid); })));
+  if(!ids.length){
+    gcTagPeopleCache = [];
+    gcTagPeopleCacheUid = currentUser.uid;
+    gcTagPeopleCacheAt = Date.now();
+    return [];
+  }
+
+  const people = [];
+  let failedReads = 0;
+  for(let offset = 0; offset < ids.length; offset += 20){
+    const chunk = ids.slice(offset, offset + 20);
+    const snapshots = await Promise.all(chunk.map(function(uid){
+      return db.collection('users').doc(uid).get().catch(function(error){
+        failedReads++;
+        console.warn('Tag profile read failed:', uid, error);
+        return null;
+      });
+    }));
+    snapshots.forEach(function(snap){
+      if(!snap || !snap.exists) return;
+      const data = snap.data() || {};
+      people.push({
+        id: snap.id,
+        name: data.name || data.username || 'User',
+        username: String(data.username || data.usernameLower || '').replace(/^@+/, ''),
+        avatar: data.avatar || '',
+        email: data.email || '',
+        isVerified: !!data.isVerified,
+        isLeader: !!data.isLeader
+      });
+    });
+  }
+  if(failedReads) throw new Error('Could not load every mutual follower profile');
+
+  people.sort(function(a, b){
+    return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity:'base' });
+  });
+  gcTagPeopleCache = people;
+  gcTagPeopleCacheUid = currentUser.uid;
+  gcTagPeopleCacheAt = Date.now();
+
+  // Keep existing in-memory user cache aligned without changing its data schema.
+  try{
+    const cache = Array.isArray(allUsersCache) ? allUsersCache : (Array.isArray(window.allUsersCache) ? window.allUsersCache : null);
+    if(cache){
+      people.forEach(function(person){
+        const index = cache.findIndex(function(item){ return item && item.id === person.id; });
+        if(index >= 0) Object.assign(cache[index], person);
+        else cache.push(Object.assign({}, person));
+      });
+    }
+  }catch(e){}
+  return people.slice();
+}
+
+function gcRenderTagPeople(people){
+  const list = document.getElementById('tag-friends-list');
+  if(!list) return;
+  if(!Array.isArray(people) || !people.length){
+    list.innerHTML = '<div class="gc-tag-empty"><i class="ph-light ph-users-three" aria-hidden="true"></i><strong>No mutual followers yet</strong><span>Follow someone who also follows you, and they will appear here.</span></div>';
+    return;
+  }
+
+  const html = people.map(function(user){
+    const uid = String(user.id || '');
+    const name = String(user.name || 'User');
+    const username = String(user.username || '').replace(/^@+/, '');
+    const safeUid = escapeHTML(uid);
+    const safeName = escapeHTML(name);
+    const handle = username ? '@' + username : 'ID: ' + uid;
+    const safeHandle = escapeHTML(handle);
+    const searchText = normalizeUserSearchText([name, username, uid].join(' '));
+    const safeSearch = escapeHTML(searchText);
+    const avatarHtml = (typeof gcAvatarInnerHtml === 'function')
+      ? gcAvatarInnerHtml(uid, user.avatar, name)
+      : (gcIsValidAvatarUrl(user.avatar) ? '<img src="' + escapeHTML(user.avatar) + '" alt="">' : '');
+    const selected = currentTaggedFriends.includes(uid);
+    return '<button type="button" class="msg-item gc-tag-person' + (selected ? ' is-selected' : '') + '" data-uid="' + safeUid + '" data-name="' + safeName + '" data-search="' + safeSearch + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+      '<span class="avatar gc-tag-person-avatar">' + avatarHtml + '</span>' +
+      '<span class="msg-info gc-tag-person-info"><span class="gc-tag-person-name">' + safeName + '</span><span class="gc-tag-person-handle">' + safeHandle + '</span></span>' +
+      '<span class="gc-tag-person-check" aria-hidden="true"><i class="ph-bold ph-check"></i></span>' +
+      '</button>';
+  }).join('');
+  list.innerHTML = html + '<div class="gc-tag-no-search-results" hidden>No matching people found.</div>';
+  list.querySelectorAll('.gc-tag-person').forEach(function(button){
+    button.addEventListener('click', function(){ toggleTag(button.getAttribute('data-uid'), button); });
+  });
+  gcFilterTagPeople((document.getElementById('tag-friends-search') || {}).value || '');
+}
+
+async function openTagModal(){
+  const modal = document.getElementById('tag-modal');
+  const list = document.getElementById('tag-friends-list');
+  if(!modal || !list) return;
+  modal.classList.add('open');
+  const requestId = ++gcTagModalLoadToken;
+  const search = document.getElementById('tag-friends-search');
+  if(search) search.value = '';
+  list.innerHTML = gcModernLoader('Loading mutual followers', 'list');
+
+  try{
+    const people = await gcLoadMutualTagPeople(true);
+    if(requestId !== gcTagModalLoadToken || !modal.classList.contains('open')) return;
+
+    const eligible = new Set(people.map(function(person){ return person.id; }));
+    const previousCount = currentTaggedFriends.length;
+    const keptIds = [], keptNames = [];
+    currentTaggedFriends.forEach(function(uid, index){
+      if(eligible.has(uid)){
+        keptIds.push(uid);
+        keptNames.push(currentTaggedNames[index] || (people.find(function(p){ return p.id === uid; }) || {}).name || 'User');
+      }
+    });
+    currentTaggedFriends = keptIds;
+    currentTaggedNames = keptNames;
+    if(currentTaggedFriends.length !== previousCount){
+      updateTagCount();
+      updateTagPreview();
+      showToast('A tag was removed because the mutual follow is no longer active');
+    }
+    gcRenderTagPeople(people);
+  }catch(error){
+    if(requestId !== gcTagModalLoadToken || !modal.classList.contains('open')) return;
+    console.error('openTagModal', error);
+    list.innerHTML = '<div class="gc-tag-empty"><i class="ph-light ph-warning-circle" aria-hidden="true"></i><strong>Could not load people</strong><span>Check your connection and try again.</span><button type="button" class="gc-tag-retry" id="gc-tag-retry">Retry</button></div>';
+    const retry = document.getElementById('gc-tag-retry');
+    if(retry) retry.addEventListener('click', function(){ openTagModal(); });
+  }
+}
+
+function gcFilterTagPeople(query){
+  const list = document.getElementById('tag-friends-list');
+  if(!list) return;
+  const term = normalizeUserSearchText(query || '');
+  const rows = Array.from(list.querySelectorAll('.gc-tag-person'));
+  let visible = 0;
+  rows.forEach(function(row){
+    const match = !term || normalizeUserSearchText(row.getAttribute('data-search') || '').indexOf(term) !== -1;
+    row.hidden = !match;
+    if(match) visible++;
+  });
+  const empty = list.querySelector('.gc-tag-no-search-results');
+  if(empty) empty.hidden = !rows.length || visible > 0;
+}
+
+function toggleTag(uid, el){
+  uid = String(uid || '');
+  if(!uid || !el) return;
+  const name = el.getAttribute('data-name') || 'User';
+  const existingIndex = currentTaggedFriends.indexOf(uid);
+  if(existingIndex !== -1){
+    currentTaggedFriends.splice(existingIndex, 1);
+    currentTaggedNames.splice(existingIndex, 1);
   }else{
     currentTaggedFriends.push(uid);
     currentTaggedNames.push(name);
-    cb.checked=true;
   }
-  const tagCount=document.getElementById('tag-count');
-  tagCount.style.display=currentTaggedFriends.length>0?'inline-block':'none';
-  tagCount.textContent=currentTaggedFriends.length;
-  
-  // নতুন: ট্যাগ প্রিভিউ আপডেট করবে
+  const selected = currentTaggedFriends.includes(uid);
+  el.classList.toggle('is-selected', selected);
+  el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  updateTagCount();
   updateTagPreview();
 }
 
@@ -26897,36 +27068,25 @@ function toggleTag(uid, name, el){
 function updateTagPreview(){
   const container = document.getElementById('tag-preview-container');
   const list = document.getElementById('tag-preview-list');
-  const nameEl = document.getElementById('modal-composer-name'); // নতুন লাইন
+  const nameEl = document.getElementById('modal-composer-name');
+  if(!container || !list) return;
 
   if(currentTaggedFriends.length === 0){
     container.classList.remove('show');
     list.innerHTML = '';
-    
-if(currentUserData) {
-   try{ gcSetComposerIdentity(); }catch(e){}
-}
-if (typeof gcRenderLocChip === 'function') gcRenderLocChip();
-return;
+    if(currentUserData){ try{ gcSetComposerIdentity(); }catch(e){} }
+    if(typeof gcRenderLocChip === 'function') gcRenderLocChip();
+    return;
   }
-  
+
   container.classList.add('show');
-  let html = '';
-  
-  currentTaggedFriends.forEach((uid, index) => {
-    const name = currentTaggedNames[index];
-    const safeName = escapeHTML(name);
-    html += `
-      <div class="tag-chip">
-        <span>@${safeName}</span>
-        <div class="tag-chip-remove" onclick="removeTagFromPreview('${uid}', '${safeName}')">
-          <i class="ph-light ph-x"></i>
-        </div>
-      </div>
-    `;
+  list.innerHTML = currentTaggedFriends.map(function(uid, index){
+    const name = currentTaggedNames[index] || 'User';
+    return '<span class="tag-chip"><span>@' + escapeHTML(name) + '</span><button type="button" class="tag-chip-remove" data-uid="' + escapeHTML(uid) + '" aria-label="Remove ' + escapeHTML(name) + ' tag"><i class="ph-light ph-x"></i></button></span>';
+  }).join('');
+  list.querySelectorAll('.tag-chip-remove').forEach(function(button){
+    button.addEventListener('click', function(){ removeTagFromPreview(button.getAttribute('data-uid')); });
   });
-  
-  list.innerHTML = html;
 
   // --- Create Post স্ক্রিনে লাইভ নাম আপডেট (নতুন আপডেট) ---
   if(nameEl && currentUserData) {
@@ -26954,34 +27114,30 @@ return;
 
 
 // নতুন ফাংশন: প্রিভিউ থেকে ট্যাগ রিমুভ করার জন্য
-function removeTagFromPreview(uid, name){
-  currentTaggedFriends = currentTaggedFriends.filter(id => id !== uid);
-  currentTaggedNames = currentTaggedNames.filter(n => n !== name);
-  
-  // ট্যাগ কাউন্ট আপডেট
-  const tagCount = document.getElementById('tag-count');
-  tagCount.style.display = currentTaggedFriends.length > 0 ? 'inline-block' : 'none';
-  tagCount.textContent = currentTaggedFriends.length;
-  
-  // প্রিভিউ আপডেট
+function removeTagFromPreview(uid){
+  const index = currentTaggedFriends.indexOf(String(uid || ''));
+  if(index !== -1){
+    currentTaggedFriends.splice(index, 1);
+    currentTaggedNames.splice(index, 1);
+  }
+  updateTagCount();
   updateTagPreview();
-  
-  // মডালের চেকবক্সও আপডেট হবে
+
   const modalList = document.getElementById('tag-friends-list');
   if(modalList){
-    const items = modalList.querySelectorAll('.msg-item');
-    items.forEach(item => {
-      const onclickAttr = item.getAttribute('onclick');
-      if(onclickAttr && onclickAttr.includes(uid)){
-        const cb = item.querySelector('input[type="checkbox"]');
-        if(cb) cb.checked = false;
-      }
-    });
+    const row = Array.from(modalList.querySelectorAll('.gc-tag-person')).find(function(item){ return item.getAttribute('data-uid') === String(uid || ''); });
+    if(row){
+      row.classList.remove('is-selected');
+      row.setAttribute('aria-pressed', 'false');
+    }
   }
 }
 
-
-function closeTagModal(){document.getElementById('tag-modal').classList.remove('open');}
+function closeTagModal(){
+  gcTagModalLoadToken++;
+  const modal = document.getElementById('tag-modal');
+  if(modal) modal.classList.remove('open');
+}
 
 function openEditPostModal(postId,currentTitle){
 closeAllDropdowns();
@@ -27437,6 +27593,32 @@ async function submitPost(){
 let title=document.getElementById('post-title').value.trim();
 var __postTaggedFriends = (currentTaggedFriends || []).slice();
 var __postTaggedNames = (currentTaggedNames || []).slice();
+if(__postTaggedFriends.length){
+    try{
+      const latestMutualIds = await gcRefreshMyMutualFollowIds();
+      const latestMutualSet = new Set(latestMutualIds);
+      const safeTaggedIds = [], safeTaggedNames = [];
+      __postTaggedFriends.forEach(function(uid, index){
+        if(latestMutualSet.has(uid)){
+          safeTaggedIds.push(uid);
+          safeTaggedNames.push(__postTaggedNames[index] || 'User');
+        }
+      });
+      if(safeTaggedIds.length !== __postTaggedFriends.length){
+        currentTaggedFriends = safeTaggedIds.slice();
+        currentTaggedNames = safeTaggedNames.slice();
+        __postTaggedFriends = safeTaggedIds;
+        __postTaggedNames = safeTaggedNames;
+        updateTagCount();
+        updateTagPreview();
+        showToast('Some tags were removed because the mutual follow is no longer active');
+      }
+    }catch(tagCheckError){
+      console.error('Post tag eligibility check failed:', tagCheckError);
+      showToast('Could not verify tagged people. Check your connection and try again.');
+      return;
+    }
+  }
 var __postLocationName = (window.currentPostLocation && window.currentPostLocation.name) ? String(window.currentPostLocation.name) : '';
 var __postAudience = window.currentPostAudience || 'public';
 var __postReplyPrivacy = window.currentPostReplyPrivacy || 'everyone';
@@ -31218,26 +31400,19 @@ let mentionData = {
   endPos: 0
 };
 
-// ফ্রেন্ডস লিস্ট লোড করে রাখা
+// Post-caption @mention suggestions use the same mutual-follow eligibility as Tag Person.
 async function loadMentionFriends() {
-  if (!currentUserData || !currentUserData.friends || currentUserData.friends.length === 0) {
+  if(!currentUser || !currentUser.uid){
     mentionData.friends = [];
     return;
   }
-  
-  try {
-    const friendDocs = currentUserData.friends.map(uid => db.collection('users').doc(uid).get());
-    const snapshots = await Promise.all(friendDocs);
-    
-    mentionData.friends = snapshots
-      .filter(doc => doc.exists)
-      .map(doc => ({
-        uid: doc.id,
-        name: doc.data().name || 'User',
-        avatar: doc.data().avatar || ''
-      }));
-  } catch (e) {
-    console.error('Error loading mention friends:', e);
+  try{
+    const people = await gcLoadMutualTagPeople(false);
+    mentionData.friends = people.map(function(user){
+      return { uid:user.id, name:user.name || 'User', username:user.username || '', avatar:user.avatar || '' };
+    });
+  }catch(error){
+    console.error('Error loading mutual mention people:', error);
     mentionData.friends = [];
   }
 }
@@ -31291,10 +31466,12 @@ function handleMentionInput(textarea, dropdownId, event) {
   
   const filterText = betweenText.toLowerCase();
   const myUid = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.uid : '';
+  const normalizedFilter = normalizeUserSearchText(filterText);
   const filtered = (mentionData.friends || []).filter(f => {
-    if(!f || !f.name) return false;
+    if(!f || !f.uid) return false;
     if(myUid && String(f.uid) === String(myUid)) return false;
-    return String(f.name).toLowerCase().includes(filterText);
+    const searchable = normalizeUserSearchText([f.name || '', f.username || '', f.uid || ''].join(' '));
+    return !normalizedFilter || searchable.indexOf(normalizedFilter) !== -1;
   });
   
   if (filtered.length === 0) {
@@ -31353,7 +31530,7 @@ function renderMentionDropdown(dropdown, friends, textarea, startPos, endPos) {
       + ' onclick="selectMentionFromEl(this)"'
       + ' onmouseenter="selectMentionIndex('+index+')">'
       + '<div class="avatar sm">'+avHtml+'</div>'
-      + '<div class="mention-info"><div class="mention-name">'+safeName+'</div></div>'
+      + '<div class="mention-info"><div class="mention-name">'+safeName+'</div><div class="mention-handle">'+escapeHTML(friend.username ? ('@' + friend.username) : ('ID: ' + uid)) +'</div></div>'
       + '</div>'
     );
   }).join('');
@@ -31406,20 +31583,22 @@ function selectMention(uid, name, startPos, endPos) {
     textarea.focus();
   }catch(e){}
   
-  if (mentionData.dropdown) {
-    hideMentionDropdown(mentionData.dropdown);
+  const sourceDropdownId = mentionData.dropdown ? mentionData.dropdown.id : '';
+  const isPostComposerMention = textarea && textarea.id === 'post-title' && sourceDropdownId === 'post-mention-dropdown';
+  const isChatMention = sourceDropdownId === 'chat-mention-dropdown';
+  if(mentionData.dropdown) hideMentionDropdown(mentionData.dropdown);
+
+  if(isChatMention){
+    try{
+      if(!window.__gcPendingChatMentions) window.__gcPendingChatMentions = [];
+      if(uid && window.__gcPendingChatMentions.indexOf(uid) === -1) window.__gcPendingChatMentions.push(uid);
+    }catch(e){}
   }
-  
-  try{
-    if(!window.__gcPendingChatMentions) window.__gcPendingChatMentions = [];
-    if(uid && window.__gcPendingChatMentions.indexOf(uid) === -1){
-      window.__gcPendingChatMentions.push(uid);
-    }
-  }catch(e){}
-  
-  if (typeof currentTaggedFriends !== 'undefined' && currentTaggedFriends && !currentTaggedFriends.includes(uid)) {
+
+  // Only a post-caption selection may modify the post's tagged UID/name arrays.
+  if(isPostComposerMention && uid && !currentTaggedFriends.includes(uid)){
     currentTaggedFriends.push(uid);
-    if(typeof currentTaggedNames !== 'undefined' && currentTaggedNames) currentTaggedNames.push(name);
+    currentTaggedNames.push(name || 'User');
     if(typeof updateTagCount === 'function') updateTagCount();
     if(typeof updateTagPreview === 'function') updateTagPreview();
   }
@@ -43070,10 +43249,10 @@ function togglePersonalInfo(type) {
 let gcRelMutualCache = [];
 const gcRelProfCache = {};
 function gcMyMutualUids(){
-const f = (currentUserData && currentUserData.following) || [];
-const r = (currentUserData && currentUserData.followers) || [];
-const rset = new Set(r);
-return f.filter(function(id){ return rset.has(id); });
+  const following = new Set((currentUserData && Array.isArray(currentUserData.following) ? currentUserData.following : []).map(function(id){ return String(id || '').trim(); }).filter(Boolean));
+  const followers = new Set((currentUserData && Array.isArray(currentUserData.followers) ? currentUserData.followers : []).map(function(id){ return String(id || '').trim(); }).filter(Boolean));
+  const ownUid = currentUser && currentUser.uid ? String(currentUser.uid) : '';
+  return Array.from(following).filter(function(id){ return id !== ownUid && followers.has(id); });
 }
 // ---------- Settings রো ----------
 (function gcInjectRelRow(){
