@@ -4047,56 +4047,6 @@ body:not(.light-mode) .chat-bubble.mine:not(.gc-media-only) .gc-msg-status-capsu
   justify-content:flex-start;
 }
 
-/* Grouped notification · stacked avatars + count badge */
-.notif-av-stack{
-  position:relative;
-  width:48px; height:48px;
-  flex-shrink:0;
-}
-.notif-av-stack .notif-av-main{
-  width:36px; height:36px;
-  border-radius:50%;
-  overflow:hidden;
-  position:absolute;
-  left:0; top:0;
-  border:2px solid var(--surface);
-  background:var(--surface-2);
-  z-index:2;
-}
-.notif-av-stack .notif-av-main img{
-  width:100%; height:100%; object-fit:cover; display:block;
-}
-.notif-av-stack .notif-av-second{
-  width:28px; height:28px;
-  border-radius:50%;
-  overflow:hidden;
-  position:absolute;
-  right:0; bottom:0;
-  border:2px solid var(--surface);
-  background:var(--surface-2);
-  z-index:1;
-}
-.notif-av-stack .notif-av-second img{
-  width:100%; height:100%; object-fit:cover; display:block;
-}
-.notif-av-stack .notif-av-count{
-  position:absolute;
-  right:-2px; top:-2px;
-  min-width:18px; height:18px;
-  padding:0 5px;
-  border-radius:999px;
-  background:var(--accent);
-  color:var(--bg);
-  font-size:10px; font-weight:800;
-  display:flex; align-items:center; justify-content:center;
-  z-index:3;
-  border:2px solid var(--surface);
-  box-sizing:border-box;
-}
-body:not(.light-mode) .notif-av-stack .notif-av-count{
-  color:#0a0a0f;
-}
-
 .msg-time{
   font-size:11px;font-weight:600;color:var(--text-muted);
   flex-shrink:0;margin-left:8px;white-space:nowrap;
@@ -9375,6 +9325,7 @@ body.light-mode #page-notifications {
     box-shadow: none; /* শ্যাডো বাতিল */
     cursor: pointer;
     position: relative;
+    touch-action: pan-y;
     transition: background 0.2s ease;
 }
 
@@ -9420,39 +9371,141 @@ body.light-mode #page-notifications {
     min-width: 0;
 }
 
-/* Type badge on avatar */
-.notif-av-wrap{
-  position:relative; width:48px; height:48px; flex-shrink:0;
+/* Relationship request actions stay inside the notification text column. */
+#notifications-list .gc-rel-notif-actions{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
 }
-.notif-av-wrap .avatar,
-.notif-av-wrap > .avatar.sm{
-  width:48px !important; height:48px !important;
+#notifications-list .gc-rel-notif-btn{
+    min-height:32px;
+    padding:6px 14px;
+    border:1px solid transparent;
+    border-radius:20px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:800;
+    line-height:1;
+    cursor:pointer;
 }
-.notif-type-badge{
-  position:absolute; right:-2px; bottom:-2px;
-  width:20px; height:20px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  border:2px solid var(--surface); font-size:10px; color:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,.18);
+#notifications-list .gc-rel-notif-btn.accept{
+    color:#fff;
+    background:#185DF1;
 }
-.notif-type-badge.like{ background:#185DF1; }
-.notif-type-badge svg.gc-act-ico,
-.notif-type-badge .gc-act-ico{
-  width:12px; height:12px; display:block;
-  color:#fff;
+#notifications-list .gc-rel-notif-btn.decline{
+    color:var(--text-secondary);
+    background:var(--surface-2);
+    border-color:var(--border);
+}
+#notifications-list .gc-rel-notif-status{
+    display:inline-flex;
+    align-items:center;
+    margin-top:10px;
+    padding:5px 10px;
+    border-radius:20px;
+    background:var(--surface-2);
+    color:var(--text-muted);
+    font-size:11px;
+    font-weight:800;
 }
 
-.notif-type-badge.comment{ background:#3b82f6; }
-.notif-type-badge.follow,
-.notif-type-badge.friend_request,
-.notif-type-badge.request_accepted{ background:#8b5cf6; }
-.notif-type-badge.tag{ background:#f59e0b; }
-.notif-type-badge.announcement{ background:var(--accent); }
-.notif-type-badge.relationship_request,
-.notif-type-badge.relationship_accepted{ background:#ec4899; }
-.notif-type-badge.story_reply{ background:#06b6d4; }
-.notif-type-badge.video{ background:#0ea5e9; }
-.notif-type-badge.default{ background:var(--text-muted); }
+/* Notification avatar + type badge · one shared geometry for every notification type */
+#notifications-list .notif-av-wrap{
+  position:relative;
+  width:54px;
+  height:54px;
+  flex:0 0 54px;
+  min-width:54px;
+  cursor:pointer;
+}
+#notifications-list .notif-av-wrap .notif-avatar{
+  width:54px !important;
+  height:54px !important;
+  min-width:54px !important;
+  flex:0 0 54px !important;
+  border-radius:50%;
+  overflow:hidden;
+  box-sizing:border-box;
+  box-shadow:none;
+}
+#notifications-list .notif-av-wrap .notif-avatar img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+#notifications-list .notif-av-wrap .gc-fl-av-badge{
+  position:absolute;
+  top:-2px;
+  right:-2px;
+  bottom:auto;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:var(--bg, #fff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 0 1px var(--border, rgba(0,0,0,.08));
+  z-index:2;
+  pointer-events:none;
+}
+#notifications-list .notif-av-wrap .gc-fl-av-badge .verified-icon,
+#notifications-list .notif-av-wrap .gc-fl-av-badge svg.verified-icon{
+  width:14px !important;
+  height:14px !important;
+  margin:0 !important;
+  display:block !important;
+}
+#notifications-list .notif-type-badge{
+  position:absolute;
+  right:-1px;
+  bottom:-1px;
+  width:20px;
+  height:20px;
+  min-width:20px;
+  min-height:20px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  border:2px solid var(--surface);
+  color:#fff;
+  font-size:12px;
+  line-height:1;
+  z-index:3;
+  box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+#notifications-list .notif-type-badge > i{
+  display:block;
+  font-size:12px !important;
+  line-height:1 !important;
+}
+#notifications-list .notif-type-badge svg,
+#notifications-list .notif-type-badge .gc-act-ico{
+  display:block;
+  width:12px !important;
+  height:12px !important;
+  min-width:12px;
+  min-height:12px;
+  color:#fff;
+}
+#notifications-list .notif-type-badge.like{ background:#185DF1; }
+#notifications-list .notif-type-badge.comment{ background:#3b82f6; }
+#notifications-list .notif-type-badge.follow,
+#notifications-list .notif-type-badge.friend_request,
+#notifications-list .notif-type-badge.request_accepted{ background:#8b5cf6; }
+#notifications-list .notif-type-badge.tag{ background:#f59e0b; }
+#notifications-list .notif-type-badge.announcement{ background:var(--accent); }
+#notifications-list .notif-type-badge.relationship_request,
+#notifications-list .notif-type-badge.relationship_accepted{ background:#ec4899; }
+#notifications-list .notif-type-badge.story_reply{ background:#06b6d4; }
+#notifications-list .notif-type-badge.video{ background:#0ea5e9; }
+#notifications-list .notif-type-badge.default{ background:var(--text-muted); }
 
 /* Post thumbnail on right — removed from notifications */
 .notif-thumb, .notif-thumb.placeholder{ display:none !important; }
@@ -9500,20 +9553,12 @@ body:not(.light-mode) .act-tab.active .notif-tab-count{
   color: var(--bg);
 }
 
-/* Swipe delete affordance */
-#notifications-list .notif-item{
-  touch-action: pan-y;
-  /* Swipe-to-delete disabled — Edit mode only */
-  transition: background .2s ease;
-}
+/* Swipe delete affordance · swipe-to-delete remains disabled; Edit mode only */
 #notifications-list .notif-item.swiping,
 #notifications-list .notif-item.swipe-out{
   transform: none !important;
   opacity: 1 !important;
 }
-
-/* Avatar clickable */
-.notif-av-wrap{ cursor:pointer; }
 
 
 /* ═══════════════════════════════════════════════════════
@@ -15244,43 +15289,6 @@ svg.verified-icon linearGradient stop{ stop-color:#185DF1 !important; }
   font-size:18px !important;
 }
 
-/* Notification list · larger avatar + verified badge holder (reuse followers design) */
-.notif-av-wrap{
-  position: relative !important;
-  width: 54px !important;
-  height: 54px !important;
-  flex-shrink: 0 !important;
-}
-.notif-av-wrap .avatar.sm{
-  width: 54px !important;
-  height: 54px !important;
-}
-.notif-av-wrap .gc-fl-av-badge{
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--bg, #fff);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 0 1px var(--border, rgba(0,0,0,.08));
-  z-index: 2;
-  pointer-events: none;
-}
-.notif-av-wrap .gc-fl-av-badge .verified-icon,
-.notif-av-wrap .gc-fl-av-badge svg.verified-icon{
-  width: 14px !important;
-  height: 14px !important;
-  margin: 0 !important;
-  display: block !important;
-}
-.notif-type-badge{
-  /* keep existing type badge; ensure not colliding with verified */
-  z-index: 3;
-}
 
 .chat-dropdown-item svg{ width:20px; height:20px; flex-shrink:0; display:block; }
 .chat-dropdown-item{ display:flex; align-items:center; gap:12px; }
@@ -19181,14 +19189,18 @@ notifUnsub = db.collection('notifications').where('toUid', '==', user.uid).onSna
               };
             } catch(e) {}
             onClickAction += " openAnnouncementFromNotif('"+String(data.id).replace(/'/g, '')+"');";
+        } else if (data.type === 'relationship_request') {
+            onClickAction += data.fromUid
+              ? (" gcOpenRelationshipRequestFromNotif('"+data.fromUid+"','"+data.id+"');")
+              : " showToast('Relationship request unavailable');";
+        } else if (data.type === 'relationship_accepted') {
+            onClickAction += data.fromUid ? (" viewUserProfile('"+data.fromUid+"');") : '';
         } else if (data.postId && data.type === 'comment') {
             onClickAction += " openSinglePostView('"+data.postId+"');";
         } else if (data.postId) {
             onClickAction += " openSinglePostView('"+data.postId+"');";
         } else if (data.type === 'friend_request' || data.type === 'request_accepted' || data.type === 'follow') {
             onClickAction += data.fromUid ? (" viewUserProfile('"+data.fromUid+"');") : " showPage('friends');";
-        } else if (data.type === 'relationship_request' || data.type === 'relationship_accepted') {
-            onClickAction += data.fromUid ? (" viewUserProfile('"+data.fromUid+"');") : '';
         } else if (data.fromUid) {
             onClickAction += " viewUserProfile('"+data.fromUid+"');";
         }
@@ -19207,38 +19219,6 @@ notifUnsub = db.collection('notifications').where('toUid', '==', user.uid).onSna
                 userAvatarHtml = '<img src="'+escapeHTML(senderData.avatar)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
             }
         }
-        /* Grouped notification · stacked avatars + count */
-        var _grpCount = (typeof data.count === 'number') ? data.count : 0;
-        var _grpUids = Array.isArray(data.actorUids) ? data.actorUids : [];
-        var _isGrouped = !!(data.grouped || _grpCount > 1 || _grpUids.length > 1);
-        if (_isGrouped && !isAnn) {
-          var _av1 = '', _av2 = '';
-          var _uid1 = _grpUids[_grpUids.length - 1] || data.fromUid || '';
-          var _uid2 = _grpUids.length > 1 ? _grpUids[_grpUids.length - 2] : '';
-          function _grpAvInner(uid){
-            if(!uid) return '';
-            if (typeof gcAvatarInnerHtml === 'function') {
-              var html = gcAvatarInnerHtml(uid, '', '');
-              if (html) return html;
-            }
-            try {
-              if (allUsersCache) {
-                var u = allUsersCache.find(function(x){ return x && x.id === uid; });
-                if (u && u.avatar) return '<img src="'+escapeHTML(u.avatar)+'" alt="">';
-              }
-            } catch(e){}
-            return '';
-          }
-          _av1 = _grpAvInner(_uid1);
-          _av2 = _uid2 ? _grpAvInner(_uid2) : '';
-          var _showCount = Math.max(_grpCount, _grpUids.length);
-          userAvatarHtml = '<div class="notif-av-stack">'
-            + '<div class="notif-av-main">' + (_av1 || '') + '</div>'
-            + (_av2 ? '<div class="notif-av-second">' + _av2 + '</div>' : '')
-            + (_showCount > 1 ? '<span class="notif-av-count">' + (_showCount > 99 ? '99+' : _showCount) + '</span>' : '')
-            + '</div>';
-        }
-
         var avClick = (data.fromUid && !isAnn)
           ? 'event.stopPropagation(); viewUserProfile(\''+data.fromUid+'\');'
           : 'event.stopPropagation();';
@@ -19250,6 +19230,17 @@ notifUnsub = db.collection('notifications').where('toUid', '==', user.uid).onSna
                 actionBtnHtml = '<div class="friend-req-actions" style="display:flex;gap:6px;flex-shrink:0;" onclick="event.stopPropagation();">'
                   + '<button type="button" class="accept-btn" style="padding:6px 14px;font-size:12px;height:32px;border-radius:20px;margin:0;border:none;cursor:pointer;" onclick="event.stopPropagation();acceptRequest(\''+data.fromUid+'\');try{db.collection(\'notifications\').doc(\''+data.id+'\').update({read:true});}catch(e){}">Accept</button>'
                   + '<button type="button" class="reject-btn" style="padding:6px 14px;font-size:12px;height:32px;border-radius:20px;margin:0;cursor:pointer;" onclick="event.stopPropagation();rejectRequest(\''+data.fromUid+'\');try{db.collection(\'notifications\').doc(\''+data.id+'\').update({read:true});}catch(e){}">Delete</button>'
+                  + '</div>';
+            }
+        } else if (data.type === 'relationship_request' && data.fromUid) {
+            if (data.relationshipRequestStatus === 'accepted') {
+                actionBtnHtml = '<span class="gc-rel-notif-status">Accepted</span>';
+            } else if (data.relationshipRequestStatus === 'declined') {
+                actionBtnHtml = '<span class="gc-rel-notif-status">Declined</span>';
+            } else {
+                actionBtnHtml = '<div class="gc-rel-notif-actions" onclick="event.stopPropagation();">'
+                  + '<button type="button" class="gc-rel-notif-btn accept" onclick="event.stopPropagation();gcRelRespond(\''+data.fromUid+'\',true,\''+data.id+'\')">Accept</button>'
+                  + '<button type="button" class="gc-rel-notif-btn decline" onclick="event.stopPropagation();gcRelRespond(\''+data.fromUid+'\',false,\''+data.id+'\')">Decline</button>'
                   + '</div>';
             }
         } else if (data.type === 'follow' && currentUserData) {
@@ -19271,20 +19262,19 @@ notifUnsub = db.collection('notifications').where('toUid', '==', user.uid).onSna
         htmlParts.push(
         '<div class="notif-item '+(!data.read ? 'unread' : '')+'" data-type="'+data.type+'" data-id="'+data.id+'" onclick="if(typeof isNotifEditMode !== \'undefined\' && isNotifEditMode){toggleNotifSelection(\''+data.id+'\');}else{'+onClickAction+'}">' +
             '<div class="notif-av-wrap" onclick="'+avClick+'">' +
-              (_isGrouped && !isAnn
-                ? userAvatarHtml
-                : '<div class="avatar sm" style="width:54px;height:54px;flex-shrink:0;">'+userAvatarHtml+'</div>') +
+              '<div class="avatar notif-avatar">'+userAvatarHtml+'</div>' +
               (function(){ try{ var _v = (typeof getVerifiedBadge==='function') ? getVerifiedBadge(data.fromEmail || data.email, !!(data.fromVerified || data.isVerified)) : ''; return _v ? ('<span class="gc-fl-av-badge">'+_v+'</span>') : ''; }catch(e){ return ''; } })() +
-              '<span class="notif-type-badge '+meta.cls+'">'+(data.type==='like' ? gcNotifLikeBadgeHtml() : ('<i class="'+meta.icon+'" style="font-size:10px;"></i>'))+'</span>' +
+              '<span class="notif-type-badge '+meta.cls+'">'+(data.type==='like' ? gcNotifLikeBadgeHtml() : ('<i class="'+meta.icon+'" style="font-size:12px;"></i>'))+'</span>' +
             '</div>' +
             '<div class="notif-text">' +
                 '<span style="font-weight:800;color:var(--text);">'+safeName+'</span> ' +
                 '<span>'+textDesc+'</span>' +
                 preview +
                 '<div style="font-size:13px;color:var(--text-muted);margin-top:4px;font-weight:500;">'+getRelativeTime(data.createdAt)+'</div>' +
+                (data.type === 'relationship_request' ? actionBtnHtml : '') +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
-                actionBtnHtml +
+                (data.type === 'relationship_request' ? '' : actionBtnHtml) +
                 '<input type="checkbox" class="notif-checkbox" id="notif-cb-'+data.id+'" '+(isChecked ? 'checked' : '')+' style="display:'+displayCb+'; pointer-events:none; width:22px; height:22px; accent-color:var(--danger);">' +
             '</div>' +
         '</div>');
@@ -43356,44 +43346,165 @@ gcRelRenderCurrent();
 }catch(e){ showToast('Failed to remove'); }
 }});
 }
-// ---------- পার্টনার সাইড: পেন্ডিং রিকোয়েস্ট চেক + কনফার্ম কার্ড ----------
+// ---------- Relationship request confirmation ----------
 (function gcRelPendingCheck(){
-if(window.gcRelPendOn) return; window.gcRelPendOn = true;
+if(window.gcRelPendOn) return;
+window.gcRelPendOn = true;
 setInterval(async function(){
 if(!currentUser || document.getElementById('gc-rel-confirm')) return;
 try{
-const snap = await db.collection('users').where('partnerUid', '==', currentUser.uid).where('partnerStatus', '==', 'pending').limit(1).get();
+const snap = await db.collection('users')
+  .where('partnerUid', '==', currentUser.uid)
+  .where('partnerStatus', '==', 'pending')
+  .limit(1).get();
 if(snap.empty) return;
 const d = snap.docs[0];
 gcShowRelConfirm(d.id, d.data());
-}catch(e){}
+}catch(e){
+console.warn('Relationship pending check failed', e);
+}
 }, 20000);
 })();
-function gcShowRelConfirm(reqId, data){
+
+async function gcOpenRelationshipRequestFromNotif(reqId, notifId){
+if(!currentUser || !reqId) return;
+try{
+const reqDoc = await db.collection('users').doc(reqId).get();
+if(!reqDoc.exists){
+  showToast('This relationship request is no longer available');
+  return;
+}
+const requestData = reqDoc.data() || {};
+if(requestData.partnerUid !== currentUser.uid || requestData.partnerStatus !== 'pending'){
+  showToast('This relationship request is no longer pending');
+  return;
+}
+gcShowRelConfirm(reqId, requestData, notifId);
+}catch(e){
+console.warn('Unable to open relationship request', e);
+showToast('Could not load relationship request');
+}
+}
+
+function gcShowRelConfirm(reqId, data, notifId){
 if(document.getElementById('gc-rel-confirm')) return;
 const ov = document.createElement('div');
-ov.id = 'gc-rel-confirm'; ov.className = 'gc-rel-mask';
-ov.innerHTML = '<div class="gc-rel-card"><div class="gc-rel-ico"><i class="ph-light ph-heart"></i></div><div class="gc-rel-t">' + escapeHTML(data.name || 'Someone') + '</div><div class="gc-rel-s">wants to show you as their partner (' + escapeHTML(data.relationship || 'In a relationship') + ')</div><div class="gc-rel-row"><button class="gc-rel-btn no" onclick="gcRelRespond(\'' + reqId + '\',false)">Remove</button><button class="gc-rel-btn yes" onclick="gcRelRespond(\'' + reqId + '\',true)"><i class="ph-light ph-check"></i> Confirm</button></div></div>';
+ov.id = 'gc-rel-confirm';
+ov.className = 'gc-rel-mask';
+ov.innerHTML = '<div class="gc-rel-card"><div class="gc-rel-ico"><i class="ph-light ph-heart"></i></div><div class="gc-rel-t">' + escapeHTML(data.name || 'Someone') + '</div><div class="gc-rel-s">wants to show you as their partner (' + escapeHTML(data.relationship || 'In a relationship') + ')</div><div class="gc-rel-row"><button type="button" class="gc-rel-btn no" onclick="gcRelRespond(\'' + reqId + '\',false,\'' + (notifId || '') + '\')">Decline</button><button type="button" class="gc-rel-btn yes" onclick="gcRelRespond(\'' + reqId + '\',true,\'' + (notifId || '') + '\')"><i class="ph-light ph-check"></i> Accept</button></div></div>';
 document.body.appendChild(ov);
 }
-async function gcRelRespond(reqId, yes){
-const ov = document.getElementById('gc-rel-confirm'); if(ov) ov.remove();
+
+async function gcRelUpdateRequestNotifications(reqId, status, notifId){
+try{
+if(notifId){
+  await db.collection('notifications').doc(notifId).update({
+    read: true,
+    relationshipRequestStatus: status
+  }).catch(function(){});
+  return;
+}
+const snap = await db.collection('notifications')
+  .where('toUid', '==', currentUser.uid)
+  .get();
+const updates = [];
+snap.forEach(function(doc){
+  const nd = doc.data() || {};
+  if(nd.type === 'relationship_request' && nd.fromUid === reqId){
+    updates.push(doc.ref.update({ read: true, relationshipRequestStatus: status }));
+  }
+});
+if(updates.length) await Promise.all(updates);
+}catch(e){
+console.warn('Unable to update relationship request notification', e);
+}
+}
+
+async function gcRelRespond(reqId, yes, notifId){
+if(!currentUser || !reqId) return;
+window.__gcRelResponding = window.__gcRelResponding || {};
+const lockKey = currentUser.uid + ':' + reqId;
+if(window.__gcRelResponding[lockKey]) return;
+window.__gcRelResponding[lockKey] = true;
+
+const ov = document.getElementById('gc-rel-confirm');
+if(ov) ov.querySelectorAll('button').forEach(function(btn){ btn.disabled = true; });
+
 try{
 const reqRef = db.collection('users').doc(reqId);
-const reqDoc = await reqRef.get();
-if(!reqDoc.exists) return;
-const rd = reqDoc.data();
-if(yes){
-await db.collection('users').doc(currentUser.uid).update({ relationship: rd.relationship || 'In a relationship', partnerUid: reqId, partnerName: rd.name || 'User', partnerAvatar: rd.avatar || '', partnerStatus: 'confirmed' });
-await reqRef.update({ partnerStatus: 'confirmed' });
-await db.collection('notifications').add({ toUid: reqId, fromUid: currentUser.uid, fromName: currentUserData.name || 'User', type: 'relationship_accepted', text: 'accepted your relationship request 💞', read: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-showToast('💞 Relationship confirmed!');
+const recipientRef = db.collection('users').doc(currentUser.uid);
+const acceptedNotifRef = yes ? db.collection('notifications').doc() : null;
+
+await db.runTransaction(async function(tx){
+  const reqDoc = await tx.get(reqRef);
+  const recipientDoc = await tx.get(recipientRef);
+
+  if(!reqDoc.exists) throw new Error('GC_REL_REQUEST_MISSING');
+  if(!recipientDoc.exists) throw new Error('GC_REL_RECIPIENT_MISSING');
+
+  const requestData = reqDoc.data() || {};
+  const recipientData = recipientDoc.data() || {};
+
+  // Only the intended recipient may respond to a still-pending request.
+  if(requestData.partnerUid !== currentUser.uid || requestData.partnerStatus !== 'pending'){
+    throw new Error('GC_REL_REQUEST_NOT_PENDING');
+  }
+
+  if(yes){
+    // Do not silently replace another active partner link.
+    if(recipientData.partnerUid && recipientData.partnerUid !== reqId &&
+       (recipientData.partnerStatus === 'pending' || recipientData.partnerStatus === 'confirmed')){
+      throw new Error('GC_REL_ALREADY_LINKED');
+    }
+
+    tx.update(recipientRef, {
+      relationship: requestData.relationship || recipientData.relationship || 'In a relationship',
+      partnerUid: reqId,
+      partnerName: requestData.name || 'User',
+      partnerAvatar: requestData.avatar || '',
+      partnerStatus: 'confirmed'
+    });
+    tx.update(reqRef, {
+      partnerStatus: 'confirmed',
+      partnerName: recipientData.name || 'User',
+      partnerAvatar: recipientData.avatar || ''
+    });
+    tx.set(acceptedNotifRef, {
+      toUid: reqId,
+      fromUid: currentUser.uid,
+      fromName: recipientData.name || 'User',
+      fromAvatar: recipientData.avatar || '',
+      type: 'relationship_accepted',
+      text: 'accepted your relationship request 💞',
+      read: false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }else{
+    tx.update(reqRef, {
+      partnerUid: firebase.firestore.FieldValue.delete(),
+      partnerName: firebase.firestore.FieldValue.delete(),
+      partnerAvatar: firebase.firestore.FieldValue.delete(),
+      partnerStatus: firebase.firestore.FieldValue.delete()
+    });
+  }
+});
+
+await gcRelUpdateRequestNotifications(reqId, yes ? 'accepted' : 'declined', notifId);
+if(ov) ov.remove();
+showToast(yes ? '💞 Relationship confirmed!' : 'Relationship request declined');
+}catch(e){
+if(ov) ov.remove();
+if(e && e.message === 'GC_REL_ALREADY_LINKED'){
+  showToast('You already have another active partner link. Remove it first.');
+}else if(e && (e.message === 'GC_REL_REQUEST_NOT_PENDING' || e.message === 'GC_REL_REQUEST_MISSING')){
+  showToast('This relationship request is no longer pending');
 }else{
-const clr = { partnerUid: firebase.firestore.FieldValue.delete(), partnerName: firebase.firestore.FieldValue.delete(), partnerAvatar: firebase.firestore.FieldValue.delete(), partnerStatus: firebase.firestore.FieldValue.delete() };
-await reqRef.update(clr);
-showToast('Request removed');
+  console.warn('Relationship response failed', e);
+  showToast('Could not update relationship request');
 }
-}catch(e){ showToast('Failed'); }
+}finally{
+delete window.__gcRelResponding[lockKey];
+}
 }
 // ---------- প্রোফাইলে রিলেশন চিপ ----------
 async function gcRelGetData(uid){
