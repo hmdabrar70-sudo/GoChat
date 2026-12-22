@@ -1554,18 +1554,13 @@ i.ph-bold.ph-caret-right,
   background: none;
   font-size: 22px;
 }
-#gc-home-drawer .gc-hd-item > svg.gc-hd-svg:not(.gc-hd-svg-fixed),
-#gc-home-drawer .gc-hd-item svg:not(.gc-hd-svg-fixed){
+#gc-home-drawer .gc-hd-item > svg.gc-hd-svg,
+#gc-home-drawer .gc-hd-item svg{
   color: var(--text);
   fill: currentColor;
 }
-#gc-home-drawer .gc-hd-item svg:not(.gc-hd-svg-fixed) [fill]:not([fill="none"]):not([fill="transparent"]){
+#gc-home-drawer .gc-hd-item svg [fill]:not([fill="none"]):not([fill="transparent"]){
   fill: currentColor;
-}
-/* Liked Posts icon keeps its own fill="#878787" from SVG (no theme recolor) */
-#gc-home-drawer .gc-hd-item > svg.gc-hd-svg-fixed{
-  color: inherit;
-  fill: #878787;
 }
 #gc-home-drawer .gc-hd-chev{
   color: var(--text-muted);
@@ -15859,11 +15854,7 @@ body:not(.light-mode) .msg-popup-send{
         </div>
                 
                 
-            <div class="gc-hd-item" id="hd-tab-liked-posts" role="button" tabindex="0" onclick="event.stopPropagation(); if(typeof gcOpenLikedPosts==='function') gcOpenLikedPosts();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); if(typeof gcOpenLikedPosts==='function') gcOpenLikedPosts();}">
-            <svg class="gc-hd-svg gc-hd-svg-fixed" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#878787" aria-hidden="true"><path d="M7.493 18.5c-.425 0-.82-.236-.975-.632A7.48 7.48 0 0 1 6 15.125c0-1.75.599-3.358 1.602-4.634.151-.192.373-.309.6-.397.473-.183.89-.514 1.212-.924a9.042 9.042 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75A.75.75 0 0 1 15 2a2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23h-.777ZM2.331 10.727a11.969 11.969 0 0 0-.831 4.398 12 12 0 0 0 .52 3.507C2.28 19.482 3.105 20 3.994 20H4.9c.445 0 .72-.498.523-.898a8.963 8.963 0 0 1-.924-3.977c0-1.708.476-3.305 1.302-4.666.245-.403-.028-.959-.5-.959H4.25c-.832 0-1.612.453-1.918 1.227Z" /></svg>
-            Liked Posts
-        </div>
-</div>
+    </div>
 </aside>
 
 
@@ -41923,66 +41914,11 @@ window.gcLoadShorts = gcLoadShorts;
 window.gcIsVideoUrl = gcIsVideoUrl;
 window.gcPostVideoUrl = gcPostVideoUrl;
 
-
-/**
- * Liked Posts — native Android screen only (no web list/page).
- * Bridge: window.AndroidBridge.openLikedPosts(userId)
- */
-function gcOpenLikedPosts(){
-  try{
-    if(window.__gcOpenLikedPostsBusy) return;
-    window.__gcOpenLikedPostsBusy = true;
-    setTimeout(function(){ window.__gcOpenLikedPostsBusy = false; }, 800);
-
-    if(typeof gcCloseHomeDrawer === 'function'){
-      try{ gcCloseHomeDrawer(); }catch(e){}
-    }
-
-    var user = null;
-    try{
-      if(typeof currentUser !== 'undefined' && currentUser) user = currentUser;
-      else if(typeof auth !== 'undefined' && auth && auth.currentUser) user = auth.currentUser;
-      else if(typeof firebase !== 'undefined' && firebase.auth) user = firebase.auth().currentUser;
-    }catch(e){}
-
-    if(!user || !user.uid){
-      if(typeof showToast === 'function') showToast('Please log in first');
-      return;
-    }
-
-    var uid = String(user.uid);
-    var bridge = (typeof window !== 'undefined') ? window.AndroidBridge : null;
-    if(bridge && typeof bridge.openLikedPosts === 'function'){
-      try{
-        bridge.openLikedPosts(uid);
-        return;
-      }catch(err){
-        console.warn('openLikedPosts bridge error', err);
-        if(typeof showToast === 'function') showToast('Could not open Liked Posts');
-        return;
-      }
-    }
-
-    // Browser / no Android WebView bridge
-    if(typeof showToast === 'function'){
-      showToast('Liked Posts is available in the GoChat Android app');
-    }
-  }catch(e){
-    console.warn('gcOpenLikedPosts', e);
-    window.__gcOpenLikedPostsBusy = false;
-  }
-}
-window.gcOpenLikedPosts = gcOpenLikedPosts;
-
-function gcOpenLikedScreen(){
-  /* Legacy name — routes to native Liked Posts bridge (no web page) */
-  if(typeof gcOpenLikedPosts === 'function') gcOpenLikedPosts();
-}
+function gcOpenLikedScreen(){ /* Liked Bowl / Liked Posts feature removed */ }
 function gcCloseLikedScreen(){
-  const s = document.getElementById('gc-liked-screen');
-  if(s) s.classList.remove('open');
+const s = document.getElementById('gc-liked-screen');
+if(s) s.classList.remove('open');
 }
-
 async function gcLoadLikedPosts(){ /* removed */ }
 
 /* Liked menu hook removed */
