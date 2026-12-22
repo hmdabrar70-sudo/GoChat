@@ -6846,17 +6846,22 @@ body.light-mode .gc-vid-skeleton{
     rgba(255,255,255,0) 64%);
 }
 .gc-vplayer.gc-vid-ready .gc-vid-skeleton,
-.gc-vplayer.gc-vid-error .gc-vid-skeleton{ display:none !important; }
-/* Hide video + any browser default poster/thumbnail until first frame is ready */
-.gc-vplayer:not(.gc-vid-ready):not(.gc-vid-error) > video{
+.gc-vplayer.gc-media-fallback-active .gc-vid-skeleton{ display:none !important; }
+/* Keep the first frame concealed while loading; the shared media manager owns failures. */
+.gc-vplayer:not(.gc-vid-ready):not(.gc-media-fallback-active) > video{
   opacity:0 !important;
   visibility:hidden !important;
 }
-.gc-vplayer.gc-vid-ready > video,
-.gc-vplayer.gc-vid-error > video{
+.gc-vplayer.gc-vid-ready > video{
   opacity:1 !important;
   visibility:visible !important;
 }
+.gc-vplayer.gc-media-fallback-active > video{
+  opacity:0 !important;
+  visibility:hidden !important;
+}
+.gc-vplayer.gc-media-fallback-active .gc-vp-bar,
+.gc-vplayer.gc-media-fallback-active .gc-vp-mute-float{display:none !important;}
 /* Shorts: never apply this skeleton system */
 #gc-shorts-feed .gc-vid-skeleton,
 .gc-short-item .gc-vid-skeleton{ display:none !important; }
@@ -6992,7 +6997,8 @@ body.light-mode .gc-vid-skeleton{
 .gc-vp-center.hide{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.8);}
 .gc-vplayer .gc-vp-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(transparent, rgba(0,0,0,.78));z-index:2;}
 .gc-vplayer .gc-vp-time{display:none !important;}
-.gc-vplayer .gc-vp-track{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer;}
+.gc-vplayer .gc-vp-track,
+.gc-short-progress .gc-vp-track{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer;}
 .gc-vp-fill{height:100%;width:0;border-radius:2px;background:var(--accent);}
 .gc-vplayer .gc-vp-btn{border:none;background:transparent;color:#fff;cursor:pointer;padding:4px;display:flex;align-items:center;}
 .gc-vp-btn i{font-size:18px;}
@@ -7328,30 +7334,21 @@ body.gc-shorts-open .gc-shorts-head{
 .gc-shorts-filter-btn svg{ width:22px; height:22px; display:block; }
 .gc-shorts-head-spacer{ width:40px; height:40px; flex-shrink:0; visibility:hidden; pointer-events:none; }
 .gc-shorts-head-actions{ margin-left:auto; }
-/* Shorts progress matches feed gc-cvv-bar exactly */
+/* Shorts reuses the post-card video progress track/fill; only its layout is page-specific. */
 .gc-short-progress{
   position:absolute; left:16px; right:78px;
-  bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
   z-index:4; height:18px;
-  display:flex; align-items:center; pointer-events:none;
+  display:flex; align-items:center; gap:8px;
+  pointer-events:none;
 }
-.gc-short-progress .gc-cvv-bar-track{
-  position:relative; width:100%; height:5px; border-radius:999px;
-  background:rgba(255,255,255,0.22); overflow:hidden;
-}
-.gc-short-progress .gc-cvv-bar-fill,
-.gc-short-progress-fill{
-  position:absolute; left:0; top:0; bottom:0; width:0%;
-  border-radius:999px;
-  background:linear-gradient(135deg, #c1f600 0%, #8fd400 42%, #00545f 100%);
-  transition:width 0.05s linear;
-}
-.gc-short-progress .gc-cvv-bar-thumb,
-.gc-short-progress-thumb{
-  position:absolute; top:50%; left:0%; width:14px; height:14px;
-  border-radius:50%; background:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,0.35);
-  transform:translate(-50%,-50%); pointer-events:none;
+.gc-short-duration{
+  flex:0 0 auto; min-width:34px;
+  color:#EEEEEE;
+  font-size:11px; font-weight:600; line-height:1;
+  letter-spacing:0.01em;
+  text-align:right; white-space:nowrap;
+  font-variant-numeric:tabular-nums;
 }
 .gc-shorts-filter-pop{
   position:absolute; top:calc(66px + env(safe-area-inset-top)); right:12px;
@@ -7429,30 +7426,6 @@ body.gc-shorts-open .gc-shorts-head{
   max-width:100% !important;
   max-height:100% !important;
   object-fit:contain !important;
-}
-
-/* Shorts progress · Messenger video viewer track/fill/thumb styling reused */
-.gc-short-progress{
-  position:absolute; left:16px; right:78px;
-  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
-  z-index:4; height:18px;
-  display:flex; align-items:center; pointer-events:none;
-}
-.gc-short-progress .gc-cvv-bar-track{
-  position:relative; width:100%; height:5px; border-radius:999px;
-  background:rgba(255,255,255,0.22); overflow:hidden;
-}
-.gc-short-progress-fill{
-  position:absolute; left:0; top:0; bottom:0; width:0%;
-  border-radius:999px;
-  background:linear-gradient(135deg, #c1f600 0%, #8fd400 42%, #00545f 100%);
-  transition:width 0.05s linear;
-}
-.gc-short-progress-thumb{
-  position:absolute; top:50%; left:0%; width:14px; height:14px;
-  border-radius:50%; background:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,0.35);
-  transform:translate(-50%,-50%); pointer-events:none;
 }
 
 .gc-short-overlay{
@@ -10871,9 +10844,10 @@ flex-shrink:0;
 ========================================= */
 .gc-vp-center i{font-size:26px;color:#0f0f14;}
 .gc-vplayer .gc-vp-bar{display:flex;align-items:center;gap:0;position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(to top, rgba(0,0,0,.55), transparent);z-index:2;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease;}
-/* Video time labels removed from UI (progress bar only) */
+/* Shared post-card/Shorts progress track; post-card time labels stay hidden, Shorts shows total duration beside it. */
 .gc-vp-cur,.gc-vp-dur,.gc-vplayer .gc-vp-time{display:none !important;}
-.gc-vplayer .gc-vp-track{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer;position:relative;}
+.gc-vplayer .gc-vp-track,
+.gc-short-progress .gc-vp-track{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer;position:relative;}
 .gc-vp-fill{height:100%;border-radius:2px;background:var(--gradient);width:0%;}
 .gc-vplayer .gc-vp-btn{border:none;background:transparent;color:#fff;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
 .gc-vp-btn i{font-size:17px;}
@@ -14879,7 +14853,7 @@ body.gc-ann-viewer-open{overflow:hidden !important;}
 .gc-ann-viewer.open{display:flex !important;}
 
 
-/* ═══ GoChat shared media loading / fallback system ═══ */
+/* ═══ GoChat shared media loading + failure presentation ═══ */
 .gc-media-loading{
   background-color:var(--surface-2,#171923)!important;
   background-image:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.09) 42%,rgba(255,255,255,0) 64%)!important;
@@ -14890,15 +14864,26 @@ body.gc-ann-viewer-open{overflow:hidden !important;}
 .gc-media-loaded{animation:none!important;background-image:none!important}
 .gc-media-failed{animation:none!important;background-image:none!important}
 .gc-media-fallback{
-  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:7px;padding:12px;text-align:center;color:var(--text-muted,#9297a5);
+  position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:14px;box-sizing:border-box;text-align:center;color:var(--text-muted,#9297a5);
   background:var(--surface-2,#171923);font:600 12px/1.35 Inter,Arial,sans-serif;
-  pointer-events:none;z-index:3;overflow:hidden;
+  pointer-events:none;overflow:hidden;border-radius:inherit;
 }
-.gc-media-fallback svg{width:28px;height:28px;opacity:.72;flex:0 0 auto}
-.gc-media-fallback.gc-media-avatar{border-radius:inherit;background:var(--surface-2,#171923)}
-.gc-media-fallback.gc-media-cover{background:linear-gradient(135deg,var(--surface-2,#171923),var(--surface,#0a0a0f))}
-.gc-media-fallback[hidden]{display:none!important}
+.gc-media-fallback svg{width:30px;height:30px;opacity:.78;flex:0 0 auto;}
+.gc-media-fallback-label{max-width:100%;}
+.gc-media-fallback.gc-media-compact{gap:0;padding:4px;}
+.gc-media-fallback.gc-media-compact svg{width:22px;height:22px;}
+.gc-media-fallback.gc-media-compact .gc-media-fallback-label{display:none;}
+.gc-media-fallback.gc-media-video{background:#101114;color:rgba(255,255,255,.78);}
+.gc-media-fallback.gc-media-cover{background:linear-gradient(135deg,var(--surface-2,#171923),var(--surface,#0a0a0f));}
+.gc-media-fallback[hidden]{display:none!important;}
+/* Keep failed post videos at a stable player footprint rather than collapsing to zero height. */
+.gc-vplayer.gc-media-fallback-active{aspect-ratio:16/9;min-height:160px;}
+.gc-vplayer.gc-media-fallback-active.gc-tall-video{aspect-ratio:9/16;max-height:70vh;}
+.gc-vplayer.gc-media-fallback-active.gc-square-video{aspect-ratio:1/1;}
+.gc-vplayer.gc-media-fallback-active.gc-wide-video{aspect-ratio:16/9;}
+.gc-chat-video-bubble.gc-media-fallback-active{aspect-ratio:16/9;min-height:120px;}
+.gc-short-item.gc-media-fallback-active > .gc-media-fallback{z-index:3;}
 
 
 /* Post Insights · text-only metric cards (no icon backgrounds) */
@@ -23621,7 +23606,7 @@ safeText = safeText.replace(urlRegex, function(url) {
                     posterSrc = escapeHTML(rawImg.replace('/video/upload/', '/video/upload/so_0,f_jpg,w_480,h_360,c_fill/').replace(/\.(mp4|webm)(\?.*)?$/i, '.jpg'));
                   }
                   shareMedia = '<div class="gc-share-media">'
-                    + '<img src="'+posterSrc+'" alt="" loading="lazy" onerror="this.style.opacity=0">'
+                    + '<img data-gc-media-kind="'+(isVidShare?'video':'photo')+'" src="'+posterSrc+'" alt="" loading="lazy">'
                     + (isVidShare
                         ? ('<div class="gc-share-play" style="'+playCorner+'"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/></svg></div>')
                         : '')
@@ -29331,14 +29316,14 @@ async function loadOtherUserPosts(uid){
                 // Always include video fallback with data-gc-grid-vid for frame capture if img fails / missing
                 media = '<div class="grid-post-video-thumb">';
                 if (thumb) {
-                  media += '<img src="' + escapeHTML(thumb) + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;" onerror="this.style.display=\'none\';var v=this.nextElementSibling;if(v){v.style.display=\'block\';if(typeof gcHydrateGridVideoThumbs===\'function\')gcHydrateGridVideoThumbs(this.parentNode);}">';
+                  media += '<img src="' + escapeHTML(thumb) + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">';
                 }
                 if (vUrl) {
                   media += '<video data-gc-grid-vid="1" crossorigin="anonymous" src="' + escapeHTML(vUrl) + '" muted playsinline preload="auto" ' + (thumb ? 'style="display:none;width:100%;height:100%;object-fit:cover;pointer-events:none;"' : 'style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;"') + '></video>';
                 }
                 media += '</div>';
             } else {
-                media = '<img src="' + escapeHTML(imgUrls[0]) + '" alt="" loading="lazy" style="pointer-events:none;width:100%;height:auto;display:block;object-fit:cover;" onerror="this.style.opacity=.35">';
+                media = '<img src="' + escapeHTML(imgUrls[0]) + '" alt="" loading="lazy" style="pointer-events:none;width:100%;height:auto;display:block;object-fit:cover;">';
             }
             var viewBadge = (typeof gcGridViewCountBadge === 'function') ? gcGridViewCountBadge(p) : '';
             gridHtml += '<div class="grid-post-item" data-post-id="' + p.id + '" data-post-kind="' + kind + '" data-author-uid="' + (p.uid || '') + '" role="button" tabindex="0" onclick="event.stopPropagation();if(typeof openSinglePostView===\'function\')openSinglePostView(\'' + p.id + '\');">' + media + multiIcon + viewBadge + '</div>';
@@ -40739,16 +40724,19 @@ function gcBindShortsObserver(){
 }
 function gcUpdateShortProgress(video, item){
   if(!video || !item) return;
-  var fill = item.querySelector('.gc-short-progress-fill') || item.querySelector('.gc-cvv-bar-fill');
-  var thumb = item.querySelector('.gc-short-progress-thumb') || item.querySelector('.gc-cvv-bar-thumb');
-  if(!fill || !thumb) return;
+  var fill = item.querySelector('.gc-short-progress .gc-vp-fill');
+  var durationEl = item.querySelector('.gc-short-duration');
   var duration = video.duration;
+  var hasDuration = isFinite(duration) && duration > 0;
+  if(durationEl){
+    durationEl.textContent = hasDuration ? gcFmtVideoTime(duration) : '';
+  }
+  if(!fill) return;
   var current = video.currentTime || 0;
-  var pct = (isFinite(duration) && duration > 0)
+  var pct = hasDuration
     ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
   if(video.ended) pct = 100;
   fill.style.width = pct + '%';
-  thumb.style.left = pct + '%';
 }
 function gcRenderShortsList(posts){
   var feed = document.getElementById('gc-shorts-feed');
@@ -40811,7 +40799,7 @@ function gcRenderShortsList(posts){
       + '<video src="'+escapeHTML(vurl)+'" playsinline webkit-playsinline loop preload="metadata" '
       + (window.gcShortsMuted ? 'muted' : '') + '></video>'
       + '<div class="gc-short-overlay"></div>'
-      + '<div class="gc-short-progress" aria-hidden="true"><div class="gc-cvv-bar-track"><div class="gc-cvv-bar-fill gc-short-progress-fill"></div></div><div class="gc-cvv-bar-thumb gc-short-progress-thumb"></div></div>'
+      + '<div class="gc-short-progress" aria-label="Video progress"><div class="gc-vp-track"><div class="gc-vp-fill"></div></div><span class="gc-short-duration" aria-label="Video duration"></span></div>'
       + '<div class="gc-short-meta-block">'
       +   '<div class="gc-short-name-row">'
       +     '<div class="gc-short-name-text" data-s-profile="1">'
@@ -42927,17 +42915,9 @@ if(!wrap.closest || !wrap.closest('#gc-shorts-feed, .gc-short-item')){
       });
     });
   }
-  function gcMarkVidErr(){
-    if(__gcVidMarked) return;
-    __gcVidMarked = true;
-    wrap.classList.add('gc-vid-error');
-    var s3 = wrap.querySelector('.gc-vid-skeleton');
-    if(s3) try{ s3.remove(); }catch(e){}
-  }
   v.addEventListener('loadeddata', gcMarkVidReady, { once:true });
   v.addEventListener('canplay', gcMarkVidReady, { once:true });
   v.addEventListener('playing', gcMarkVidReady, { once:true });
-  v.addEventListener('error', gcMarkVidErr, { once:true });
   /* Cached: only mark ready if a real frame is present */
   if(v.readyState >= 2) gcMarkVidReady();
 }
@@ -42962,7 +42942,7 @@ poster = url.replace('/video/upload/', '/video/upload/so_0,f_jpg,w_200,h_200,c_f
 }
 const wrapCls = (cls === 'gc-lk-img') ? 'gc-lk-vid' : 'gc-ins-tp-vid';
 const playCls = (cls === 'gc-lk-img') ? 'gc-lk-play' : 'gc-ins-play';
-return '<div class="' + wrapCls + '"><img class="' + cls + '" src="' + escapeHTML(poster) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"><div class="' + playCls + '"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="gc-solar-icon" style="display:inline-block;width:1em;height:1em;vertical-align:middle;flex-shrink:0;" aria-hidden="true" focusable="false"><path d="M6.8 4.4A1.8 1.8 0 0 0 4 5.9v12.2a1.8 1.8 0 0 0 2.8 1.5l10.2-6.1a1.8 1.8 0 0 0 0-3L6.8 4.4z" /></svg></div></div>';
+return '<div class="' + wrapCls + '"><img class="' + cls + '" src="' + escapeHTML(poster) + '" alt="" loading="lazy"><div class="' + playCls + '"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="gc-solar-icon" style="display:inline-block;width:1em;height:1em;vertical-align:middle;flex-shrink:0;" aria-hidden="true" focusable="false"><path d="M6.8 4.4A1.8 1.8 0 0 0 4 5.9v12.2a1.8 1.8 0 0 0 2.8 1.5l10.2-6.1a1.8 1.8 0 0 0 0-3L6.8 4.4z" /></svg></div></div>';
 }
 return '<img class="' + cls + '" src="' + escapeHTML(url) + '" alt="" loading="lazy">';
 }
@@ -45266,172 +45246,317 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
 })();
 
 
-/* ═══ GoChat centralized dynamic media state manager ═══
-   Works with dynamically-rendered img/video nodes without changing stored URLs or Firestore data. */
+/* ═══ GoChat centralized dynamic media lifecycle manager ═══
+   One owner for image/video loading, failure UI, and online retry.
+   Avatar fallbacks remain with their dedicated avatar components. */
 (function gcInstallSharedMediaSystem(){
   if(window.__gcSharedMediaSystemInstalled) return;
   window.__gcSharedMediaSystemInstalled = true;
-  var FALLBACK_PHOTO = 'Photo Unavailable';
-  var FALLBACK_VIDEO = 'Video Unavailable';
-  var SVG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
-  var SVG_VIDEO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
+
+  var PHOTO_LABEL = 'Photo Unavailable';
+  var VIDEO_LABEL = 'Video Unavailable';
+  var COVER_LABEL = 'Cover Photo Unavailable';
+  var PHOTO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
+  var VIDEO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
+  var EXCLUDED = '.avatar, .notif-av-wrap, .topbar-home-avatar, .profile-avatar, .gc-comment-composer-avatar, .gc-short-comment-avatar, .gc-short-composer-avatar, .gc-ep-id-avatar, .qp-avatar-wrap, .msg-avatar, .chat-avatar, .story-avatar, .gc-react-user-av, .gc-share-av, .gc-short-av, #comment-composer-avatar, #sp-composer-avatar, .sv-liker-row .av, .sv-float-av img, .sv-float-heart img, #nav-profile-btn-img';
+  var FALLBACK_HOSTS = '.grid-post-video-thumb, .gc-feed-slide, .gc-share-media, .gc-chat-video-bubble, .gc-chat-img-thumb, .gc-ins-tp-vid, .gc-lk-vid, .gc-ann-post-media';
+
+  function hasMediaSource(el){
+    if(!el) return false;
+    if(el.tagName === 'IMG') return !!(el.getAttribute('src') || el.getAttribute('srcset'));
+    if(el.tagName === 'VIDEO') return !!(el.getAttribute('src') || el.querySelector('source[src]'));
+    return false;
+  }
+  function isExcluded(el){
+    if(!el || el.dataset.gcMediaSkip === '1') return true;
+    try{
+      if(el.closest && el.closest(EXCLUDED)) return true;
+      var hint = ((el.className && typeof el.className === 'string' ? el.className : '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('data-gc-media-kind') || '')).toLowerCase();
+      if(/avatar|profile-photo|profilephoto|user-photo|userphoto/.test(hint)) return true;
+    }catch(e){}
+    return false;
+  }
   function kindOf(el){
-    var parentHint=el.parentElement?((el.parentElement.className&&typeof el.parentElement.className==='string'?el.parentElement.className:'')+' '+(el.parentElement.id||'')):'';
-    var hint=((el.id||'')+' '+(el.className&&typeof el.className==='string'?el.className:'')+' '+(el.alt||'')+' '+(el.getAttribute('data-gc-media-kind')||'')+' '+parentHint).toLowerCase();
-    if(/cover|banner/.test(hint)) return 'cover';
-    if(/avatar|profile-photo|profilephoto|user-photo|userphoto/.test(hint)) return 'avatar';
-    return el.tagName==='VIDEO'?'video':'photo';
+    var own = ((el.className && typeof el.className === 'string' ? el.className : '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('data-gc-media-kind') || '')).toLowerCase();
+    var parent = el.parentElement;
+    var parentHint = parent ? ((typeof parent.className === 'string' ? parent.className : '') + ' ' + (parent.id || '')).toLowerCase() : '';
+    var context = null;
+    try{ context = el.closest && el.closest('.gc-chat-video-bubble, .gc-ins-tp-vid, .gc-lk-vid, .gc-share-media, .gc-chat-img-thumb'); }catch(e){}
+    if(/cover|banner/.test(own + ' ' + parentHint)) return 'cover';
+    if(el.tagName === 'VIDEO') return 'video';
+    if(/video|vid/.test(parentHint)) return 'video';
+    if(el.getAttribute('data-is-vid') === '1' || /(^|\s)video($|\s)|video-thumb|video-poster|gc-chat-video-poster/.test(own) || (context && /video|vid/.test(((typeof context.className === 'string' ? context.className : '') + ' ' + (context.getAttribute('data-gc-media-kind') || '')).toLowerCase())) || (parent && parent.querySelector && parent.querySelector('.gc-vid-badge'))) return 'video';
+    return 'photo';
+  }
+  function fallbackHost(el){
+    if(el.tagName === 'VIDEO'){
+      try{
+        return el.closest('.gc-vplayer, .gc-short-item, .gc-cvv-stage, .gc-chat-video-bubble') || el.parentElement;
+      }catch(e){ return el.parentElement; }
+    }
+    try{
+      return el.closest(FALLBACK_HOSTS) || el.parentElement;
+    }catch(e){ return el.parentElement; }
   }
   function fallbackMarkup(kind){
-    if(kind==='avatar') return ''; /* parent .avatar CSS default silhouette */
-    if(kind==='cover') return '<span class="gc-media-fallback gc-media-cover" aria-label="Cover photo unavailable">'+SVG_ICON+'</span>';
-    return '<span class="gc-media-fallback" aria-label="'+(kind==='video'?FALLBACK_VIDEO:FALLBACK_PHOTO)+'">'+(kind==='video'?SVG_VIDEO:SVG_ICON)+'<span>'+(kind==='video'?FALLBACK_VIDEO:FALLBACK_PHOTO)+'</span></span>';
+    var label = kind === 'cover' ? COVER_LABEL : (kind === 'video' ? VIDEO_LABEL : PHOTO_LABEL);
+    var icon = kind === 'video' ? VIDEO_ICON : PHOTO_ICON;
+    return '<div class="gc-media-fallback'+(kind === 'video' ? ' gc-media-video' : '')+(kind === 'cover' ? ' gc-media-cover' : '')+'" role="img" aria-label="'+label+'">'+icon+'<span class="gc-media-fallback-label">'+label+'</span></div>';
   }
-  function ensureFallbackHost(el){
-    var host=el.parentElement;
-    if(!host) return null;
-    var existing=host.querySelector(':scope > .gc-media-fallback');
-    if(existing) return existing;
-    var style=window.getComputedStyle(host);
-    if(style.position==='static'){
-      if(!host.dataset.gcMediaPrevPosition) host.dataset.gcMediaPrevPosition='static';
-      host.style.position='relative';
+  function preserveHostStyle(host, property, key){
+    if(!host || host.dataset[key] !== undefined) return;
+    host.dataset[key] = host.style[property] || '';
+  }
+  function setFallbackGeometry(el, host, kind){
+    if(!host || kind === 'cover') return;
+    var rect = host.getBoundingClientRect ? host.getBoundingClientRect() : {height:0};
+    if(rect.height > 48) return;
+    if(host.classList.contains('gc-vplayer')){
+      preserveHostStyle(host, 'aspectRatio', 'gcMediaPrevRatio');
+      preserveHostStyle(host, 'minHeight', 'gcMediaPrevMinHeight');
+      var ratio = '16 / 9';
+      if(el.videoWidth > 0 && el.videoHeight > 0) ratio = el.videoWidth + ' / ' + el.videoHeight;
+      else if(host.classList.contains('gc-tall-video')) ratio = '9 / 16';
+      else if(host.classList.contains('gc-square-video')) ratio = '1 / 1';
+      host.style.aspectRatio = ratio;
+      host.style.minHeight = '160px';
+    }else if(host.classList.contains('gc-chat-video-bubble')){
+      preserveHostStyle(host, 'aspectRatio', 'gcMediaPrevRatio');
+      preserveHostStyle(host, 'minHeight', 'gcMediaPrevMinHeight');
+      host.style.aspectRatio = '16 / 9';
+      host.style.minHeight = '120px';
+    }else if(host.classList.contains('post-media-wrap') || host.classList.contains('gc-feed-slide')){
+      preserveHostStyle(host, 'aspectRatio', 'gcMediaPrevRatio');
+      preserveHostStyle(host, 'minHeight', 'gcMediaPrevMinHeight');
+      host.style.aspectRatio = '16 / 9';
+      host.style.minHeight = '160px';
     }
-    host.insertAdjacentHTML('beforeend',fallbackMarkup(kindOf(el)));
-    return host.querySelector(':scope > .gc-media-fallback');
+  }
+  function ensureFallback(el, kind){
+    var host = fallbackHost(el);
+    if(!host) return null;
+    host.classList.add('gc-media-fallback-active');
+    if(window.getComputedStyle(host).position === 'static'){
+      preserveHostStyle(host, 'position', 'gcMediaPrevPosition');
+      host.style.position = 'relative';
+    }
+    setFallbackGeometry(el, host, kind);
+    var existing = host.querySelector(':scope > .gc-media-fallback');
+    if(!existing){
+      host.insertAdjacentHTML('beforeend', fallbackMarkup(kind));
+      existing = host.querySelector(':scope > .gc-media-fallback');
+    }
+    if(existing){
+      var box = host.getBoundingClientRect ? host.getBoundingClientRect() : {width:0,height:0};
+      existing.classList.toggle('gc-media-compact', box.width < 88 || box.height < 88);
+    }
+    return existing;
+  }
+  function restoreElementVisibility(el){
+    if(el.dataset.gcMediaVisibilitySaved === '1'){
+      el.style.visibility = el.dataset.gcMediaPrevVisibility || '';
+      el.style.opacity = el.dataset.gcMediaPrevOpacity || '';
+      delete el.dataset.gcMediaVisibilitySaved;
+      delete el.dataset.gcMediaPrevVisibility;
+      delete el.dataset.gcMediaPrevOpacity;
+    }else{
+      el.style.visibility = '';
+    }
+  }
+  function hideFailedElement(el){
+    if(el.dataset.gcMediaVisibilitySaved !== '1'){
+      el.dataset.gcMediaPrevVisibility = el.style.visibility || '';
+      el.dataset.gcMediaPrevOpacity = el.style.opacity || '';
+      el.dataset.gcMediaVisibilitySaved = '1';
+    }
+    el.style.visibility = 'hidden';
+    if(el.tagName === 'VIDEO') el.style.opacity = '0';
+  }
+  function releaseFallbackHost(el){
+    var host = fallbackHost(el);
+    if(!host) return;
+    var fallback = host.querySelector(':scope > .gc-media-fallback');
+    if(fallback) fallback.remove();
+    host.classList.remove('gc-media-fallback-active');
+    if(host.dataset.gcMediaPrevPosition !== undefined){
+      host.style.position = host.dataset.gcMediaPrevPosition;
+      delete host.dataset.gcMediaPrevPosition;
+    }
+    if(host.dataset.gcMediaPrevRatio !== undefined){
+      host.style.aspectRatio = host.dataset.gcMediaPrevRatio;
+      delete host.dataset.gcMediaPrevRatio;
+    }
+    if(host.dataset.gcMediaPrevMinHeight !== undefined){
+      host.style.minHeight = host.dataset.gcMediaPrevMinHeight;
+      delete host.dataset.gcMediaPrevMinHeight;
+    }
+  }
+  function storeOriginalSource(el){
+    if(el.dataset.gcOriginalSrc) return;
+    var src = el.currentSrc || el.getAttribute('src') || '';
+    if(!src && el.tagName === 'VIDEO'){
+      var source = el.querySelector('source[src]');
+      if(source) src = source.getAttribute('src') || '';
+    }
+    if(src){
+      el.dataset.gcOriginalSrc = src;
+      el.setAttribute('data-gc-original-src', src);
+    }
   }
   function markLoaded(el){
+    if(!el || el.dataset.gcMediaState === 'loaded') return;
+    el.dataset.gcMediaState = 'loaded';
     el.classList.remove('gc-media-loading','gc-media-failed');
     el.classList.add('gc-media-loaded');
-    el.dataset.gcMediaState='loaded';
-    var host=el.parentElement;
-    var fallback=host&&host.querySelector(':scope > .gc-media-fallback');
-    if(fallback) fallback.remove();
-    if(el.tagName==='VIDEO'){
-      var poster=el.getAttribute('data-gc-original-poster');
-      if(poster===null) el.removeAttribute('poster');
+    restoreElementVisibility(el);
+    releaseFallbackHost(el);
+    if(el.tagName === 'VIDEO'){
+      var readyHost = fallbackHost(el);
+      if(readyHost && readyHost.classList && readyHost.classList.contains('gc-vplayer')) readyHost.classList.add('gc-vid-ready');
     }
   }
-  function markFailed(el){
-    if(el.dataset.gcMediaState==='failed' || el.dataset.gcMediaState==='fallback') return;
-    if(el.tagName==='VIDEO' && !el.dataset.gcOriginalSrc) el.dataset.gcOriginalSrc=el.currentSrc||el.getAttribute('src')||'';
-    el.dataset.gcMediaState='failed';
+  function handleGridPosterFailure(el){
+    var host = null;
+    try{ host = el.closest('.grid-post-video-thumb'); }catch(e){}
+    if(!host) return false;
+    var video = host.querySelector('video[data-gc-grid-vid]');
+    if(!video) return false;
+    el.dataset.gcMediaState = 'failed';
     el.classList.remove('gc-media-loading','gc-media-loaded');
     el.classList.add('gc-media-failed');
-    if(el.tagName==='IMG'){
-      /* Preserve the image box and its click target; replace only the failed visual. */
-      if(!el.dataset.gcOriginalSrc) el.dataset.gcOriginalSrc=el.currentSrc||el.src||'';
-      var kind=kindOf(el);
-      /* Avatar: remove broken <img> so parent CSS default silhouette shows — never media placeholder */
-      if(kind==='avatar'){
-        el.onerror=null;
-        el.dataset.gcMediaState='fallback';
-        try{
-          var host=el.parentElement;
-          el.remove();
-          if(host){
-            var fb=host.querySelector(':scope > .gc-media-fallback');
-            if(fb) fb.remove();
-          }
-        }catch(_ae){
-          el.removeAttribute('src');
-          el.style.display='none';
-        }
-        return;
-      }
-      var label=kind==='cover'?'Cover photo unavailable':FALLBACK_PHOTO;
-      var artwork=kind==='cover'
-          ? '<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#9297a5" stop-opacity=".22"/><stop offset="1" stop-color="#9297a5" stop-opacity=".04"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><path d="m0 300 180-130 110 80 110-110 240 180" fill="#9297a5" fill-opacity=".12"/>'
-          : '<g fill="none" stroke="#9297a5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><rect x="255" y="112" width="130" height="112" rx="18"/><circle cx="291" cy="149" r="10"/><path d="m265 208 43-43 29 28 20-19 18 34"/></g>';
-      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#777" fill-opacity=".08"/>'+artwork+(kind==='cover'?'':'<text x="320" y="275" text-anchor="middle" fill="#9297a5" font-family="Arial,sans-serif" font-size="24">'+label+'</text>')+'</svg>';
-      el.onerror=null;
-      el.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
-      el.dataset.gcMediaState='fallback';
-      el.classList.remove('gc-media-failed');
-      el.classList.add('gc-media-loaded');
-      el.style.objectFit=el.style.objectFit||'cover';
-    }else{
-      ensureFallbackHost(el);
-      el.style.visibility='hidden';
+    hideFailedElement(el);
+    video.style.display = 'block';
+    prepare(video);
+    try{ if(typeof gcHydrateGridVideoThumbs === 'function') gcHydrateGridVideoThumbs(host); }catch(e){}
+    return true;
+  }
+  function markFailed(el){
+    if(!el || el.dataset.gcMediaState === 'failed') return;
+    storeOriginalSource(el);
+    if(el.tagName === 'IMG' && handleGridPosterFailure(el)) return;
+    var kind = kindOf(el);
+    el.dataset.gcMediaState = 'failed';
+    el.classList.remove('gc-media-loading','gc-media-loaded');
+    el.classList.add('gc-media-failed');
+    hideFailedElement(el);
+    ensureFallback(el, kind);
+  }
+  function beginLoading(el, nextSrc){
+    if(nextSrc) el.dataset.gcMediaLastSrc = nextSrc;
+    el.dataset.gcMediaState = 'loading';
+    el.classList.remove('gc-media-loaded','gc-media-failed');
+    el.classList.add('gc-media-loading');
+    restoreElementVisibility(el);
+    releaseFallbackHost(el);
+    if(el.tagName === 'VIDEO'){
+      var loadingHost = fallbackHost(el);
+      if(loadingHost && loadingHost.classList && loadingHost.classList.contains('gc-vplayer')) loadingHost.classList.remove('gc-vid-ready');
     }
   }
   function prepare(el){
-    if(!el||el.nodeType!==1||!(/^(IMG|VIDEO)$/.test(el.tagName))) return;
-    if(el.dataset.gcMediaManaged==='1') return;
-    if(el.classList.contains('gc-default-av-img')) return;
-    /* Avatar system is separate: never apply media-placeholder fallbacks to profile photos */
-    try{
-      if(el.closest && el.closest('.avatar, .notif-av-wrap, .topbar-home-avatar, .profile-avatar, .gc-comment-composer-avatar, .gc-short-comment-avatar, .gc-short-composer-avatar, .gc-ep-id-avatar, .qp-avatar-wrap, .msg-avatar, .chat-avatar, .story-avatar, .gc-react-user-av')) return;
-      var _hint=((el.className&&typeof el.className==='string'?el.className:'')+' '+(el.id||'')+' '+(el.getAttribute('data-gc-media-kind')||'')).toLowerCase();
-      if(/avatar|profile-photo|profilephoto|user-photo|userphoto/.test(_hint)) return;
-    }catch(_e){}
-    el.dataset.gcMediaManaged='1';
-    el.dataset.gcMediaLastSrc=el.getAttribute('src')||'';
-    if(el.tagName==='IMG' && (!el.getAttribute('src') || el.getAttribute('src')==='')) return;
-    if(el.tagName==='VIDEO' && !el.getAttribute('src') && !el.querySelector('source')) return;
-    el.classList.add('gc-media-loading');
-    el.addEventListener('load',function(){if(el.dataset.gcMediaState!=='fallback') markLoaded(el);},{once:false});
-    el.addEventListener('loadeddata',function(){if(el.dataset.gcMediaState!=='fallback') markLoaded(el);},{once:false});
-    el.addEventListener('error',function(){markFailed(el);},{once:false});
-    if(el.tagName==='VIDEO' && !el.hasAttribute('poster')){
-      el.setAttribute('data-gc-original-poster','');
-      /* The shimmer background remains visible until a real video frame is decoded. */
+    if(!el || el.nodeType !== 1 || !/^(IMG|VIDEO)$/.test(el.tagName) || isExcluded(el)) return;
+    if(el.dataset.gcMediaManaged === '1'){
+      if(!el.__gcMediaListenersBound){ bindEvents(el); }
+      return;
     }
-    if(el.tagName==='IMG'){
-      if(el.complete){ if(el.naturalWidth>0) markLoaded(el); else markFailed(el); }
-    }else if(el.readyState>=2){ markLoaded(el); }
+    el.dataset.gcMediaManaged = '1';
+    el.dataset.gcMediaLastSrc = el.getAttribute('src') || '';
+    bindEvents(el);
+    if(!hasMediaSource(el)) return;
+    beginLoading(el, el.getAttribute('src') || '');
+    if(el.tagName === 'IMG'){
+      if(el.complete){
+        if(el.naturalWidth > 0) markLoaded(el);
+        else if(el.getAttribute('src') || el.getAttribute('srcset')) markFailed(el);
+      }
+    }else{
+      if(el.readyState >= 2) markLoaded(el);
+      else if(el.error) markFailed(el);
+    }
+  }
+  function bindEvents(el){
+    if(el.__gcMediaListenersBound) return;
+    el.__gcMediaListenersBound = true;
+    el.addEventListener('load', function(){ if(el.tagName === 'IMG' && el.naturalWidth > 0) markLoaded(el); });
+    el.addEventListener('loadeddata', function(){ if(el.tagName === 'VIDEO' && el.readyState >= 2) markLoaded(el); });
+    el.addEventListener('canplay', function(){ if(el.tagName === 'VIDEO' && el.readyState >= 2) markLoaded(el); });
+    el.addEventListener('error', function(){ markFailed(el); });
   }
   function scan(root){
     if(!root) return;
-    if(root.matches&&root.matches('img,video')) prepare(root);
+    if(root.matches && root.matches('img,video')) prepare(root);
     if(root.querySelectorAll) root.querySelectorAll('img,video').forEach(prepare);
+    if(root.tagName === 'SOURCE' && root.parentElement && root.parentElement.tagName === 'VIDEO'){
+      var parentVideo = root.parentElement;
+      prepare(parentVideo);
+      if(parentVideo.dataset.gcMediaManaged === '1') beginLoading(parentVideo, parentVideo.getAttribute('src') || root.getAttribute('src') || '');
+    }
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){scan(document);},{once:true});
-  else scan(document);
-  if('MutationObserver' in window){
-    var observer=new MutationObserver(function(records){
-      records.forEach(function(record){
-        if(record.type==='childList') record.addedNodes.forEach(function(node){if(node.nodeType===1) scan(node);});
-        else if(record.type==='attributes' && record.target.dataset.gcMediaManaged==='1'){
-          var el=record.target;
-          if(record.attributeName==='src') {
-            var nextSrc=el.getAttribute('src')||'';
-            if(nextSrc && nextSrc!==el.dataset.gcMediaLastSrc) {
-              el.dataset.gcMediaLastSrc=nextSrc;
-              if(el.dataset.gcMediaState==='fallback' && nextSrc.indexOf('data:image/svg+xml')===0) return;
-              el.dataset.gcMediaState='loading';
-              el.classList.remove('gc-media-loaded','gc-media-failed');
-              el.classList.add('gc-media-loading');
-              var host=el.parentElement; var oldFallback=host&&host.querySelector(':scope > .gc-media-fallback'); if(oldFallback) oldFallback.remove();
-              if(el.tagName==='VIDEO') el.style.visibility='';
-            }
-          }
-          if(el.dataset.gcMediaState==='failed' || el.dataset.gcMediaState==='fallback') return;
-          if(el.tagName==='IMG' && el.complete && el.naturalWidth===0) markFailed(el);
-        }
-      });
-    });
-    observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','poster']});
-  }
-  /* Retry only once per online transition, not continuously on every render. */
-  window.addEventListener('online',function(){
-    document.querySelectorAll('img[data-gc-original-src],video[data-gc-original-src]').forEach(function(el){
-      if(el.dataset.gcMediaState!=='fallback' && el.dataset.gcMediaState!=='failed') return;
-      var original=el.dataset.gcOriginalSrc;
-      if(!original) return;
-      el.dataset.gcMediaState='retrying';
-      if(el.tagName==='IMG'){
-        el.classList.remove('gc-media-loaded','gc-media-failed');
-        el.classList.add('gc-media-loading');
-        el.src=original;
+  function retryFailedMedia(){
+    document.querySelectorAll('img[data-gc-media-managed="1"][data-gc-media-state="failed"],video[data-gc-media-managed="1"][data-gc-media-state="failed"]').forEach(function(el){
+      var original = el.dataset.gcOriginalSrc || '';
+      if(!original || /^(data:|blob:)/i.test(original)) return;
+      beginLoading(el, original);
+      if(el.tagName === 'IMG'){
+        el.removeAttribute('src');
+        el.setAttribute('src', original);
       }else{
-        el.style.visibility='';
-        var fb=el.parentElement&&el.parentElement.querySelector(':scope > .gc-media-fallback'); if(fb) fb.remove();
+        try{ el.pause(); }catch(e){}
+        var directSrc = el.getAttribute('src');
+        if(directSrc){ el.removeAttribute('src'); el.setAttribute('src', original); }
         el.load();
       }
     });
-  });
+  }
+
+  function boot(){
+    scan(document);
+    if(!('MutationObserver' in window)) return;
+    var observer = new MutationObserver(function(records){
+      records.forEach(function(record){
+        if(record.type === 'childList'){
+          record.addedNodes.forEach(function(node){
+            if(node.nodeType !== 1) return;
+            scan(node);
+            if(node.tagName === 'SOURCE' && node.parentElement && node.parentElement.tagName === 'VIDEO') prepare(node.parentElement);
+          });
+        }else if(record.type === 'attributes'){
+          var target = record.target;
+          if(target.tagName === 'SOURCE'){
+            if(target.parentElement && target.parentElement.tagName === 'VIDEO'){
+              var parentVideo = target.parentElement;
+              prepare(parentVideo);
+              if(parentVideo.dataset.gcMediaManaged === '1') beginLoading(parentVideo, parentVideo.getAttribute('src') || target.getAttribute('src') || '');
+            }
+            return;
+          }
+          if(!/^(IMG|VIDEO)$/.test(target.tagName) || isExcluded(target)) return;
+          prepare(target);
+          var nextSrc = target.getAttribute('src') || target.getAttribute('srcset') || '';
+          if((record.attributeName === 'src' || record.attributeName === 'srcset') && nextSrc !== (target.dataset.gcMediaLastSrc || '')){
+            if(nextSrc){
+              storeOriginalSource(target);
+              target.dataset.gcOriginalSrc = nextSrc;
+              target.setAttribute('data-gc-original-src', nextSrc);
+              beginLoading(target, nextSrc);
+            }else{
+              target.dataset.gcMediaLastSrc = '';
+              target.dataset.gcMediaState = 'idle';
+              target.classList.remove('gc-media-loading','gc-media-loaded','gc-media-failed');
+              releaseFallbackHost(target);
+            }
+          }
+        }
+      });
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','poster']});
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+  else boot();
+  window.addEventListener('online', retryFailedMedia);
   window.gcPrepareMedia = scan;
+  window.gcRetryFailedMedia = retryFailedMedia;
 })();
 
 (function gcNavAvatarDefaultInit(){
