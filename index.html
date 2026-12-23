@@ -7334,21 +7334,41 @@ body.gc-shorts-open .gc-shorts-head{
 .gc-shorts-filter-btn svg{ width:22px; height:22px; display:block; }
 .gc-shorts-head-spacer{ width:40px; height:40px; flex-shrink:0; visibility:hidden; pointer-events:none; }
 .gc-shorts-head-actions{ margin-left:auto; }
-/* Shorts reuses the post-card video progress track/fill; only its layout is page-specific. */
-.gc-short-progress{
-  position:absolute; left:16px; right:78px;
-  bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
-  z-index:4; height:18px;
-  display:flex; align-items:center; gap:8px;
+/* Shorts playback timer stays directly above the progress track. The creator metadata
+   uses a separate reserved bottom offset so names and captions never collide with it. */
+.gc-short-time-display{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:calc(max(14px, env(safe-area-inset-bottom, 0px) + 6px) + 10px);
+  z-index:5;
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  width:max-content;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  color:#EEEEEE;
+  font-size:12px;
+  font-weight:650;
+  line-height:1;
+  letter-spacing:.01em;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.65);
   pointer-events:none;
 }
-.gc-short-duration{
-  flex:0 0 auto; min-width:34px;
-  color:#EEEEEE;
-  font-size:11px; font-weight:600; line-height:1;
-  letter-spacing:0.01em;
-  text-align:right; white-space:nowrap;
-  font-variant-numeric:tabular-nums;
+.gc-short-time-display .gc-short-time-separator{opacity:.82;}
+.gc-short-progress{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+  z-index:4;
+  height:3.5px;
+  display:block;
+  pointer-events:none;
 }
 .gc-shorts-filter-pop{
   position:absolute; top:calc(66px + env(safe-area-inset-top)); right:12px;
@@ -7436,18 +7456,19 @@ body.gc-shorts-open .gc-shorts-head{
     linear-gradient(to bottom,rgba(0,0,0,.46) 0%,rgba(0,0,0,.12) 18%,transparent 31%);
 }
 
-/* Shorts · TikTok-style: avatar on right stack, name+caption bottom-left */
+/* Shorts · creator metadata stays above the playback timer with a fixed 12px safety gap.
+   Long expanded captions scroll inside their own bounded text area instead of covering the timer. */
 .gc-short-meta-block{
   position:absolute;
   left:14px;
   right:78px;
-  bottom:max(34px, calc(env(safe-area-inset-bottom) + 26px));
+  bottom:calc(max(14px, env(safe-area-inset-bottom, 0px) + 6px) + 34px);
   z-index:5;
   pointer-events:auto;
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:6px;
+  gap:8px;
   min-width:0;
 }
 
@@ -7512,13 +7533,18 @@ body.gc-shorts-open .gc-shorts-head{
   text-shadow:0 1px 3px rgba(0,0,0,.45);
 }
 .gc-short-caption-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
   max-width:100%;
   min-width:0;
 }
 .gc-short-caption{
+  max-width:100%;
   font-size:14px;
   font-weight:500;
-  line-height:1.35;
+  line-height:1.4;
   color:#fff;
   text-shadow:0 1px 4px rgba(0,0,0,.55);
   white-space:pre-wrap;
@@ -7532,9 +7558,19 @@ body.gc-shorts-open .gc-shorts-head{
   line-clamp:2;
   overflow:hidden;
 }
+/* Expanded caption text gets its own scroll region; the See less control remains visible below it. */
+.gc-short-caption-wrap.is-expanded .gc-short-caption{
+  max-height:min(34vh, 280px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:none;
+}
+.gc-short-caption-wrap.is-expanded .gc-short-caption::-webkit-scrollbar{ display:none; }
 .gc-short-see-more{
   display:inline-block;
-  margin-top:2px;
+  margin-top:0;
   border:none;
   background:none;
   padding:0;
@@ -10844,10 +10880,11 @@ flex-shrink:0;
 ========================================= */
 .gc-vp-center i{font-size:26px;color:#0f0f14;}
 .gc-vplayer .gc-vp-bar{display:flex;align-items:center;gap:0;position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(to top, rgba(0,0,0,.55), transparent);z-index:2;opacity:1;visibility:visible;transition:opacity .25s ease,visibility .25s ease;}
-/* Shared post-card/Shorts progress track; post-card time labels stay hidden, Shorts shows total duration beside it. */
+/* Shared post-card/Shorts progress styling; Shorts has a slightly wider, thicker track and a separate elapsed/total readout. */
 .gc-vp-cur,.gc-vp-dur,.gc-vplayer .gc-vp-time{display:none !important;}
 .gc-vplayer .gc-vp-track,
 .gc-short-progress .gc-vp-track{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer;position:relative;}
+.gc-short-progress .gc-vp-track{display:block;width:100%;height:3.5px;flex:none;}
 .gc-vp-fill{height:100%;border-radius:2px;background:var(--gradient);width:0%;}
 .gc-vplayer .gc-vp-btn{border:none;background:transparent;color:#fff;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
 .gc-vp-btn i{font-size:17px;}
@@ -13330,7 +13367,8 @@ body:not(.light-mode) .gc-suggest-card{
 }
 .gc-suggest-dismiss i{ font-size:12px; }
 .gc-suggest-dismiss:active{ background:var(--border); }
-/* Connector avatar verification badge — scaled to match Notifications avatar treatment. */
+/* Connector avatar verification badge — preserve the 24px holder/background and enlarge
+   only the verified SVG so its mark reads clearly without changing the badge footprint. */
 .gc-suggest-avatar-wrap{
   position:relative;
   width:72px;
@@ -13360,9 +13398,9 @@ body:not(.light-mode) .gc-suggest-card{
 }
 .gc-suggest-verified{
   position:absolute;
-  top:-2px;
+  top:auto;
   right:-2px;
-  bottom:auto;
+  bottom:-2px;
   width:24px;
   height:24px;
   display:flex;
@@ -13378,10 +13416,10 @@ body:not(.light-mode) .gc-suggest-card{
 .gc-suggest-verified .verified-icon,
 .gc-suggest-verified svg.verified-icon{
   display:block !important;
-  width:18px !important;
-  height:18px !important;
-  min-width:18px !important;
-  min-height:18px !important;
+  width:21px !important;
+  height:21px !important;
+  min-width:21px !important;
+  min-height:21px !important;
   margin:0 !important;
   vertical-align:initial !important;
   cursor:pointer;
@@ -40697,17 +40735,22 @@ function gcBindShortsObserver(){
     window.__gcShortsIO.observe(el);
   });
 }
+function gcFmtShortPlaybackTime(seconds){
+  var formatted = gcFmtVideoTime(seconds);
+  /* Shorts follows the familiar M:SS display (for example, 0:03 / 11:53). */
+  return formatted.replace(/^0(?=\d:)/, '');
+}
 function gcUpdateShortProgress(video, item){
   if(!video || !item) return;
   var fill = item.querySelector('.gc-short-progress .gc-vp-fill');
+  var currentEl = item.querySelector('.gc-short-current');
   var durationEl = item.querySelector('.gc-short-duration');
+  var current = Math.max(0, Number(video.currentTime) || 0);
   var duration = video.duration;
   var hasDuration = isFinite(duration) && duration > 0;
-  if(durationEl){
-    durationEl.textContent = hasDuration ? gcFmtVideoTime(duration) : '';
-  }
+  if(currentEl) currentEl.textContent = gcFmtShortPlaybackTime(current);
+  if(durationEl) durationEl.textContent = hasDuration ? gcFmtShortPlaybackTime(duration) : '--:--';
   if(!fill) return;
-  var current = video.currentTime || 0;
   var pct = hasDuration
     ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
   if(video.ended) pct = 100;
@@ -40774,7 +40817,8 @@ function gcRenderShortsList(posts){
       + '<video src="'+escapeHTML(vurl)+'" playsinline webkit-playsinline loop preload="metadata" '
       + (window.gcShortsMuted ? 'muted' : '') + '></video>'
       + '<div class="gc-short-overlay"></div>'
-      + '<div class="gc-short-progress" aria-label="Video progress"><div class="gc-vp-track"><div class="gc-vp-fill"></div></div><span class="gc-short-duration" aria-label="Video duration"></span></div>'
+      + '<div class="gc-short-time-display" aria-label="Video playback time"><span class="gc-short-current">0:00</span><span class="gc-short-time-separator" aria-hidden="true">/</span><span class="gc-short-duration">--:--</span></div>'
+      + '<div class="gc-short-progress" aria-label="Video progress"><div class="gc-vp-track"><div class="gc-vp-fill"></div></div></div>'
       + '<div class="gc-short-meta-block">'
       +   '<div class="gc-short-name-row">'
       +     '<div class="gc-short-name-text" data-s-profile="1">'
@@ -40786,7 +40830,7 @@ function gcRenderShortsList(posts){
       +   (title
             ? ('<div class="gc-short-caption-wrap">'
               + '<div class="gc-short-caption is-clamped" data-full-caption="1">'+escapeHTML(title)+'</div>'
-              + '<button type="button" class="gc-short-see-more" hidden data-s-see-more="1">See more</button>'
+              + '<button type="button" class="gc-short-see-more" hidden data-s-see-more="1" aria-expanded="false">See more</button>'
               + '</div>')
             : '')
       + '</div>'
@@ -40816,6 +40860,7 @@ function gcRenderShortsList(posts){
     });
     v.addEventListener('timeupdate', function(){ gcUpdateShortProgress(v, item); });
     v.addEventListener('durationchange', function(){ gcUpdateShortProgress(v, item); });
+    v.addEventListener('seeked', function(){ gcUpdateShortProgress(v, item); });
     v.addEventListener('ended', function(){ gcUpdateShortProgress(v, item); });
     if(v.readyState >= 1){
       gcApplyShortVideoSizing(v, item);
@@ -40831,9 +40876,10 @@ function gcRenderShortsList(posts){
     item.querySelectorAll('[data-s-profile="1"]').forEach(function(el){
       el.addEventListener('click', openShortProfile);
     });
-    /* Caption: clamp to 2 lines; show See more only when overflow */
+    /* Shorts caption starts clamped; expanded long text scrolls in a bounded area above the timer. */
     var cap = item.querySelector('.gc-short-caption');
     var moreBtn = item.querySelector('[data-s-see-more="1"]');
+    var captionWrap = cap ? cap.closest('.gc-short-caption-wrap') : null;
     if(cap && moreBtn){
       function gcMeasureShortCaption(){
         try{
@@ -40851,10 +40897,16 @@ function gcRenderShortsList(posts){
         e.stopPropagation();
         if(cap.classList.contains('is-clamped')){
           cap.classList.remove('is-clamped');
+          if(captionWrap) captionWrap.classList.add('is-expanded');
+          cap.scrollTop = 0;
           moreBtn.textContent = 'See less';
+          moreBtn.setAttribute('aria-expanded', 'true');
         } else {
           cap.classList.add('is-clamped');
+          if(captionWrap) captionWrap.classList.remove('is-expanded');
+          cap.scrollTop = 0;
           moreBtn.textContent = 'See more';
+          moreBtn.setAttribute('aria-expanded', 'false');
         }
       });
     }
@@ -45582,6 +45634,214 @@ window.gcCloseSheetSafe = gcCloseSheetSafe;
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 })();
+/* ═══════════════════════════════════════════════════════════════
+   GoChat · page-statusbar-theme · 2026-12-23
+   Shorts + own Profile: synchronize browser theme-color and the
+   optional AndroidBridge system status-bar theme without changing
+   page layout, safe-area spacing, or any top-bar controls.
+   ═══════════════════════════════════════════════════════════════ */
+(function gcPageStatusBarTheme(){
+  if (window.__gcPageStatusBarThemeInstalled) return;
+  window.__gcPageStatusBarThemeInstalled = true;
+
+  var existingThemeMeta = document.querySelector('meta[name="theme-color"]');
+  var originalThemeMeta = existingThemeMeta;
+  var originalThemeContent = existingThemeMeta ? existingThemeMeta.getAttribute('content') : null;
+  var dynamicThemeMeta = null;
+  var lastAppliedMode = '';
+  var lastAppliedColor = '';
+  var lastAppliedDarkIcons = null;
+
+  function getThemeMeta(){
+    var meta = document.querySelector('meta#gc-dynamic-theme-color');
+    if (meta) return meta;
+    meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) return meta;
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'theme-color');
+    meta.id = 'gc-dynamic-theme-color';
+    document.head.appendChild(meta);
+    dynamicThemeMeta = meta;
+    return meta;
+  }
+
+  function parseCssColor(value){
+    if (!value) return null;
+    var v = String(value).trim();
+    var hex = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (hex){
+      var h = hex[1];
+      if (h.length === 3) h = h.split('').map(function(ch){ return ch + ch; }).join('');
+      return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16), a: 1 };
+    }
+    var rgb = v.match(/^rgba?\((.*)\)$/i);
+    if (!rgb) return null;
+    var parts = rgb[1].replace(/\//g, ',').split(/[ ,]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    function channel(part){
+      var n = parseFloat(part);
+      if (!isFinite(n)) return 0;
+      return Math.max(0, Math.min(255, part.indexOf('%') >= 0 ? n * 2.55 : n));
+    }
+    var alpha = parts.length > 3 ? parseFloat(parts[3]) : 1;
+    if (parts.length > 3 && parts[3].indexOf('%') >= 0) alpha = alpha / 100;
+    if (!isFinite(alpha)) alpha = 1;
+    return { r: channel(parts[0]), g: channel(parts[1]), b: channel(parts[2]), a: Math.max(0, Math.min(1, alpha)) };
+  }
+
+  function toHex(color){
+    function hex(n){ return Math.round(n).toString(16).padStart(2, '0'); }
+    return '#' + hex(color.r) + hex(color.g) + hex(color.b);
+  }
+
+  function profileBackgroundColor(){
+    var page = document.getElementById('page-profile');
+    var fallback = '#1A1A1A';
+    try{
+      var rootSurface = getComputedStyle(document.body).getPropertyValue('--surface').trim();
+      var parsedRoot = parseCssColor(rootSurface);
+      if (parsedRoot) fallback = toHex(parsedRoot);
+    }catch(e){}
+    if (!page) return fallback;
+    try{
+      var value = getComputedStyle(page).backgroundColor;
+      var color = parseCssColor(value);
+      if (!color) return fallback;
+      if (color.a < 1){
+        var under = parseCssColor(fallback) || {r:26,g:26,b:26,a:1};
+        color = {
+          r: color.r * color.a + under.r * (1 - color.a),
+          g: color.g * color.a + under.g * (1 - color.a),
+          b: color.b * color.a + under.b * (1 - color.a),
+          a: 1
+        };
+      }
+      return toHex(color);
+    }catch(e){ return fallback; }
+  }
+
+  function shouldUseDarkIcons(hexColor){
+    var c = parseCssColor(hexColor);
+    if (!c) return false;
+    function linear(v){
+      v = v / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    var luminance = 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b);
+    return luminance > 0.42;
+  }
+
+  function notifyNativeTheme(color, useDarkIcons){
+    try{
+      var bridge = window.AndroidBridge;
+      if (bridge && typeof bridge.setStatusBarTheme === 'function'){
+        bridge.setStatusBarTheme(color, !!useDarkIcons);
+      }
+    }catch(e){ /* Browser-only mode or unavailable native bridge: ignore safely. */ }
+  }
+
+  function notifyNativeReset(){
+    try{
+      var bridge = window.AndroidBridge;
+      if (bridge && typeof bridge.resetStatusBarTheme === 'function'){
+        bridge.resetStatusBarTheme();
+      }
+    }catch(e){ /* Keep browser navigation functional if the bridge is unavailable. */ }
+  }
+
+  function restoreDefaultTheme(){
+    if (dynamicThemeMeta && dynamicThemeMeta.parentNode){
+      dynamicThemeMeta.parentNode.removeChild(dynamicThemeMeta);
+      dynamicThemeMeta = null;
+    } else if (originalThemeMeta && originalThemeContent !== null){
+      originalThemeMeta.setAttribute('content', originalThemeContent);
+    }
+    notifyNativeReset();
+    lastAppliedMode = '';
+    lastAppliedColor = '';
+    lastAppliedDarkIcons = null;
+  }
+
+  function applyTheme(mode, color, useDarkIcons){
+    var meta = getThemeMeta();
+    if (meta) meta.setAttribute('content', color);
+    if (mode !== lastAppliedMode || color !== lastAppliedColor || useDarkIcons !== lastAppliedDarkIcons){
+      notifyNativeTheme(color, useDarkIcons);
+      lastAppliedMode = mode;
+      lastAppliedColor = color;
+      lastAppliedDarkIcons = useDarkIcons;
+    }
+  }
+
+  function sync(){
+    try{
+      var shortsScreen = document.getElementById('gc-shorts-screen');
+      var isShortsOpen = document.body.classList.contains('gc-shorts-open') || !!(shortsScreen && shortsScreen.classList.contains('open'));
+      if (isShortsOpen){
+        /* Shorts is always a dark canvas: keep Android system icons white. */
+        applyTheme('shorts', '#000000', false);
+        return;
+      }
+
+      var ownProfile = document.getElementById('page-profile');
+      var isOwnProfileOpen = !!(ownProfile && ownProfile.classList.contains('active'))
+        && document.body.classList.contains('profile-mode');
+      if (isOwnProfileOpen){
+        var profileColor = profileBackgroundColor();
+        /* Choose icon contrast from the real profile surface so icons stay visible in both themes. */
+        applyTheme('profile', profileColor, shouldUseDarkIcons(profileColor));
+        return;
+      }
+
+      restoreDefaultTheme();
+    }catch(e){}
+  }
+
+  window.gcSyncPageStatusBarTheme = sync;
+
+  /* Main page navigation: Profile applies its theme; every other page restores default. */
+  if (typeof window.showPage === 'function' && !window.showPage.__gcStatusBarWrapped){
+    var originalShowPage = window.showPage;
+    var wrappedShowPage = function(){
+      var result = originalShowPage.apply(this, arguments);
+      sync();
+      return result;
+    };
+    wrappedShowPage.__gcStatusBarWrapped = true;
+    window.showPage = wrappedShowPage;
+  }
+
+  /* Shorts is a separate overlay, not a main .page; wrap both open and close paths. */
+  if (typeof window.gcOpenShorts === 'function' && !window.gcOpenShorts.__gcStatusBarWrapped){
+    var originalOpenShorts = window.gcOpenShorts;
+    var wrappedOpenShorts = function(){
+      var result = originalOpenShorts.apply(this, arguments);
+      sync();
+      return result;
+    };
+    wrappedOpenShorts.__gcStatusBarWrapped = true;
+    window.gcOpenShorts = wrappedOpenShorts;
+  }
+  if (typeof window.gcCloseShorts === 'function' && !window.gcCloseShorts.__gcStatusBarWrapped){
+    var originalCloseShorts = window.gcCloseShorts;
+    var wrappedCloseShorts = function(){
+      var result = originalCloseShorts.apply(this, arguments);
+      sync();
+      return result;
+    };
+    wrappedCloseShorts.__gcStatusBarWrapped = true;
+    window.gcCloseShorts = wrappedCloseShorts;
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', sync, { once: true });
+  } else {
+    sync();
+  }
+  window.addEventListener('pageshow', sync);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) sync(); });
+})();
+
 </script>
 </body>
 </html>
